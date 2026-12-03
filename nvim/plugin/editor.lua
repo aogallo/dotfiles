@@ -12,6 +12,26 @@ local notification_icons = require('icons').notifications
 -- from nvim/plugin/database.lua; nothing below changes bufferline's options.
 require('config.buffers').setup()
 
+-- Database context in the status line, from nvim-sybase: the database the SQL
+-- buffer's connection declares, and a warning beside it when the text would
+-- switch to another one. The plugin answers '' and false for any buffer that is
+-- not a sybase:// connection, so the component costs nothing elsewhere, and it
+-- resolves through pcall because the plugin may not be on the runtimepath yet
+-- when this file is sourced (it lands there from database.lua, later).
+local function database_context()
+    local ok, label = pcall(function()
+        local sybase = require 'sybase'
+        return sybase.context_label(vim.api.nvim_get_current_buf())
+    end)
+    if not ok or type(label) ~= 'string' or label == '' then
+        return ''
+    end
+    local ok_conflict, conflicted = pcall(function()
+        return require('sybase').context_conflict(vim.api.nvim_get_current_buf())
+    end)
+    return label, ok_conflict and conflicted and 'DiagnosticWarn' or 'Directory'
+end
+
 add {
     { src = 'nvim-lua/plenary.nvim' },
     {
@@ -146,7 +166,7 @@ add {
                     'encoding',
                     'filetype',
                 },
-                lualine_y = {},
+                lualine_y = { database_context },
                 lualine_z = { 'location' },
             },
             inactive_sections = {
