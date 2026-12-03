@@ -1,6 +1,27 @@
 local add = require('vim-pack').add
 local on_plugin_update = require('vim-pack').on_plugin_update
 
+-- Schema completion gate, owned by nvim-sybase. The plugin decides, buffer by
+-- buffer, whether the dadbod provider may run: it closes a Sybase connection
+-- that is not known usable, so a dead server cannot freeze the editor while
+-- typing, and leaves every other scheme alone. Resolved lazily and once,
+-- because plugin files load alphabetically (this one before `database.lua`,
+-- which installs the plugin); the predicate only runs on a completion request,
+-- by which time the plugin is on the runtimepath. If the plugin is missing,
+-- the provider keeps its previous, ungated behaviour.
+local schema_completion_gate
+local function database_completion_enabled()
+    if schema_completion_gate == nil then
+        local ok, sybase = pcall(require, 'sybase')
+        schema_completion_gate = ok and type(sybase.completion_provider) == 'function' and sybase.completion_provider()
+            or false
+    end
+    if not schema_completion_gate then
+        return true
+    end
+    return schema_completion_gate.enabled ~= nil and schema_completion_gate.enabled() == true
+end
+
 on_plugin_update('blink.cmp', function()
     require('blink.cmp').build():pwait()
 end)
@@ -110,6 +131,11 @@ add {
                     vim_dadbod_completion = {
                         module = 'vim_dadbod_completion.blink',
                         name = 'vim_dadbod_completion',
+                        -- Schema completion must never connect while the
+                        -- developer types: the gate is consulted on every
+                        -- request, so a connection that is not usable keeps the
+                        -- provider closed and toggling takes effect at once.
+                        enabled = database_completion_enabled,
                         -- NOTE (specs/archive/2026-10-06-001-db-completion-gate, research.md
                         -- R-0040): this option is inert. The upstream module's
                         -- M.new() takes no parameters and discards opts, so the
