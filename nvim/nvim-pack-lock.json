@@ -81,7 +81,7 @@
       "src": "https://github.com/nvim-neotest/nvim-nio"
     },
     "nvim-sybase": {
-      "rev": "f9cab8d6773cdb40f7d8a759c62282eb3352ba88",
+      "rev": "95a4f32437e5fdceea60a0156038c78c5ece0819",
       "src": "https://github.com/aogallo/nvim-sybase"
     },
     "nvim-treesitter": {
