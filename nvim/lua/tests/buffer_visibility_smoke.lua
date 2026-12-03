@@ -1,9 +1,13 @@
 -- buffer_visibility smoke test.
--- Covers the buffer-visibility guard and the query draft registry
--- (specs/011-query-buffer-tab-visibility, issue #96). Every assertion is
--- written against the contracts in
--- specs/011-query-buffer-tab-visibility/contracts/query-buffer-visibility.md
--- and the numbered assertions of quickstart.md §4.1.
+-- Covers the editor-level buffer-visibility guard in nvim/lua/config/buffers.lua
+-- (specs/011-query-buffer-tab-visibility, issue #96): a tab exists for every
+-- buffer the developer opened, generated output takes none, and the guard only
+-- ever adds — it never unlists, unloads or wipes.
+--
+-- The query-draft and query-result cases that used to live here were retired
+-- with the local database implementation, which now ships as the
+-- `aogallo/nvim-sybase` plugin. The reopen-handler contract is covered here
+-- with a handler this suite registers itself.
 --
 -- No database, no plugins, no server: every behavior here is local editor
 -- state, so `-u NORC` is enough. Exits with code 1 via :cquit on the first
@@ -11,47 +15,29 @@
 --
 -- DOCUMENTATION CONVENTION (see nvim/README.md, "Documenting a function"):
 --   helpers here carry a header with Purpose / Called by / SQL / Args /
---   Returns / Side effects, like the modules they exercise.
+--   Returns / Side effects, like the module they exercise.
 
-local M = {}
-
--- The two modules under test.
---
 -- Loaded under pcall on purpose: a `require` that throws inside
 -- `-c 'lua ...'` is reported by Neovim but still exits 0, so an unloadable
 -- module would silently satisfy the "0 failures" gate (SC-012). Quitting here
 -- turns that into a real failure.
-local ok_modules, buffers, db_query_buffer = pcall(function()
+local ok_module, buffers = pcall(function()
     local guard = require 'config.buffers'
-    local registry = require 'config.db_query_buffer'
     guard.setup()
-    registry.setup()
-    return guard, registry
+    return guard
 end)
 
-if not ok_modules then
-    vim.print 'FAIL modules load'
+if not ok_module then
+    vim.print 'FAIL module loads'
     vim.print('  got:  ' .. tostring(buffers))
-    vim.print '  want: config.buffers and config.db_query_buffer load and set up'
+    vim.print '  want: config.buffers loads and sets up'
     vim.cmd 'cquit'
 end
 
 -- Notices raised while a case runs, so "emits no message" is assertable.
--- The database completion gate (specs/archive/2026-10-06-001-db-completion-gate) notices a
--- connection it cannot reach when a fixture first binds one; that is its
--- FR-012 notice, not this suite's, so it is filtered rather than counted.
 local original_notify = vim.notify
 local notices = {}
-local function is_completion_gate_notice(msg)
-    return msg:find('Schema completion', 1, true) ~= nil
-        or msg:find('Database completion', 1, true) ~= nil
-        or msg:find('DBCompletionRefresh', 1, true) ~= nil
-        or msg:find('bound to this buffer', 1, true) ~= nil
-end
 vim.notify = function(msg, level, _opts)
-    if is_completion_gate_notice(tostring(msg)) then
-        return
-    end
     table.insert(notices, { msg = tostring(msg), level = level })
 end
 
@@ -114,8 +100,8 @@ local function scratch_buf(lines, opts)
 end
 
 -- ----------------------------------------------------------------------------
--- US1 — a query buffer I come back to always has its tab (quickstart §4.1 #1,
--- #2, #6, #7; FR-001..FR-004, FR-007). Plain buffers, no database.
+-- US1 — a buffer I come back to always has its tab (quickstart §4.1 #1, #2,
+-- #6, #7; FR-001..FR-004, FR-007). Plain buffers, no database.
 -- ----------------------------------------------------------------------------
 
 -- #1 (I-2, I-5; FR-004): a listed buffer entered repeatedly performs exactly one
@@ -254,186 +240,63 @@ do
 end
 
 -- ----------------------------------------------------------------------------
--- US2 — tell tabs apart; no E95; reclaim vs distinct names
--- (quickstart §4.1 #8, #9; FR-005, FR-008, FR-012)
+-- The reopen-handler contract (contract §1.3): a registered handler runs only
+-- on the path that actually re-lists a buffer, with the buffer number, and never
+-- for generated output.
 -- ----------------------------------------------------------------------------
 
--- tail(name): the display label of a buffer name, as bufferline shows it.
--- Called by: the naming assertions
--- SQL: none
--- Args: name = a buffer name, which nvim_buf_set_name stored as an absolute path
--- Returns: the last path component
--- Side effects: none
-local function tail(name)
-    return vim.fn.fnamemodify(name, ':t')
-end
-
--- #8 (R-0005; FR-005): open() twice for the same object never raises and
--- leaves exactly one listed buffer with the expected name.
 do
     clear_notices()
 
-    local lines = { 'select 1 from sysobjects' }
-    local buf1 = db_query_buffer.open('sybase://local', 'sysobjects', lines, 'master')
-    check(buf1 > 0, 'open creates a buffer', buf1, '> 0')
-    check(
-        tail(vim.api.nvim_buf_get_name(buf1)) == 'master.sysobjects.sql',
-        'name is base for first open',
-        tail(vim.api.nvim_buf_get_name(buf1)),
-        'master.sysobjects.sql'
-    )
+    local seen = {}
+    buffers.register_reopen_handler(function(bufnr)
+        table.insert(seen, bufnr)
+    end)
 
-    -- The defect this replaces: reopening the same query after closing it raised
-    -- `Vim:E95: Buffer with this name already exists`, because the closed buffer
-    -- still owned the name, and the unhandled error skipped filetype, b:db and
-    -- focus -- leaving an unnamed `[No Name]` orphan tab.
-    vim.cmd('bdelete! ' .. buf1)
-    check(not vim.bo[buf1].buflisted, 'the closed query is unlisted', vim.bo[buf1].buflisted, false)
+    -- A listed buffer entered again is the no-op path: no handler call.
+    local listed = scratch_buf { 'select 21' }
+    vim.api.nvim_set_current_buf(listed)
+    vim.cmd 'doautocmd BufEnter'
+    check(#seen == 0, 'the no-op path never calls a reopen handler', #seen, 0)
 
-    local ok_second, buf2 = pcall(db_query_buffer.open, 'sybase://local', 'sysobjects', lines, 'master')
-    check(ok_second, 'reopening the same query does not raise E95', buf2, 'no error')
-    check(buf2 == buf1, 'second open reclaims the same buffer', buf2, buf1)
-    check(
-        tail(vim.api.nvim_buf_get_name(buf2)) == 'master.sysobjects.sql',
-        'name remains the base after reclaim',
-        tail(vim.api.nvim_buf_get_name(buf2)),
-        'master.sysobjects.sql'
-    )
-    check(vim.bo[buf2].buflisted, 'reclaimed buffer is listed', vim.bo[buf2].buflisted, true)
-    check(vim.bo[buf2].filetype == 'sql', 'reclaimed buffer keeps filetype=sql', vim.bo[buf2].filetype, 'sql')
-    check(vim.b[buf2].db == 'sybase://local', 'reclaimed buffer keeps b:db', vim.b[buf2].db, 'sybase://local')
-    check(count_notices() == 0, 'no notice raised on reclaim', count_notices(), 0)
-    vim.cmd('bwipeout! ' .. buf2)
-end
+    -- The re-list path calls it exactly once, with the buffer number.
+    local path = vim.fn.tempname() .. '.sql'
+    local bufnr = scratch_buf({ 'select 22' }, { name = path })
+    vim.api.nvim_set_current_buf(bufnr)
+    vim.cmd('edit! ' .. vim.fn.fnameescape(path))
+    vim.cmd('bdelete! ' .. bufnr)
+    local back = vim.fn.bufnr(path)
+    vim.api.nvim_set_current_buf(back)
+    check(#seen == 1, 'the re-list path calls the handler once', #seen, 1)
+    check(seen[1] == back, 'the handler receives the re-listed buffer number', seen[1], back)
+    check(count_notices() == 0, 'restoring a tab raises no notice', count_notices(), 0)
 
--- #9 (FR-012): open() while the previous query is still listed allocates a
--- distinct suffixed name and leaves the first buffer untouched.
-do
-    clear_notices()
-
-    local lines1 = { 'select 1 from proc1' }
-    local buf_a = db_query_buffer.open('sybase://local', 'proc1', lines1, 'master')
-    check(vim.bo[buf_a].buflisted, 'buf_a is listed', vim.bo[buf_a].buflisted, true)
-    local name_a = tail(vim.api.nvim_buf_get_name(buf_a))
-
-    local lines2 = { 'select 2 from proc1' }
-    local buf_b = db_query_buffer.open('sybase://local', 'proc1', lines2, 'master')
-    check(buf_b ~= buf_a, 'second distinct open creates a different buffer', buf_b, buf_a)
-    check(vim.bo[buf_a].buflisted, 'first buffer remains listed', vim.bo[buf_a].buflisted, true)
-    check(vim.bo[buf_b].buflisted, 'second buffer is listed', vim.bo[buf_b].buflisted, true)
-    local name_b = tail(vim.api.nvim_buf_get_name(buf_b))
-    check(name_b ~= name_a, 'names are distinct', name_b, name_a)
-    check(name_a == 'master.proc1.sql', 'first keeps base name', name_a, 'master.proc1.sql')
-    check(
-        name_b:match '^master%.proc1%.%d+%.sql$' ~= nil,
-        'second gets a suffixed name',
-        name_b,
-        'master.proc1.<n>.sql'
-    )
-
-    -- The first buffer must be left exactly as the developer had it.
-    local ca = vim.api.nvim_buf_get_lines(buf_a, 0, 1, false)
-    check(ca[1] == lines1[1], 'first buffer content untouched', ca[1], lines1[1])
-
-    vim.cmd('bwipeout! ' .. buf_a)
-    vim.cmd('bwipeout! ' .. buf_b)
-end
-
--- ----------------------------------------------------------------------------
--- US3 — a query buffer that comes back still works (quickstart §4.1 #10-#13;
--- FR-013..FR-016, FR-017 as amended by A-001)
--- ----------------------------------------------------------------------------
-
--- #10 (FR-013, FR-014): after bdelete!, an explicit reopen restores both the
--- typed text and the recorded connection, and the text is what was typed.
-do
-    clear_notices()
-    local typed = { 'select 42 -- my query, never saved' }
-    local buf = db_query_buffer.open('sybase://secret-host/db', 'myproc', { 'select 1' }, 'ventas')
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, typed)
-
-    vim.cmd('bdelete! ' .. buf)
-    local back = vim.fn.bufnr(tail(vim.api.nvim_buf_get_name(buf)))
-    -- Nothing may come back by itself (FR-022, A-001).
-    check(not vim.bo[back].buflisted, 'the closed query stays unlisted until reopened', vim.bo[back].buflisted, false)
-
-    vim.cmd('buffer ' .. back)
-    vim.cmd 'redraw'
-    check(vim.bo[back].buflisted, 'the explicit reopen lists it again', vim.bo[back].buflisted, true)
-
-    local restored = vim.api.nvim_buf_get_lines(back, 0, 1, false)
-    check(restored[1] == typed[1], 'the typed text came back', restored[1], typed[1])
-    check(
-        vim.b[back].db == 'sybase://secret-host/db',
-        'the recorded connection came back',
-        vim.b[back].db,
-        'sybase://secret-host/db'
-    )
-    check(vim.bo[back].filetype == 'sql', 'the language came back', vim.bo[back].filetype, 'sql')
-    vim.cmd('bwipeout! ' .. back)
-end
-
--- #11 (data-model.md §3 invariant 3): a buffer that already holds text is never
--- overwritten by its snapshot.
-do
-    local buf = db_query_buffer.open('sybase://local', 'keepmine', { 'original' }, 'ventas')
-    vim.cmd('bdelete! ' .. buf)
-    local back = vim.fn.bufnr(tail(vim.api.nvim_buf_get_name(buf)))
-    -- The developer types something new while the buffer is closed-but-listed.
-    vim.bo[back].buflisted = true
-    vim.api.nvim_buf_set_lines(back, 0, -1, false, { 'typed after the close' })
-    vim.cmd('buffer ' .. back)
-    local got = vim.api.nvim_buf_get_lines(back, 0, 1, false)
-    check(
-        got[1] == 'typed after the close',
-        'live text is never overwritten by the snapshot',
-        got[1],
-        'typed after the close'
-    )
-    vim.cmd('bwipeout! ' .. back)
-end
-
--- #12 (invariant 2) and #13 (FR-017, A-001): the close path itself never
--- restores anything, never notifies, and never writes a file.
-do
-    clear_notices()
+    -- Generated output never reaches the handler, in either form.
     local dir = vim.fn.tempname()
     vim.fn.mkdir(dir, 'p')
-    local previous_cwd = vim.fn.getcwd()
-    vim.cmd('cd ' .. vim.fn.fnameescape(dir))
+    local out_buf = vim.api.nvim_create_buf(true, false)
+    vim.api.nvim_buf_set_name(out_buf, dir .. '/handler.dbout')
+    vim.api.nvim_set_current_buf(out_buf)
+    vim.bo[out_buf].buflisted = false
+    vim.cmd 'doautocmd BufEnter'
+    check(#seen == 1, 'a .dbout buffer never calls a reopen handler', #seen, 1)
 
-    local buf = db_query_buffer.open('sybase://local', 'nodisk', { 'select 1' }, 'ventas')
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'unsaved work' })
-    vim.api.nvim_set_current_buf(buf)
-    vim.cmd 'bdelete!'
+    local drawer = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(drawer)
+    vim.bo[drawer].buftype = 'nofile'
+    vim.bo[drawer].buflisted = false
+    vim.cmd 'doautocmd BufEnter'
+    check(#seen == 1, 'a drawer buffer never calls a reopen handler', #seen, 1)
 
-    check(count_notices() == 0, 'the close raises no notice', count_notices(), 0)
-    local entries = vim.fn.readdir(dir)
-    check(#entries == 0, 'the close created no file on disk', entries, 'no entries')
-
-    vim.cmd('cd ' .. vim.fn.fnameescape(previous_cwd))
+    vim.cmd('bwipeout! ' .. back)
+    vim.cmd('bwipeout! ' .. out_buf)
+    vim.cmd('bwipeout! ' .. drawer)
+    vim.cmd('bwipeout! ' .. listed)
     vim.fn.delete(dir, 'rf')
 end
 
--- FR-016: the restored connection is the one recorded at open time, never one
--- re-resolved from the registry, so a re-pointed connection cannot silently
--- change which database a query acts on.
-do
-    local buf = db_query_buffer.open('sybase://recorded-host/first', 'repoint', { 'select 1' }, 'ventas')
-    vim.cmd('bdelete! ' .. buf)
-    local back = vim.fn.bufnr(tail(vim.api.nvim_buf_get_name(buf)))
-    vim.cmd('buffer ' .. back)
-    check(
-        vim.b[back].db == 'sybase://recorded-host/first',
-        'the restored connection is the recorded one, not a re-resolved one',
-        vim.b[back].db,
-        'sybase://recorded-host/first'
-    )
-    vim.cmd('bwipeout! ' .. back)
-end
-
 -- ----------------------------------------------------------------------------
--- US4 — tool output stays out of my way (quickstart §4.1 #4, #5, #14; FR-018)
+-- US4 — tool output stays out of my way (quickstart §4.1 #4, #5; FR-018)
 -- ----------------------------------------------------------------------------
 
 -- #4 (R-0009): the exclusion predicate recognizes the three rules of the
@@ -498,51 +361,6 @@ do
     vim.fn.delete(dir, 'rf')
 end
 
--- #14 (R-0008; FR-018): `db_results.show()` re-opening a dismissed result must
--- leave it unlisted, read-only and bufhidden=delete -- today the summon path
--- gives generated output a tab, which is the defect.
-do
-    clear_notices()
-    local db_results = require 'config.db_results'
-    db_results.setup()
-
-    local dir = vim.fn.tempname()
-    vim.fn.mkdir(dir, 'p')
-    local outfile = dir .. '/summoned.dbout'
-    local handle = io.open(outfile, 'w')
-    handle:write 'row one\nrow two\n'
-    handle:close()
-
-    -- Record it the way dadbod does: a `User` event fired with the pattern
-    -- `<outfile>/DBExecutePost`, which the registered `*/DBExecutePost` autocmd
-    -- matches. on_post() recovers the output file with `:h`, which strips that
-    -- trailing event component.
-    vim.api.nvim_exec_autocmds('User', { pattern = outfile .. '/DBExecutePost', modeline = false })
-    check(
-        vim.fn.filereadable(outfile) == 1,
-        'the recorded result file is still readable',
-        vim.fn.filereadable(outfile),
-        1
-    )
-
-    -- Summon it.
-    db_results.show()
-
-    local shown = vim.fn.bufnr(outfile)
-    check(shown > 0, 'the summon created the result buffer', shown, '> 0')
-    check(not vim.bo[shown].buflisted, 'a summoned .dbout result takes no tab (FR-018)', vim.bo[shown].buflisted, false)
-    check(vim.bo[shown].readonly, 'the summoned result stays read-only', vim.bo[shown].readonly, true)
-    check(
-        vim.bo[shown].bufhidden == 'delete',
-        'the summoned result keeps bufhidden=delete',
-        vim.bo[shown].bufhidden,
-        'delete'
-    )
-
-    vim.cmd('bwipeout! ' .. shown)
-    vim.fn.delete(dir, 'rf')
-end
-
 -- ----------------------------------------------------------------------------
 -- US5 — the guard only ever adds; it never takes anything away (FR-021,
 -- FR-022, FR-023; A-001)
@@ -556,7 +374,6 @@ do
     local closed = vim.api.nvim_create_buf(true, false)
     vim.api.nvim_buf_set_name(closed, dir .. '/just-closed.sql')
     vim.api.nvim_buf_set_lines(closed, 0, -1, false, { 'select 7' })
-    local closed_name = vim.api.nvim_buf_get_name(closed)
 
     vim.cmd('bdelete! ' .. closed)
     check(not vim.bo[closed].buflisted, 'the closed buffer starts unlisted', vim.bo[closed].buflisted, false)
@@ -611,11 +428,13 @@ do
     vim.fn.delete(dir, 'rf')
 end
 
--- FR-022: window switching does not revive a closed query, and a fresh Neovim
+-- FR-022: window switching does not revive a closed buffer, and a fresh Neovim
 -- does not restore anything from disk.
 do
-    local typed = { 'select 11 -- only in memory' }
-    local buf = db_query_buffer.open('sybase://local', 'memoryonly', typed, 'ventas')
+    local path = vim.fn.tempname() .. '.sql'
+    local buf = scratch_buf({ 'select 11 -- only in memory' }, { name = path })
+    vim.api.nvim_set_current_buf(buf)
+    vim.cmd('edit! ' .. vim.fn.fnameescape(path))
     vim.cmd('bdelete! ' .. buf)
 
     -- Go to a different window, then come back to this one.
@@ -627,18 +446,18 @@ do
     vim.cmd 'doautocmd BufEnter'
     check(
         not vim.bo[buf].buflisted,
-        'switching windows does not revive a closed query (no symmetric list-sync)',
+        'switching windows does not revive a closed buffer (no symmetric list-sync)',
         vim.bo[buf].buflisted,
         false
     )
     vim.cmd 'close'
 
-    -- A brand-new Neovim must know nothing: the draft lived only in this
-    -- process's memory.
-    local probe = 'lua io.write(tostring(vim.fn.bufnr("master.memoryonly.sql")))'
+    -- A brand-new Neovim must know nothing: nothing here was written to disk.
+    local probe = 'lua io.write(tostring(vim.fn.bufnr(' .. vim.inspect(path) .. ')))'
     local fresh = vim.trim(vim.fn.system { 'nvim', '--headless', '-u', 'NORC', '-c', probe, '-c', 'qa!' })
-    check(fresh == '-1', 'a fresh Neovim has no record of the query', fresh, '-1')
+    check(fresh == '-1', 'a fresh Neovim has no record of the closed buffer', fresh, '-1')
     vim.cmd('bwipeout! ' .. buf)
+    os.remove(path)
 end
 
 -- FR-023 (quickstart #6): `auto_toggle_bufferline` behaves the same with one
