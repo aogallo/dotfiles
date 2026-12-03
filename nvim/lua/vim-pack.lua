@@ -124,6 +124,20 @@ local function stamp_applied()
     end
 end
 
+local restart_notified = false
+
+-- notify_restart(): say once, after plugins changed on disk, that the new code
+-- needs a fresh session. Neovim loads runtime plugins at startup, so a command a
+-- new revision adds stays invisible until a restart, which is the one thing the
+-- outcome of a sync does not show by itself.
+local function notify_restart()
+    if restart_notified then
+        return
+    end
+    restart_notified = true
+    vim.notify('Plugins updated: :restart to use the new code.', vim.log.levels.WARN)
+end
+
 -- M.lockfile_changed(): whether the pins moved since they were last applied.
 -- Called by: the startup check in M.setup()
 -- Returns: bool
@@ -143,7 +157,7 @@ function M.sync(opts)
     if force then
         -- A forced run finishes before returning, so the pins are applied even
         -- when there was nothing to download; a confirmed run records itself
-        -- through PackChanged below.
+        -- through PackChanged below, which is also what says "restart".
         stamp_applied()
     end
 end
@@ -181,6 +195,8 @@ function M.setup()
         callback = function(args)
             if args.data.kind == 'install' or args.data.kind == 'update' then
                 stamp_applied()
+                -- Scheduled so a batch of changes reports once, not per plugin.
+                vim.schedule(notify_restart)
             end
         end,
     })
