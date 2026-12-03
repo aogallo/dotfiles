@@ -34,20 +34,12 @@ vim.keymap.set('n', '<S-l>', ':bnext<CR>', { desc = 'Next buffer', silent = true
 vim.keymap.set('n', '<leader>bx', '<cmd>bdelete<cr>', { desc = 'Close buffer', silent = true })
 
 --database
-vim.keymap.set('n', '<leader>qj', require('config.db_jump').jump, { desc = 'Database window', silent = true })
 vim.keymap.set('n', '<leader>qu', '<cmd>DBUIToggle<cr>', { desc = 'Database UI', silent = true })
-vim.keymap.set('n', '<leader>qo', '<cmd>DBObjects<cr>', { desc = 'Database objects', silent = true })
-vim.keymap.set('n', '<leader>qr', require('config.db_results').show, { desc = 'Database results', silent = true })
--- Schema completion is gated so it can never connect while the developer types
--- (specs/archive/2026-10-06-001-db-completion-gate, FR-001). The description here is the initial
--- one; config/db_completion.lua re-registers it on every toggle so the label
--- always shows the live state.
-vim.keymap.set(
-    'n',
-    '<leader>qc',
-    require('config.db_completion').toggle,
-    { desc = 'database: DB completion (on)', silent = true }
-)
+vim.keymap.set('n', '<leader>qo', '<cmd>SybaseObjects<cr>', { desc = 'Database objects', silent = true })
+vim.keymap.set('n', '<leader>qr', function()
+    require('sybase').show_result()
+end, { desc = 'Database results', silent = true })
+vim.keymap.set('n', '<leader>qc', '<cmd>DBCompletionToggle<cr>', { desc = 'Database completion', silent = true })
 
 -- Formatting.
 vim.keymap.set('n', '<leader>cf', 'mzgggqG`z<cmd>delmarks z<cr>zz', { desc = 'Format buffer' })
