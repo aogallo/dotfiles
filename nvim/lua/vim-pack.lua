@@ -89,4 +89,101 @@ function M.on_plugin_update(plugin_name, cmd)
     })
 end
 
+--------------------------------------------------------------------------------
+-- Keeping the installed plugins at the revisions the lockfile pins.
+--
+-- `add {}` installs what is missing and leaves what is already there alone, so
+-- pulling the dotfiles brings a new nvim-pack-lock.json that nothing applies.
+-- Neovim can do it: `vim.pack.update(nil, { target = 'lockfile' })` means
+-- "every managed plugin at the revision the lockfile records".
+--------------------------------------------------------------------------------
+
+local lockfile_path = vim.fs.joinpath(vim.fn.stdpath 'config', 'nvim-pack-lock.json')
+local applied_marker = vim.fs.joinpath(vim.fn.stdpath 'state', 'nvim-pack-lock.sha')
+
+-- lockfile_hash(): fingerprint of the current lockfile, or nil when unreadable.
+local function lockfile_hash()
+    local ok, lines = pcall(vim.fn.readfile, lockfile_path, 'b')
+    if not ok or #lines == 0 then
+        return nil
+    end
+    return vim.fn.sha256(table.concat(lines, '\n'))
+end
+
+-- applied_hash(): fingerprint recorded the last time the pins were applied.
+local function applied_hash()
+    local ok, lines = pcall(vim.fn.readfile, applied_marker)
+    return ok and lines[1] or nil
+end
+
+-- stamp_applied(): record that the installed plugins match the lockfile now.
+local function stamp_applied()
+    local hash = lockfile_hash()
+    if hash then
+        pcall(vim.fn.writefile, { hash }, applied_marker)
+    end
+end
+
+-- M.lockfile_changed(): whether the pins moved since they were last applied.
+-- Called by: the startup check in M.setup()
+-- Returns: bool
+function M.lockfile_changed()
+    local hash = lockfile_hash()
+    return hash ~= nil and hash ~= applied_hash()
+end
+
+--- M.sync(opts): bring every managed plugin to the revision the lockfile pins.
+--- Called by: the :PackSync command
+--- Side effects: with `force`, updates right away; without it, Neovim opens its
+---   own confirmation buffer, where the pending changes are read and applied with
+---   :write. Moving a plugin back down is what `target = 'lockfile'` is for.
+function M.sync(opts)
+    local force = type(opts) == 'table' and opts.force == true
+    vim.pack.update(nil, { target = 'lockfile', force = force })
+    if force then
+        -- A forced run finishes before returning, so the pins are applied even
+        -- when there was nothing to download; a confirmed run records itself
+        -- through PackChanged below.
+        stamp_applied()
+    end
+end
+
+-- M.setup(): register :PackSync and the startup check (idempotent).
+-- Called by: nvim/init.lua
+function M.setup()
+    if M._setup_done then
+        return
+    end
+    M._setup_done = true
+
+    vim.api.nvim_create_user_command('PackSync', function(args)
+        M.sync { force = args.bang }
+    end, { bang = true, desc = 'Sync plugins to the revisions nvim-pack-lock.json pins' })
+
+    -- A pull that changes the pins is the one moment the installed plugins can
+    -- drift from what the configuration expects; say so once, and stay quiet
+    -- once they have been applied.
+    vim.api.nvim_create_autocmd('VimEnter', {
+        once = true,
+        callback = function()
+            if M.lockfile_changed() then
+                vim.notify(
+                    'nvim-pack-lock.json changed: run :PackSync to match the installed plugins to it.',
+                    vim.log.levels.WARN
+                )
+            end
+        end,
+    })
+
+    -- Any install or update means the pins were applied: the confirmed path
+    -- reaches here, and the forced one also stamps on return.
+    vim.api.nvim_create_autocmd('PackChanged', {
+        callback = function(args)
+            if args.data.kind == 'install' or args.data.kind == 'update' then
+                stamp_applied()
+            end
+        end,
+    })
+end
+
 return M

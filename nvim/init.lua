@@ -22,3 +22,7 @@ vim.lsp.config('*', {
 })
 
 require 'config.ui'
+
+-- Plugin maintenance: :PackSync brings every managed plugin to the revision
+-- nvim-pack-lock.json pins, and a pull that moves those pins says so at startup.
+require('vim-pack').setup()
