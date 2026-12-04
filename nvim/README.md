@@ -719,9 +719,28 @@ Keymaps — this repository's, since the plugin installs none (`nvim/lua/config/
 | `<leader>qr` | `require('sybase').show_result()` | summon the last finished query result |
 | `<leader>qc` | `:DBCompletionToggle` | completion gate on/off (`:DBCompletionRefresh` retries one connection) |
 | `<leader>qu` | `:DBUIToggle` | open/close the dadbod-ui drawer |
+| `<leader>S` | `require('config.db_exec').execute()` | execute the SQL buffer, asking for a connection when it has none (SQL buffers only) |
 
 `:SybaseSource` starts the connection → database → object → DDL wizard and `:SybaseCancel` cancels a
 pending request. `<leader>q` alone shows the `database` group instead of firing an action.
+
+### Executing a SQL file opened outside DBUI
+
+A `.sql` file opened from the file explorer does not pass through vim-dadbod-ui, so DBUI's own
+`<leader>S` mapping is inert there (it points at a `<Plug>` that only DBUI query buffers define) and
+`:w` never executes. `nvim/after/ftplugin/sql.lua` binds `<leader>S` for those buffers instead:
+
+- The connection is resolved in Dadbod's order: `w:db` → `t:db` → `b:db` → `g:db` → `$DATABASE_URL`.
+- With no connection, a picker lists every registered connection (the trusted Lua file, `g:dbs` and
+  DBUI's `connections.json`, password masked) plus an **Add connection (DBUI)** entry. The choice is
+  stored in `b:db` for that buffer and the query runs; later presses reuse it.
+- A visual selection runs only the selected lines.
+- The binding is session-only: it survives `:w` and `:edit` and disappears with the buffer or the
+  editor. Nothing is written to the SQL file, so a shared script never carries connection metadata.
+- DBUI query buffers keep their native mapping; `:DBExec` runs the buffer directly, `:DBExec!` asks
+  for a connection again, and `:DBExec <name>` binds a named connection.
+
+`:w` still only saves the file. Execute explicitly with `<leader>S` (or `:DBExec`).
 
 Connections live in one Lua file returning `{ name = 'sybase://…' }`: `~/.config/nvim/db-connections.lua`
 by default, `NVIM_DB_CONNECTIONS` to point elsewhere, and `nvim/db-connections.example.lua` as the
@@ -745,6 +764,7 @@ stylua --check nvim
 nvim --headless -u nvim/init.lua '+quitall'
 nvim --headless -u NORC -c 'lua require("tests.buffer_visibility_smoke")' -c 'qa!'
 nvim --headless -u NORC -c 'lua require("tests.keymap_groups_smoke")' -c 'qa!'
+nvim --headless -u NORC -c 'lua require("tests.db_exec_smoke")' -c 'qa!'
 # whitespace feature (spec 009): the first is offline, the last two need the real configuration
 nvim --headless -u NORC -c 'lua require("tests.formatter_chains_smoke")' -c 'qa!'
 nvim --headless -u nvim/init.lua -c 'lua require("tests.markdown_whitespace_smoke")' -c 'qa!'
