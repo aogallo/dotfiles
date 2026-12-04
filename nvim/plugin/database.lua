@@ -32,7 +32,10 @@ add {
         -- declared: vim-pack derives the module from the repo otherwise.
         module_name = 'sybase',
         opts = {
-            client = 'isql',
+            -- `client` is deliberately not set here. The plugin falls back to
+            -- g:db_sybase_client and then to 'isql', so a machine-specific
+            -- executable path (for example C:/isql/bin/isql.exe) belongs in the
+            -- untracked local.lua override instead of this shared file.
             timeout_ms = 30000,
             -- Optional hook the plugin calls once when supplied: the
             -- editor-level visibility guard in nvim/lua/config/buffers.lua is
