@@ -683,7 +683,7 @@ connection registry, the object browser, the source wizard, result recall, the c
 database-context readers; this repository only installs it and owns the keymaps.
 
 Requirements: Neovim 0.10 or newer, `vim-dadbod` (mandatory), and an ASE-compatible `isql` client on
-`PATH`. The first plugin release supports `isql` only.
+`PATH` or configured through `g:db_sybase_client`. The first plugin release supports `isql` only.
 
 Install — this repository's `vim-pack` wiring in `nvim/plugin/database.lua`:
 
@@ -699,7 +699,8 @@ add {
         src = 'aogallo/nvim-sybase',
         module_name = 'sybase', -- the module is not the repository name
         opts = {
-            client = 'isql',
+            -- client stays unset: it resolves from g:db_sybase_client, then
+            -- from the 'isql' default (see the Options note below).
             timeout_ms = 30000,
             integrations = {
                 register_reopen_handler = function(fn)
@@ -752,6 +753,18 @@ definition.
 Options (`require('sybase').setup`, and the legacy globals it still reads): `client` /
 `g:db_sybase_client` (default `isql`), `width` / `g:db_sybase_width` (default `32000`), `source_mode` /
 `g:db_sybase_source_mode` (`catalog` or `showsql`), `timeout_ms` (default `30000`).
+
+`client` is intentionally not set in the tracked wiring, so the plugin reads `g:db_sybase_client` and
+falls back to `isql`. A client path that exists on only one host belongs in
+`~/.config/nvim/local.lua`, which `init.lua` loads before any plugin setup:
+
+```lua
+vim.g.db_sybase_client = 'C:/isql/bin/isql.exe'
+```
+
+`local.lua` is untracked. Keep it out of `git status` per clone with
+`echo nvim/local.lua >> .git/info/exclude`. Nothing machine-specific is written to
+`nvim/plugin/database.lua`, so updating the repository never conflicts with the override.
 
 Documentation: `:help sybase` inside the plugin, and
 [aogallo/nvim-sybase#11](https://github.com/aogallo/nvim-sybase/issues/11) for the piece-by-piece
@@ -824,6 +837,10 @@ Use environment variables for private or machine-specific settings:
 
 When these variables are absent, the shared configuration must continue to start without
 requiring the private resource.
+
+`~/.config/nvim/local.lua` is the general hook for per-machine Lua overrides: `init.lua` loads it
+before any plugin setup, and it is not tracked. The Database section uses it for the Sybase client
+path.
 
 `setup/link-nvim-config.sh --apply` creates the default Obsidian notes directory if needed.
 With no override, that directory is `~/dev/notes`.

@@ -1,6 +1,18 @@
 -- Enable the experimental Lua module loader
 vim.loader.enable()
 
+-- Machine-specific overrides live outside version control: the repository is
+-- shared between machines whose Sybase client path, and other local values,
+-- differ. This must run before the plugin/ files so a vim.g override is visible
+-- to a plugin's setup() call. The file is untracked; see nvim/README.md.
+local local_config = vim.fn.stdpath 'config' .. '/local.lua'
+if vim.fn.filereadable(local_config) == 1 then
+    local loaded, err = pcall(dofile, local_config)
+    if not loaded then
+        vim.notify('local.lua: ' .. tostring(err), vim.log.levels.ERROR)
+    end
+end
+
 -- Global variables
 -- vim.g.projects_dir = vim.env.HOME
 --
