@@ -743,6 +743,11 @@ A `.sql` file opened from the file explorer does not pass through vim-dadbod-ui,
 
 `:w` still only saves the file. Execute explicitly with `<leader>S` (or `:DBExec`).
 
+Both static-row pickers in this repository — this one and `:PackClean` — hand their rows to Snacks as
+`items`. A table passed as `finder` is read as a list of *finders*, so the picker resolves none of
+them, finds zero items and closes with `No results` under the `Snacks Picker` title (issue #125).
+`tests/picker_rows_smoke.lua` opens both with the real Snacks package and pins that behavior.
+
 Connections live in one Lua file returning `{ name = 'sybase://…' }`: `~/.config/nvim/db-connections.lua`
 by default, `NVIM_DB_CONNECTIONS` to point elsewhere, and `nvim/db-connections.example.lua` as the
 committed, secret-free template. A connection added through `:DBUI` is available too. Never commit
@@ -778,6 +783,8 @@ nvim --headless -u nvim/init.lua '+quitall'
 nvim --headless -u NORC -c 'lua require("tests.buffer_visibility_smoke")' -c 'qa!'
 nvim --headless -u NORC -c 'lua require("tests.keymap_groups_smoke")' -c 'qa!'
 nvim --headless -u NORC -c 'lua require("tests.db_exec_smoke")' -c 'qa!'
+# the picker row builders (issue #125): needs the installed Snacks, installs nothing
+nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/picker_rows_smoke.lua
 # whitespace feature (spec 009): the first is offline, the last two need the real configuration
 nvim --headless -u NORC -c 'lua require("tests.formatter_chains_smoke")' -c 'qa!'
 nvim --headless -u nvim/init.lua -c 'lua require("tests.markdown_whitespace_smoke")' -c 'qa!'
