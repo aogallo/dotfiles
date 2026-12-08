@@ -345,6 +345,47 @@ function M._choose(item, on_select)
     on_select(item.url, item.name)
 end
 
+-- M._picker_opts(items, on_select) -> table
+-- Purpose: build the Snacks configuration for the connection picker. The rows
+--   are static, so they belong in `items`: Snacks reads a table handed to
+--   `finder` as a list of *finders*, resolves none of them, finds zero items and
+--   closes the picker with "No results" (issue #125).
+-- Called by: M.select(); exposed so the regression test opens it directly
+-- SQL: none
+-- Args: items = rows from connection_items() plus the add entry; on_select =
+--   function(url, name) invoked once for a connection choice
+-- Returns: the snacks.picker.pick configuration table
+-- Side effects: none — building it opens nothing
+function M._picker_opts(items, on_select)
+    return {
+        title = 'DB: execute with connection',
+        items = items,
+        format = function(item)
+            if item.kind == 'add' then
+                return { { item.name, 'SnacksPickerDirectory' } }
+            end
+            return {
+                { item.name, 'SnacksPickerFile' },
+                { '  ' },
+                { scheme_of(item.url) or '', 'SnacksPickerComment' },
+                { '  ' },
+                { display_url(item.url), 'SnacksPickerPathHidden' },
+            }
+        end,
+        confirm = function(picker)
+            local selected = picker:selected { fallback = true }
+            local item = selected and selected[1]
+            picker:close()
+            if not item then
+                return
+            end
+            vim.schedule(function()
+                M._choose(item, on_select)
+            end)
+        end,
+    }
+end
+
 -- M.select(on_select)
 -- Purpose: show the registered connections (plus an add entry) and hand the
 --   chosen one back without leaving the SQL buffer.
@@ -364,33 +405,7 @@ function M.select(on_select)
 
     local snacks = rawget(_G, 'Snacks')
     if snacks and snacks.picker and snacks.picker.pick then
-        local opened = pcall(snacks.picker.pick, {
-            title = 'DB: execute with connection',
-            finder = items,
-            format = function(item)
-                if item.kind == 'add' then
-                    return { { item.name, 'SnacksPickerDirectory' } }
-                end
-                return {
-                    { item.name, 'SnacksPickerFile' },
-                    { '  ' },
-                    { scheme_of(item.url) or '', 'SnacksPickerComment' },
-                    { '  ' },
-                    { display_url(item.url), 'SnacksPickerPathHidden' },
-                }
-            end,
-            confirm = function(picker)
-                local selected = picker:selected { fallback = true }
-                local item = selected and selected[1]
-                picker:close()
-                if not item then
-                    return
-                end
-                vim.schedule(function()
-                    M._choose(item, on_select)
-                end)
-            end,
-        })
+        local opened = pcall(snacks.picker.pick, M._picker_opts(items, on_select))
         if opened then
             return
         end

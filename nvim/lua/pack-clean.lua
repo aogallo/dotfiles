@@ -523,12 +523,12 @@ local function confirm_and_execute(selected, roots)
     )
 end
 
-local function open_snacks_picker(candidates, roots)
-    local snacks = rawget(_G, 'Snacks')
-    if not (snacks and snacks.picker and snacks.picker.pick) then
-        return false
-    end
-
+-- picker_opts(candidates, roots): the Snacks configuration for the review list.
+-- Purpose: the rows are static, so they belong in `items`. Snacks reads a table
+--   handed to `finder` as a list of *finders*, resolves none of them, finds zero
+--   items and closes the picker with "No results" (issue #125).
+-- Called by: open_snacks_picker(); exposed as M._picker_opts for the test
+local function picker_opts(candidates, roots)
     local items = vim.iter(candidates)
         :enumerate()
         :map(function(index, candidate)
@@ -536,9 +536,9 @@ local function open_snacks_picker(candidates, roots)
         end)
         :totable()
 
-    local ok = pcall(snacks.picker.pick, {
+    return {
         title = 'PackClean',
-        finder = items,
+        items = items,
         format = format_picker_item,
         preview = 'preview',
         confirm = function(picker)
@@ -552,7 +552,16 @@ local function open_snacks_picker(candidates, roots)
                 confirm_and_execute(selected, roots)
             end)
         end,
-    })
+    }
+end
+
+local function open_snacks_picker(candidates, roots)
+    local snacks = rawget(_G, 'Snacks')
+    if not (snacks and snacks.picker and snacks.picker.pick) then
+        return false
+    end
+
+    local ok = pcall(snacks.picker.pick, picker_opts(candidates, roots))
 
     if not ok then
         return false
@@ -598,5 +607,6 @@ end
 M._format_report = format_report
 M._format_candidates = format_candidates
 M._lockfile_path = lockfile_path
+M._picker_opts = picker_opts
 
 return M
