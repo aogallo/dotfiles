@@ -34,6 +34,26 @@ end
 
 add {
     { src = 'nvim-lua/plenary.nvim' },
+    -- if you lazy-load any plugin below, make sure to add proper `module="..."` entries
+    { src = 'MunifTanjim/nui.nvim', setup = false },
+    -- OPTIONAL:
+    --   `nvim-notify` is only needed, if you want to use the notification view.
+    --   If not available, we use `mini` as the fallback
+    { src = 'rcarriga/nvim-notify', setup = false },
+    -- noice.nvim owns the cmdline, messages and popupmenu. Native UI2 is
+    -- disabled in init.lua; the two cannot coexist (neovim/neovim#38916).
+    {
+        src = 'folke/noice.nvim',
+        opts = {
+            presets = {
+                bottom_search = true, -- use a classic bottom cmdline for search
+                command_palette = true, -- position the cmdline and popupmenu together
+                long_message_to_split = true, -- long messages will be sent to a split
+                inc_rename = false, -- enables an input dialog for inc-rename.nvim
+                lsp_doc_border = false, -- add a border to hover docs and signature help
+            },
+        },
+    },
     {
         src = 'folke/snacks.nvim',
         opts = {
@@ -45,7 +65,8 @@ add {
                     { icon = '󰈙 ', title = 'Recent Files', section = 'recent_files', indent = 2, padding = 2 },
                 },
             },
-            input = { enabled = true },
+            -- noice renders vim.ui.input(); a second floating input would stack.
+            input = { enabled = false },
             explorer = { enabled = true, include = { '.env', '.env.*' } },
             lazygit = { enabled = true },
             picker = { enabled = true },
