@@ -85,20 +85,8 @@ local conform_plugins = {
                 -- goimports includes gofmt; run golines last to wrap long lines.
                 go = { 'goimports', 'golines', timeout_ms = 500, lsp_format = 'fallback' },
                 java = { 'palantir-java-format' },
-                javascript = {
-                    'prettier',
-                    'dprint',
-                    timeout_ms = 500,
-                    lsp_format = 'fallback',
-                    stop_after_first = true,
-                },
-                javascriptreact = {
-                    'prettier',
-                    'dprint',
-                    timeout_ms = 500,
-                    lsp_format = 'fallback',
-                    stop_after_first = true,
-                },
+                javascript = { 'biome', timeout_ms = 500, lsp_format = 'fallback' },
+                javascriptreact = { 'biome', timeout_ms = 500, lsp_format = 'fallback' },
                 json = { 'prettier', 'dprint', timeout_ms = 500, lsp_format = 'fallback', stop_after_first = true },
                 jsonc = { 'prettier', 'dprint', timeout_ms = 500, lsp_format = 'fallback', stop_after_first = true },
                 less = { 'prettier' },
@@ -108,20 +96,8 @@ local conform_plugins = {
                 rust = { timeout_ms = 500, lsp_format = 'prefer' },
                 scss = { 'prettier' },
                 sh = { 'shfmt' },
-                typescript = {
-                    'prettier',
-                    'dprint',
-                    timeout_ms = 500,
-                    lsp_format = 'fallback',
-                    stop_after_first = true,
-                },
-                typescriptreact = {
-                    'prettier',
-                    'dprint',
-                    timeout_ms = 500,
-                    lsp_format = 'fallback',
-                    stop_after_first = true,
-                },
+                typescript = { 'biome', timeout_ms = 500, lsp_format = 'fallback' },
+                typescriptreact = { 'biome', timeout_ms = 500, lsp_format = 'fallback' },
                 yaml = { 'prettier' },
                 -- For filetypes without a formatter:
                 ['_'] = { 'trim_whitespace', 'trim_newlines' },
@@ -147,6 +123,9 @@ local conform_plugins = {
                 return {}
             end,
             formatters = {
+                -- The built-in definition looks for biome only in node_modules;
+                -- Mason puts it on Neovim's PATH, so name the executable directly.
+                biome = { command = 'biome', require_cwd = false },
                 golines = { prepend_args = { '--max-len', '80' } },
                 markdown_prettier = { inherit = 'prettier', require_cwd = false },
                 prettier = { require_cwd = false },

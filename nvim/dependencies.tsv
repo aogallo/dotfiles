@@ -8,13 +8,15 @@ Go test runner|go|no|homebrew|brew install go|nvim/plugin/testing.lua
 Neotest Go results runner|gotestsum|no|go|go install gotest.tools/gotestsum@latest|nvim/lua/config/testing.lua
 SQL language server|sqls|no|go|go install github.com/sqls-server/sqls@latest|nvim/lsp/sqls.lua
 Dockerfile language server|docker-langserver|no|mason/npm|Mason dockerfile-language-server or pnpm add -g dockerfile-language-server-nodejs|nvim/lsp/dockerls.lua
-TypeScript native preview|tsgo|yes|pnpm|pnpm install -g @typescript/native-preview|nvim/lsp/tsgo.lua
+VTSLS language server|vtsls|yes|mason/npm|Mason vtsls or pnpm add -g @vtsls/language-server|nvim/lsp/vtsls.lua
+TypeScript type checker|tsc|no|pnpm|pnpm add -g typescript|docs/ts-js-toolchain-analysis.md
 dprint|dprint|no|homebrew|brew install dprint|nvim/lsp/dprint.lua,nvim/plugin/conform.lua
 ty Python language server|ty|no|curl|Use the installer documented at https://astral.sh/ty|nvim/lsp/ty.lua
 Ruff Python formatter|ruff|no|mason/homebrew|Mason ruff or brew install ruff|nvim/plugin/conform.lua
 Lua language server|lua-language-server|yes|homebrew|brew install lua-language-server|nvim/lsp/lua_ls.lua
 JSON language server|vscode-json-language-server|yes|mason/npm|Mason json-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/jsonls.lua
 ESLint language server|vscode-eslint-language-server|yes|mason/npm|Mason eslint-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/eslint.lua
+Biome formatter and linter|biome|yes|mason/npm|Mason biome or pnpm add -g @biomejs/biome|nvim/lsp/biome.lua,nvim/plugin/conform.lua
 CSS language server|vscode-css-language-server|yes|mason/npm|Mason css-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/cssls.lua
 HTML language server|vscode-html-language-server|yes|mason/npm|Mason html-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/html.lua
 Bash language server|bash-language-server|no|npm|pnpm add -g bash-language-server|nvim/lsp/bashls.lua

@@ -1,4 +1,5 @@
 local add = require('vim-pack').add
+local sql_ft = { 'sql', 'mysql', 'plsql' }
 
 -- Database exploration and SQL query execution.
 -- The Sybase ASE adapter, the connection registry, the object browser, the

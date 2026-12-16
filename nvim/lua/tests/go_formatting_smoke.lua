@@ -61,6 +61,7 @@ assert(opts.format_on_save(buf) == nil)
 
 local expected = {
     'bash-language-server',
+    'biome',
     'css-lsp',
     'dockerfile-language-server',
     'dprint',
@@ -77,6 +78,7 @@ local expected = {
     'sqls',
     'stylelint-lsp',
     'terraform-ls',
+    'vtsls',
     'yaml-language-server',
 }
 local requested, installed, refreshed = {}, {}, 0
@@ -112,7 +114,7 @@ table.sort(requested)
 table.sort(expected)
 assert(
     refreshed == 1 and vim.deep_equal(requested, expected),
-    'Mason must preserve its existing list and add only the two formatters'
+    'Mason must keep the non-TS/JS packages and include the TS/JS toolchain packages'
 )
 local missing = vim.tbl_filter(function(name)
     return name ~= 'gopls'
