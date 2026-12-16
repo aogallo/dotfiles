@@ -22,19 +22,39 @@ func run() int {
 
 func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 	if err := validatePlatform(); err != nil {
-		printStartupGuidance(stderr, args, "This release artifact cannot run on the current platform.", err.Error())
+		printStartupGuidance(
+			stderr,
+			args,
+			"This release artifact cannot run on the current platform.",
+			err.Error(),
+		)
 		return 1
 	}
 
 	if !isTerminal(stdin) || !isTerminal(stdout) {
-		printStartupGuidance(stderr, args, "The installer must be run from a terminal so it can show prompts and keyboard guidance.", "Open Terminal, cd to the download location, then run the command below.")
+		printStartupGuidance(
+			stderr,
+			args,
+			"The installer must be run from a terminal so it can show prompts and keyboard guidance.",
+			"Open Terminal, cd to the download location, then run the command below.",
+		)
 		return 1
 	}
 
-	program := tea.NewProgram(tui.NewModel(), tea.WithInput(stdin), tea.WithOutput(stdout), tea.WithAltScreen())
+	program := tea.NewProgram(
+		tui.NewModel(),
+		tea.WithInput(stdin),
+		tea.WithOutput(stdout),
+		tea.WithAltScreen(),
+	)
 	finalModel, err := program.Run()
 	if err != nil {
-		printStartupGuidance(stderr, args, "The interactive terminal UI failed to start.", err.Error())
+		printStartupGuidance(
+			stderr,
+			args,
+			"The interactive terminal UI failed to start.",
+			err.Error(),
+		)
 		return 1
 	}
 
@@ -46,12 +66,19 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 	return model.ExitCode()
 }
 
+// Validate the platform where the execute the installer
 func validatePlatform() error {
 	if runtime.GOOS != "darwin" {
-		return fmt.Errorf("unsupported operating system %q; download a macOS release asset or run the repository bootstrap on macOS", runtime.GOOS)
+		return fmt.Errorf(
+			"unsupported operating system %q; download a macOS release asset or run the repository bootstrap on macOS",
+			runtime.GOOS,
+		)
 	}
 	if runtime.GOARCH != "arm64" && runtime.GOARCH != "amd64" {
-		return fmt.Errorf("unsupported architecture %q; use dotfiles-installer-darwin-arm64 for Apple Silicon or dotfiles-installer-darwin-amd64 for Intel Macs", runtime.GOARCH)
+		return fmt.Errorf(
+			"unsupported architecture %q; use dotfiles-installer-darwin-arm64 for Apple Silicon or dotfiles-installer-darwin-amd64 for Intel Macs",
+			runtime.GOARCH,
+		)
 	}
 	return nil
 }
@@ -67,11 +94,16 @@ func isTerminal(file *os.File) bool {
 	return info.Mode()&os.ModeCharDevice != 0
 }
 
-func printStartupGuidance(stderr *os.File, args []string, reason, details string) {
+func printStartupGuidance(
+	stderr *os.File,
+	args []string,
+	reason, details string,
+) {
 	if stderr == nil {
 		stderr = os.Stderr
 	}
-	guidance := tui.NewStartupErrorModel(tui.StartupError{Reason: reason, Details: details, Command: launchCommand(args)}).View()
+	guidance := tui.NewStartupErrorModel(tui.StartupError{Reason: reason, Details: details, Command: launchCommand(args)}).
+		View()
 	fmt.Fprint(stderr, guidance)
 }
 

@@ -290,7 +290,7 @@ Full manual validation steps live in `specs/archive/2026-08-14-001-install-statu
 
 `nvim/dependencies.tsv` is the reviewable source of truth for Neovim language servers,
 formatters, linters, and supporting CLI tools. Some tools are intentionally external instead
-of Mason-managed, for example `gopls`, `tsgo`, `dprint`, and `ty`.
+of Mason-managed, for example `gopls`, `dprint`, `ty`, and `tsc`.
 
 The validator checks both the shell `PATH` and Mason's default bin directory:
 
@@ -300,6 +300,24 @@ $HOME/.local/share/nvim/mason/bin
 
 It is non-destructive: it reports missing required and optional tools but does not install,
 upgrade, delete, or link anything.
+
+### TypeScript/JavaScript toolchain
+
+The four TS/JS filetypes (`javascript`, `javascriptreact`, `typescript`, `typescriptreact`) use one
+tool per role. The comparison and the versions behind this choice are in
+`docs/ts-js-toolchain-analysis.md`.
+
+| Role | Tool | Where it lives |
+|---|---|---|
+| Language server | `vtsls` | `nvim/lsp/vtsls.lua` — replaces the old `tsgo.lua` |
+| Lint diagnostics | `biome lsp-proxy` | `nvim/lsp/biome.lua` |
+| Formatting on save | `biome` CLI | `nvim/plugin/conform.lua` |
+| Whole-project type check | `tsc --noEmit` | installed with `pnpm add -g typescript` |
+
+`nvim/lsp/eslint.lua` stays for `astro` and `graphql`. `prettier` stays for Markdown, YAML, Less,
+SCSS, JSON and JSONC, and `dprint` stays for JSON/JSONC, GraphQL and Markdown. Formatting for the
+four TS/JS filetypes no longer tries `prettier` or `dprint` first. To type-check a project, run
+`tsc --noEmit` from its root; `vtsls` shows the same diagnostics while editing.
 
 ### todo-comments.nvim
 

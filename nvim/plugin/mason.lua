@@ -1,6 +1,7 @@
 local add = require('vim-pack').add
 local ensure_installed = {
     'bash-language-server',
+    'biome',
     'css-lsp',
     'dockerfile-language-server',
     'dprint',
@@ -17,6 +18,7 @@ local ensure_installed = {
     'sqls',
     'stylelint-lsp',
     'terraform-ls',
+    'vtsls',
     'yaml-language-server',
 }
 
