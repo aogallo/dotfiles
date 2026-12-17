@@ -1,10 +1,7 @@
 local diagnostic_icons = require('icons').diagnostics
-local misc_icons = require('icons').misc
 local notifications = require 'notifications'
 
 local M = {}
-local lsp_progress = vim.defaulttable()
-local lsp_attach_notified = {}
 
 local function notify_lsp_exit(code, signal, client_id)
     if code == 0 and signal == 0 then
@@ -263,57 +260,6 @@ vim.lsp.handlers['client/registerCapability'] = function(err, res, ctx)
     return register_capability(err, res, ctx)
 end
 
-vim.api.nvim_create_autocmd('LspProgress', {
-    group = vim.api.nvim_create_augroup('aogallo/lsp_progress_notifications', { clear = true }),
-    desc = 'Notify LSP progress',
-    callback = function(args)
-        local data = args.data or {}
-        local client = data.client_id and vim.lsp.get_client_by_id(data.client_id)
-        local params = data.params or {}
-        local value = params.value
-
-        if not client or type(value) ~= 'table' then
-            return
-        end
-
-        local progress = lsp_progress[client.id]
-        local percentage = value.kind == 'end' and 100 or value.percentage or 100
-        local title = value.title or 'Progress'
-        local message = value.message and (' %s'):format(value.message) or ''
-        local item = {
-            token = params.token,
-            msg = ('[%3d%%] %s%s'):format(percentage, title, message),
-            done = value.kind == 'end',
-        }
-
-        local replaced = false
-        for index, current in ipairs(progress) do
-            if current.token == item.token then
-                progress[index] = item
-                replaced = true
-                break
-            end
-        end
-
-        if not replaced then
-            table.insert(progress, item)
-        end
-
-        local lines = {}
-        lsp_progress[client.id] = vim.tbl_filter(function(current)
-            table.insert(lines, current.msg)
-            return not current.done
-        end, progress)
-
-        notifications.notify(table.concat(lines, '\n'), 'progress', {
-            id = 'lsp_progress_' .. client.id,
-            title = client.name,
-            source = 'LSP',
-            icon = #lsp_progress[client.id] == 0 and diagnostic_icons.INFO .. ' ' or misc_icons.ellipsis .. ' ',
-        })
-    end,
-})
-
 vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'Configure LSP keymaps',
     callback = function(args)
@@ -325,16 +271,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
         end
 
         on_attach(client, args.buf)
-
-        local key = tostring(client.id)
-        if not lsp_attach_notified[key] then
-            lsp_attach_notified[key] = true
-            notifications.notify(('%s is attached'):format(client.name), 'info', {
-                id = 'lsp_attach_' .. key,
-                title = 'LSP',
-                source = client.name,
-            })
-        end
     end,
 })
 

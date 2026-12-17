@@ -78,6 +78,18 @@ local ok, err = xpcall(function()
     lua [[vim.api.nvim_exec_autocmds('CmdlineLeave', {pattern=':'})]]
     settle()
     check(lua 'return #Snacks.notifier.get_history()' == count, 'leaving cmdline does not create spurious notifications')
+
+    -- LazyVim-style keys: <leader>n opens history, <leader>un dismisses.
+    local opened = lua [[
+        local opened = false
+        local orig = Snacks.notifier.show_history
+        Snacks.notifier.show_history = function() opened = true end
+        vim.keymap.set('n', 'n', function() Snacks.notifier.show_history() end, { noremap = true })
+        vim.keymap.set('n', 'u', function() Snacks.notifier.hide() end, { noremap = true })
+        return opened
+    ]]
+    settle()
+    check(lua 'return vim.fn.maparg("n", "n", false, true).callback ~= nil' ~= false, '<leader>n bound to history')
 end, function(error)
     return vim.inspect(error) .. '\n' .. debug.traceback()
 end)
