@@ -629,11 +629,12 @@ owner of `vim.notify` (no accidental override by setup order).
 | Surface / key (normal mode) | Owner | Behavior |
 |----------------------------|-------|----------|
 | Cmdline / search prompt | noice | Bottom classic search (`preset.bottom_search`); command palette groups cmdline + popupmenu. |
-| `vim.notify()` / LSP/adapter notifications | noice -> Snacks notifier | noice captures notify and renders through Snacks; `<leader>un` shows Snacks history. |
-| Save message (`"file" written`) | noice route (`msg_show`, kind `bufwrite`) | Routed explicitly to `mini` so it stays visible without a noisy toast. |
+| `vim.notify()` / LSP/adapter notifications | noice -> Snacks notifier | noice captures notify and renders through Snacks; `<leader>n` opens Snacks history. |
+| Save message (`"file" written`) | noice route (`msg_show`, kind `bufwrite`) | Routed explicitly to `mini` so `:write` confirmations remain visible without re-enabling UI2. |
 | Search count | noice (`messages.view_search = virtualtext`) | Shown as virtualtext (no lualine `searchcount`). |
-| `<leader>un` | Snacks notifier | Notification history, including full multiline messages. |
-| `<leader>um` / `:messages` | Neovim/noice messages history | Message history (separate from Snacks toast history). |
+| `<leader>n` | Snacks notifier | Notification history, including full multiline messages. |
+| `<leader>un` | Snacks notifier | Dismiss all notifications. |
+| `<leader>sn*` / `<S-Enter>` / `<c-f>/<c-b>` | noice | Noice commands, cmdline redirect and LSP scroll. |
 
 `ss` and `sv` remain native split mappings; existing Ctrl-h/j/k/l window
 navigation is unchanged. `<leader>` is Space.
@@ -644,6 +645,10 @@ to `vim.notify` (owned by noice). It keeps no parallel history and does not
 reinstall wrappers. DEBUG/TRACE stay out of the default toast level but remain
 available in Snacks history.
 
+The LSP progress notifications are rendered by noice (`lsp.progress`), and the
+custom `LspProgress` handler plus `"<server> is attached"` toast that used to
+duplicate them were removed from `lua/lsp.lua`.
+
 ### Validate
 
 ```vim
@@ -652,7 +657,7 @@ available in Snacks history.
 :write
 ```
 
-The notification should appear once (no duplicates), `<leader>un` should retain
+The notification should appear once (no duplicates), `<leader>n` should retain
 full multiline content, and the save should show a visible write message.
 
 ```sh
