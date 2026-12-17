@@ -92,6 +92,7 @@ add {
                 files = {
                     winopts = {
                         preview = { hidden = false, layout = 'flex' },
+                        fullscreen = true,
                     },
                 },
                 grep = {
