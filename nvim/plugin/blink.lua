@@ -156,7 +156,7 @@ add {
                 },
             },
             appearance = {
-                -- kind_icons = require('icons').symbol_kinds,
+                kind_icons = require('config.icons').kinds,
             },
         },
     },

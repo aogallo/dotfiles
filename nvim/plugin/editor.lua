@@ -1,7 +1,14 @@
 local add_on_event = require('vim-pack').add_on_event
 local add = require('vim-pack').add
 
-local notification_icons = require('icons').notifications
+local notification_icons = require('config.icons').notifications
+
+-- LazyVim-style mock: plugins that still require nvim-web-devicons get
+-- mini.icons instead. Deferred so the module is only loaded when asked for.
+package.preload['nvim-web-devicons'] = function()
+    require('mini.icons').mock_nvim_web_devicons()
+    return package.loaded['nvim-web-devicons']
+end
 
 -- Buffer-visibility guard (specs/011-query-buffer-tab-visibility, issue #96).
 -- Restores the tab of a buffer the developer opened and then closed, so it is
@@ -33,6 +40,23 @@ local function database_context()
 end
 
 add {
+    {
+        src = 'nvim-mini/mini.icons',
+        opts = {
+            style = 'glyph',
+            file = {
+                ['.keep'] = { glyph = '󰊢', hl = 'MiniIconsGrey' },
+                ['devcontainer.json'] = { glyph = '', hl = 'MiniIconsAzure' },
+            },
+            filetype = {
+                dotenv = { glyph = '', hl = 'MiniIconsYellow' },
+            },
+            -- Keep the query-file icon visible after replacing nvim-web-devicons.
+            extension = {
+                scm = { glyph = '󰘧', hl = 'MiniIconsScm' },
+            },
+        },
+    },
     { src = 'nvim-lua/plenary.nvim' },
     -- if you lazy-load any plugin below, make sure to add proper `module="..."` entries
     { src = 'MunifTanjim/nui.nvim', setup = false },
@@ -134,18 +158,24 @@ add {
         end,
     },
     {
-        src = 'nvim-tree/nvim-web-devicons',
+        src = 'nvim-mini/mini.surround',
         opts = {
-            -- Make the icon for query files more visible.
-            override = {
-                scm = {
-                    icon = '󰘧',
-                    color = '#A9ABAC',
-                    cterm_color = '16',
-                    name = 'Scheme',
-                },
+            mappings = {
+                add = 'gsa',
+                delete = 'gsd',
+                find = 'gsf',
+                find_left = 'gsF',
+                highlight = 'gsh',
+                replace = 'gsr',
             },
         },
+        on_setup = function()
+            -- mini.surround does not create a mapping for update_n_lines itself.
+            vim.keymap.set('n', 'gsn', '<Cmd>lua MiniSurround.update_n_lines()<CR>', {
+                desc = 'Update surrounding search range',
+                silent = true,
+            })
+        end,
     },
     {
         src = 'folke/tokyonight.nvim',
@@ -157,6 +187,7 @@ add {
                 local hidden_path = '#a9b8e8'
                 local explorer_row = '#2d3f76'
 
+                hl.MiniIconsScm = { fg = '#A9ABAC' }
                 hl.Comment = { fg = readable_comment, italic = true }
                 hl['@comment'] = { fg = readable_comment, italic = true }
                 hl.SnacksPickerComment = { fg = readable_comment, italic = true }
@@ -179,6 +210,7 @@ add {
         on_setup = function()
             local wk = require 'which-key'
             wk.add {
+                { 'gs', group = 'surround' },
                 { '<leader>b', group = 'buffers' },
                 { '<leader>c', group = 'code' },
                 { '<leader>f', group = 'files' },
@@ -265,7 +297,7 @@ add_on_event('UIEnter', {
         module_name = 'ibl',
         opts = {
             indent = {
-                char = require('icons').misc.vertical_bar,
+                char = '│',
             },
             scope = {
                 show_start = false,

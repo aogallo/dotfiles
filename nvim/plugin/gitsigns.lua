@@ -1,8 +1,8 @@
 local add = require('vim-pack').add
 local add_on_event = require('vim-pack').add_on_event
 
-local solid_bar = require('icons').misc.vertical_bar
-local dashed_bar = require('icons').misc.dashed_bar
+local solid_bar = '│'
+local dashed_bar = '┊'
 
 local gitlinker_router = {}
 if vim.env.GITLINKER_ENTERPRISE_HOST and vim.env.GITLINKER_ENTERPRISE_HOST ~= '' then
