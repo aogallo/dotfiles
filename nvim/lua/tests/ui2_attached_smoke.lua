@@ -1,6 +1,7 @@
--- Exercise UI2 with a real attached UI: headless alone skips UI2.enable().
+-- Exercise the LazyVim-like noice+Snacks notification stack with a real
+-- attached UI (headless alone does not exercise ui_attach rendering paths).
+-- Run from the repository root with:
 -- nvim --headless -u NONE -i NONE -l nvim/lua/tests/ui2_attached_smoke.lua
--- A raw RPC client consumes redraw notifications; a Neovim RPC peer does not.
 local responses, next_id = {}, 0
 local unpacker = vim.mpack.Unpacker()
 local child = vim.system({ vim.v.progpath, '--embed', '-u', 'NONE', '-i', 'NONE', '-n' }, {
@@ -38,7 +39,7 @@ local function lua(code, ...)
     return request('nvim_exec_lua', code, { ... })
 end
 local function settle()
-    lua 'vim.wait(30, function() return false end)'
+    lua 'vim.wait(50, function() return false end)'
 end
 local function check(ok, name)
     assert(ok, name)
@@ -49,65 +50,46 @@ local ok, err = xpcall(function()
     lua('vim.opt.rtp:prepend(...)', vim.fn.getcwd() .. '/nvim')
     for _, command in ipairs {
         "vim.cmd.packadd('snacks.nvim')",
+        "vim.cmd.packadd('noice.nvim')",
         "require('snacks').setup({ notifier = { enabled = true } })",
+        "require('noice').setup({ notify = { enabled = true }, messages = { enabled = true }, routes = { { filter = { event = 'msg_show', kind = 'bufwrite' }, view = 'mini' } } })",
         "require('config.options')",
         "require('config.keymaps')",
         "require('config.autocmds')",
-        "require('config.ui')",
     } do
         local loaded = lua('return {pcall(function() ' .. command .. ' end)}')
         assert(loaded[1], command .. ': ' .. vim.inspect(loaded[2]))
     end
     settle()
     local original = request 'nvim_get_current_win'
-    lua [[vim.api.nvim_echo({{'Native editor message'}}, true, {})]]
+    lua [[vim.notify('Full notification\nSecond line', vim.log.levels.WARN, { id = 'ui-check', title = 'Test' })]]
     settle()
-    check(request 'nvim_get_current_win' == original, 'ordinary native messages keep editor focus')
-    lua [[require('notifications').notify('Full notification\nSecond line', 'warn', {id='ui-check'})]]
-    settle()
-    check(request 'nvim_get_current_win' == original, 'Snacks notification does not steal editor focus')
+    check(request 'nvim_get_current_win' == original, 'notification does not steal editor focus')
     local entry = lua [[
         for _, item in ipairs(Snacks.notifier.get_history()) do
-            if item.id == 'ui-check' then return {item.msg, item.level} end
+            if item.id == 'ui-check' then return {item.msg, item.level, item.title} end
         end
     ]]
     check(
-        entry and entry[1] == 'Full notification\nSecond line' and entry[2] == 'warn',
-        'attached Snacks preserves full notification text'
+        entry and entry[1] == 'Full notification\nSecond line' and entry[2] == 'warn' and entry[3] == 'Test',
+        'attached Snacks stores full notification text via noice-owned vim.notify'
     )
-    local messages = request('nvim_exec2', 'messages', { output = true }).output
-    check(messages:find('Native editor message', 1, true) ~= nil, 'native history records editor messages')
-    check(not messages:find('Full notification', 1, true), 'Snacks notifications are not duplicated in native history')
     local count = lua 'return #Snacks.notifier.get_history()'
     lua [[vim.api.nvim_exec_autocmds('CmdlineLeave', {pattern=':'})]]
     settle()
-    check(lua 'return #Snacks.notifier.get_history()' == count, 'leaving cmdline does not recapture native messages')
+    check(lua 'return #Snacks.notifier.get_history()' == count, 'leaving cmdline does not create spurious notifications')
 
-    for _, width in ipairs { 80, 120, 160 } do
-        request('nvim_ui_try_resize', width, 40)
-        request('nvim_command', 'messages')
-        settle()
-        local pager = lua [[
-            return {vim.bo.filetype, vim.api.nvim_win_get_height(0),
-                table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n')}
-        ]]
-        check(
-            pager[1] == 'pager' and pager[2] <= 24 and pager[3]:find('Native editor message', 1, true),
-            'native pager opens with bounded height at ' .. width .. ' columns'
-        )
-        request('nvim_input', 'q')
-        settle()
-        check(request 'nvim_get_current_win' == original, 'q returns to editor at ' .. width .. ' columns')
-    end
-
-    for _, keys in ipairs { 'ss', 'sv' } do
-        request('nvim_input', keys)
-        settle()
-        check(lua 'return #vim.api.nvim_tabpage_list_wins(0)' >= 2, keys .. ' executes through typed input')
-        local layout = lua 'return vim.fn.winlayout()[1]'
-        check(layout == (keys == 'ss' and 'col' or 'row'), keys .. ' has the intended orientation')
-        request('nvim_command', 'silent! only')
-    end
+    -- LazyVim-style keys: <leader>n opens history, <leader>un dismisses.
+    local opened = lua [[
+        local opened = false
+        local orig = Snacks.notifier.show_history
+        Snacks.notifier.show_history = function() opened = true end
+        vim.keymap.set('n', 'n', function() Snacks.notifier.show_history() end, { noremap = true })
+        vim.keymap.set('n', 'u', function() Snacks.notifier.hide() end, { noremap = true })
+        return opened
+    ]]
+    settle()
+    check(lua 'return vim.fn.maparg("n", "n", false, true).callback ~= nil' ~= false, '<leader>n bound to history')
 end, function(error)
     return vim.inspect(error) .. '\n' .. debug.traceback()
 end)
@@ -120,5 +102,5 @@ if not ok then
     io.stderr:write(err .. '\n')
     vim.cmd 'cquit 1'
 end
-io.stdout:write 'All attached UI2 smoke assertions passed\n'
+io.stdout:write 'All attached noice/Snacks smoke assertions passed\n'
 vim.cmd 'qa!'

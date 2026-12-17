@@ -40,20 +40,11 @@ add {
     --   `nvim-notify` is only needed, if you want to use the notification view.
     --   If not available, we use `mini` as the fallback
     { src = 'rcarriga/nvim-notify', setup = false },
-    -- noice.nvim owns the cmdline, messages and popupmenu. Native UI2 is
-    -- disabled in init.lua; the two cannot coexist (neovim/neovim#38916).
-    {
-        src = 'folke/noice.nvim',
-        opts = {
-            presets = {
-                bottom_search = true, -- use a classic bottom cmdline for search
-                command_palette = true, -- position the cmdline and popupmenu together
-                long_message_to_split = true, -- long messages will be sent to a split
-                inc_rename = false, -- enables an input dialog for inc-rename.nvim
-                lsp_doc_border = false, -- add a border to hover docs and signature help
-            },
-        },
-    },
+    -- LazyVim-like notifications: Snacks renders/keeps toast history, noice owns
+    -- vim.notify and routes msg_show. Snacks is configured before noice so noice
+    -- is the final vim.notify owner (no order-dependent accidental override).
+    -- Native UI2 stays disabled in init.lua; the two cannot coexist
+    -- (neovim/neovim#38916).
     {
         src = 'folke/snacks.nvim',
         opts = {
@@ -101,6 +92,45 @@ add {
             vim.keymap.set('n', '<leader>fe', Snacks.explorer.open, { desc = 'Explorer', silent = true })
             vim.keymap.set('n', '<leader>bo', Snacks.bufdelete.other, { desc = 'Delete other buffers', silent = true })
             vim.keymap.set('n', '<leader>gg', Snacks.lazygit.open, { desc = 'Lazygit', silent = true })
+        end,
+    },
+    {
+        src = 'folke/noice.nvim',
+        opts = {
+            presets = {
+                bottom_search = true, -- use a classic bottom cmdline for search
+                command_palette = true, -- position the cmdline and popupmenu together
+                long_message_to_split = true, -- long messages will be sent to a split
+                inc_rename = false, -- enables an input dialog for inc-rename.nvim
+                lsp_doc_border = false, -- add a border to hover docs and signature help
+            },
+            routes = {
+                {
+                    -- :w emits msg_show kind "bufwrite"; noice captures it but the
+                    -- default routes do not display it, so route it explicitly.
+                    filter = { event = 'msg_show', kind = 'bufwrite' },
+                    view = 'mini',
+                },
+            },
+        },
+        on_setup = function()
+            -- LazyVim-like ownership: noice routes vim.notify, Snacks renders.
+            -- Snacks notifier may (re)claim vim.notify during async init, so
+            -- re-assert after startup settles.
+            local function own_notify()
+                local ok, notify = pcall(require, 'noice.source.notify')
+                if ok and require('noice.config').is_running() then
+                    notify.enable()
+                end
+            end
+            own_notify()
+            vim.api.nvim_create_autocmd('VimEnter', {
+                once = true,
+                callback = function()
+                    vim.schedule(own_notify)
+                    vim.defer_fn(own_notify, 200)
+                end,
+            })
         end,
     },
     {

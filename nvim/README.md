@@ -618,45 +618,47 @@ That repair is machine-local setup. Do not commit the copied `.node` file or any
 
 ## Notifications and Message History
 
-Neovim 0.12's experimental **UI2** owns editor messages and the command line.
-**Snacks** owns `vim.notify` and notification history. These are intentionally
-separate histories: no custom message capture, parallel history, or notification
-wrapper re-installs itself over a plugin's handler. Noice is not enabled.
+**LazyVim-like model**: `noice.nvim` owns the cmdline, messages, popupmenu and
+`vim.notify` routing; `Snacks.notifier` is the toast renderer/history backend.
+Native UI2 (`vim._core.ui2`) stays disabled in `nvim/init.lua` because UI2 and
+noice cannot share `ext_cmdline`/`ext_messages` (neovim/neovim#38916).
+
+Load order matters: Snacks is configured before noice so noice is the final
+owner of `vim.notify` (no accidental override by setup order).
 
 | Surface / key (normal mode) | Owner | Behavior |
 |----------------------------|-------|----------|
-| Editor messages | UI2 `msg` | Temporary window, up to 30% height, four-second timeout. Ordinary errors do not enter the pager. |
-| Lua/RPC errors, listings, shell output | UI2 `pager` | Navigable output, up to 60% height. Opens for detailed output and may take focus. |
-| Search and command completion | UI2 `cmd` | Remain in the command area. |
-| `<leader>um` / `:messages` | UI2 pager | Native editor-message history; `g<` recalls recent output. Use `/` to search and `q` to close the pager. |
-| `<leader>un` | Snacks notifier | Notification history, including full multiline messages. It is not a copy of `:messages`. |
-| LSP progress | Snacks notifier | Existing client updates reuse their notification ID; native UI2 progress uses `msg`, never the pager. |
-| `ss` | Native `:split` | Open the current buffer below. |
-| `sv` | Native `:vsplit` | Open the current buffer to the right. |
+| Cmdline / search prompt | noice | Bottom classic search (`preset.bottom_search`); command palette groups cmdline + popupmenu. |
+| `vim.notify()` / LSP/adapter notifications | noice -> Snacks notifier | noice captures notify and renders through Snacks; `<leader>n` opens Snacks history. |
+| Save message (`"file" written`) | noice route (`msg_show`, kind `bufwrite`) | Routed explicitly to `mini` so `:write` confirmations remain visible without re-enabling UI2. |
+| Search count | noice (`messages.view_search = virtualtext`) | Shown as virtualtext (no lualine `searchcount`). |
+| `<leader>n` | Snacks notifier | Notification history, including full multiline messages. |
+| `<leader>un` | Snacks notifier | Dismiss all notifications. |
+| `<leader>sn*` / `<S-Enter>` / `<c-f>/<c-b>` | noice | Noice commands, cmdline redirect and LSP scroll. |
 
-`ss` and `sv` replace the normal-mode `s` prefix behavior; existing Ctrl-h/j/k/l
-window navigation is unchanged. `<leader>` is Space.
+`ss` and `sv` remain native split mappings; existing Ctrl-h/j/k/l window
+navigation is unchanged. `<leader>` is Space.
 
-`lua/notifications.lua` is only an adapter for existing LSP, formatter, database,
-and package-cleanup callers. It preserves severity, titles, IDs, icons, and full
-text through `vim.notify`; it owns no history. Snacks displays INFO and above;
-DEBUG/TRACE notifications remain available in its history. Wrapped command
-failures include their traceback in the notification rather than losing it in a
-separate store.
+`lua/notifications.lua` is an adapter for existing LSP, formatter, database, and
+package-cleanup callers. It normalizes severity/title/icon/details and delegates
+to `vim.notify` (owned by noice). It keeps no parallel history and does not
+reinstall wrappers. DEBUG/TRACE stay out of the default toast level but remain
+available in Snacks history.
 
-### Validate the two histories
+The LSP progress notifications are rendered by noice (`lsp.progress`), and the
+custom `LspProgress` handler plus `"<server> is attached"` toast that used to
+duplicate them were removed from `lua/lsp.lua`.
+
+### Validate
 
 ```vim
-:echomsg 'Native editor message'
-:messages
 :lua vim.notify('Notification first line\nSecond line', vim.log.levels.WARN)
 :lua require('notifications').notify('Adapter first line\nFull details', 'error', { title = 'Validation' })
+:write
 ```
 
-Native messages should appear only through UI2. Notifications should appear once
-through Snacks, and `<leader>un` should retain both lines. Check `ss` and `sv` in
-normal mode. For tracebacks, search, copying, focus, and resizing, also check in a
-real TUI at 80, 120, and 160 columns; headless startup alone cannot prove rendering.
+The notification should appear once (no duplicates), `<leader>n` should retain
+full multiline content, and the save should show a visible write message.
 
 ```sh
 nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/ui2_snacks_smoke.lua
@@ -664,13 +666,10 @@ nvim --headless -u NONE -i NONE -l nvim/lua/tests/ui2_attached_smoke.lua
 nvim --headless -u nvim/init.lua '+quitall'
 ```
 
-The focused smoke test requires the already installed Snacks package; it does not
-install or update plugins. UI2 options are configured in `lua/config/ui.lua` for
-Neovim 0.12. Recheck them when upgrading: UI2 remains experimental.
-
-If something is missing, check the correct history first. Do not restore the old
-`CmdlineLeave` capture or add another `vim.notify` wrapper: that reintroduces
-partial histories and duplicate messages. Diagnostics are separate from this flow.
+The smoke tests require the already installed Snacks and noice packages; they do
+not install or update plugins. UI2 config remains in `nvim/lua/config/ui.lua`
+(commented out on purpose) and must not be re-enabled while noice owns
+`ext_cmdline`/`ext_messages`.
 
 ## Linking
 

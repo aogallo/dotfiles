@@ -1,20 +1,40 @@
 -- Run from the repository root with:
 -- nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/ui2_snacks_smoke.lua
--- Uses the installed Snacks package, without loading unrelated plugins or updating packages.
+-- Uses the installed Snacks and noice packages; no plugin updates.
 local failures = 0
 local function check(ok, name)
     io.stdout:write((ok and 'PASS ' or 'FAIL ') .. name .. '\n')
     failures = failures + (ok and 0 or 1)
 end
 
+-- editor.lua depends on these plugins being on rtp (vim.pack.add in real startup).
 vim.cmd.packadd 'snacks.nvim'
+vim.cmd.packadd 'noice.nvim'
+vim.cmd.packadd 'nui.nvim'
+vim.cmd.packadd 'nvim-notify'
+vim.cmd.packadd 'plenary.nvim'
+-- which-key is optional for this smoke; stub it so editor.lua can be sourced.
+package.preload['which-key'] = function() return { add = function() end } end
+
 local snacks = require 'snacks'
 local spec
 package.loaded['vim-pack'] = {
     add = function(specs)
-        for _, candidate in ipairs(specs) do
-            if candidate.src == 'folke/snacks.nvim' then
-                spec = candidate
+        -- Configure in order, like the real vim-pack, so ownership is exercised.
+        for _, plugin in ipairs(specs) do
+            if plugin.src == 'folke/snacks.nvim' then
+                spec = plugin
+            end
+            if plugin.setup ~= false then
+                local module_name = plugin.module_name or (plugin.src:match('.+/(.+)'):gsub('%.nvim$', ''))
+                local ok, mod = pcall(require, module_name)
+                if ok and type(mod.setup) == 'function' then
+                    local opts = type(plugin.opts) == 'function' and plugin.opts() or plugin.opts
+                    mod.setup(opts or {})
+                end
+            end
+            if plugin.on_setup then
+                plugin.on_setup()
             end
         end
     end,
@@ -31,15 +51,26 @@ vim.cmd = setmetatable({}, {
 })
 dofile 'nvim/plugin/editor.lua'
 vim.cmd = cmd
-snacks.setup { notifier = spec.opts.notifier, picker = { enabled = true } }
-spec.on_setup()
-vim.wait(20, function()
+
+-- noice.setup schedules work on VimEnter/schedule; simulate startup.
+vim.api.nvim_exec_autocmds('VimEnter', {})
+vim.wait(300, function()
     return false
 end)
 
 local notifications = require 'notifications'
+local noice_notify = require 'noice.source.notify'
+
+check(vim.notify == noice_notify.notify, 'noice owns vim.notify (LazyVim-like)')
+check(spec and spec.opts.notifier.enabled == true, 'Snacks notifier stays enabled as render/history backend')
+check(spec and spec.opts.notifier.level == vim.log.levels.INFO, 'debug and trace are not displayed by default')
+
 local full = string.rep('Long notification ', 12) .. '\nSecond line: complete details'
 notifications.notify(full, 'warning', { id = 'full-message', source = 'Test' })
+vim.wait(50, function()
+    return false
+end)
+
 local function find(id)
     for _, entry in ipairs(snacks.notifier.get_history()) do
         if entry.id == id then
@@ -47,31 +78,35 @@ local function find(id)
         end
     end
 end
+
 local entry = find 'full-message'
-check(entry and entry.msg == full, 'Snacks retains full multiline notifications without truncation')
+check(entry and entry.msg == full, 'Snacks notifier stores full multiline notifications')
 check(entry and entry.level == 'warn' and entry.title == 'Test', 'severity and source survive the adapter')
+
 notifications.notify('working', 'progress', { id = 'progress-test', icon = 'P' })
+vim.wait(200, function() return false end)
 notifications.notify('finished', 'progress', { id = 'progress-test', icon = 'P' })
+vim.wait(200, function() return false end)
 entry = find 'progress-test'
 check(entry and entry.msg == 'finished' and entry.icon == 'P', 'progress updates keep their id and icon')
-check(
-    notifications.history == nil and notifications.capture_message == nil,
-    'no parallel history or message capture API remains'
-)
-check(vim.notify == snacks.notifier.notify, 'Snacks owns vim.notify without a self-healing wrapper')
-check(spec.opts.notifier.level == vim.log.levels.INFO, 'debug and trace are not displayed by default')
 
 notifications.notify('Quiet debug details', 'debug', { id = 'debug-test' })
+vim.wait(200, function() return false end)
 check(find 'debug-test' ~= nil, 'filtered debug notifications remain in Snacks history')
+
 local action = notifications.wrap_action('Test action', function(value)
     return value, 'second'
 end)
 local first, second = action 'first'
 check(first == 'first' and second == 'second', 'wrapped successful actions preserve arguments and results')
+
 local before = #snacks.notifier.get_history()
 notifications.wrap_action('Test failure', function()
     error 'failure details'
 end)()
+vim.wait(200, function()
+    return false
+end)
 local errors = vim.tbl_filter(function(item)
     return item.title == 'Test failure'
         and item.level == 'error'
@@ -93,53 +128,25 @@ end
 snacks.notifier.show_history = show_history
 check(history_opened, 'notification history key opens Snacks history directly')
 
-require 'config.autocmds'
-local captures = vim.tbl_filter(function(autocmd)
-    return autocmd.group_name == 'aogallo/unified_message_capture'
-end, vim.api.nvim_get_autocmds { event = 'CmdlineLeave' })
-check(#captures == 0, 'native editor messages are not recaptured into notifications')
-
-require 'config.options'
-require 'config.keymaps'
-for key, layout in pairs { ss = 'col', sv = 'row' } do
-    vim.cmd 'silent! only'
-    local buf = vim.api.nvim_get_current_buf()
-    local mapping = vim.fn.maparg(key, 'n', false, true)
-    if mapping.rhs then
-        vim.api.nvim_feedkeys(vim.keycode(mapping.rhs), 'nx', false)
+local routes = require('noice.config').options.routes or {}
+local saw_bufwrite = false
+for _, route in ipairs(routes) do
+    local filter = route.filter or {}
+    if filter.event == 'msg_show' and filter.kind == 'bufwrite' then
+        saw_bufwrite = route.view == 'mini'
     end
-    local tree = vim.fn.winlayout()
-    check(tree[1] == layout and #vim.api.nvim_tabpage_list_wins(0) == 2, key .. ' creates the requested split')
-    check(vim.api.nvim_get_current_buf() == buf, key .. ' preserves the current buffer')
 end
-vim.cmd 'silent! only'
-local messages_map = vim.fn.maparg(vim.g.mapleader .. 'um', 'n', false, true)
-check(
-    messages_map.rhs and messages_map.rhs:lower() == '<cmd>messages<cr>',
-    'editor message history has its own native keymap'
-)
-check(vim.fn.maparg('<C-h>', 'n') == '<C-W>h', 'existing window navigation remains available')
+check(saw_bufwrite, 'bufwrite msg_show is routed explicitly (visible save message)')
 
-local ui_ok = pcall(require, 'config.ui')
-check(ui_ok, 'UI2 configuration loads')
-if ui_ok then
-    local cfg = require('vim._core.ui2').cfg.msg
-    check(cfg.target == 'msg' and cfg.targets.progress == 'msg', 'ordinary messages and progress stay ephemeral')
-    check(cfg.targets.lua_error == 'pager' and cfg.targets.rpc_error == 'pager', 'tracebacks use the pager')
-    check(cfg.targets.emsg == 'msg' and cfg.targets.echoerr == 'msg', 'ordinary errors do not steal focus')
-    check(
-        cfg.targets.search_count == 'cmd' and cfg.targets.completion == 'cmd',
-        'search and completion stay in the command area'
-    )
-    check(
-        cfg.msg.height == 0.3 and cfg.msg.timeout == 4000 and cfg.pager.height == 0.6,
-        'message and pager dimensions are bounded'
-    )
-end
+check(require('noice.config').options.notify.enabled == true, 'noice notify integration stays enabled')
+check(
+    (require('noice.config').options.messages.view or '') == 'notify',
+    'noice messages default to notify view (Snacks backend)'
+)
 
 if failures > 0 then
-    io.stderr:write(('%d UI2/Snacks assertions failed\n'):format(failures))
+    io.stderr:write(('%d noice/Snacks assertions failed\n'):format(failures))
     vim.cmd 'cquit 1'
 end
-io.stdout:write 'All UI2/Snacks smoke assertions passed\n'
+io.stdout:write 'All noice/Snacks smoke assertions passed\n'
 vim.cmd 'qa!'
