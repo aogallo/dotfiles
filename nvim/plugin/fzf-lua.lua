@@ -1,5 +1,5 @@
 local add = require('vim-pack').add
-local icons = require 'icons'
+local icons = require 'config.icons'
 
 -- Register the fzf-lua picker as the vim.ui.select handler. The override
 -- defers requiring fzf-lua until the first call, by which point the plugin
@@ -97,7 +97,7 @@ add {
                 grep = {
                     -- Search in hidden files by default.
                     hidden = true,
-                    header_prefix = icons.misc.search .. ' ',
+                    header_prefix = ' ',
                     rg_opts = '--column --line-number --no-heading --color=always --smart-case --max-columns=4096 -g "!.git" -e',
                     rg_glob_fn = function(query, opts)
                         local regex, flags = query:match(string.format('^(.*)%s(.*)$', opts.glob_separator))
@@ -113,7 +113,7 @@ add {
                 },
                 lsp = {
                     symbols = {
-                        symbol_icons = icons.symbol_kinds,
+                        symbol_icons = icons.kinds,
                     },
                     code_actions = {
                         winopts = {
@@ -131,10 +131,10 @@ add {
                     -- Remove the dashed line between diagnostic items.
                     multiline = 1,
                     diag_icons = {
-                        icons.diagnostics.ERROR,
-                        icons.diagnostics.WARN,
-                        icons.diagnostics.INFO,
-                        icons.diagnostics.HINT,
+                        vim.trim(icons.diagnostics.Error),
+                        vim.trim(icons.diagnostics.Warn),
+                        vim.trim(icons.diagnostics.Info),
+                        vim.trim(icons.diagnostics.Hint),
                     },
                     actions = {
                         ['ctrl-e'] = {

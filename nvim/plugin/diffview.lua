@@ -1,6 +1,6 @@
 local add = require('vim-pack').add
 
-local icons = require 'icons'
+local icons = require 'config.icons'
 local notifications = require 'notifications'
 
 -- Diffs for git revisions.
@@ -15,12 +15,12 @@ add {
             return {
                 default_args = { DiffviewFileHistory = { '%' } },
                 icons = {
-                    folder_closed = icons.symbol_kinds.Folder,
+                    folder_closed = vim.trim(icons.kinds.Folder),
                     folder_open = '󰝰',
                 },
                 signs = {
-                    fold_closed = icons.arrows.right,
-                    fold_open = icons.arrows.down,
+                    fold_closed = '',
+                    fold_open = '',
                     done = '',
                 },
                 hooks = {

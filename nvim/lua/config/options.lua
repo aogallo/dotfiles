@@ -1,5 +1,3 @@
-local arrows = require('icons').arrows
-
 -- Set <space> as the leader key
 vim.g.mapleader = ' '
 vim.g.localmapleader = ' '
@@ -39,8 +37,8 @@ vim.wo.foldtext = ''
 vim.opt.fillchars = {
     eob = ' ',
     fold = ' ',
-    foldclose = arrows.right,
-    foldopen = arrows.down,
+    foldclose = '',
+    foldopen = '',
     foldsep = ' ',
     foldinner = ' ',
     msgsep = '─',

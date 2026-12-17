@@ -1,5 +1,11 @@
-local diagnostic_icons = require('icons').diagnostics
+local diagnostic_icons = require('config.icons').diagnostics
 local notifications = require 'notifications'
+
+-- LazyVim keys diagnostics in sentence case; vim.diagnostic uses uppercase.
+local function diagnostic_icon(name)
+    local key = name:sub(1, 1) .. name:sub(2):lower()
+    return vim.trim(diagnostic_icons[key] or diagnostic_icons.Info)
+end
 
 local M = {}
 
@@ -177,7 +183,7 @@ vim.diagnostic.config {
             for severity, count in pairs(counts) do
                 local name = vim.diagnostic.severity[severity]
                 local hl = 'DiagnosticSign' .. name:sub(1, 1) .. name:sub(2):lower()
-                table.insert(items, ('%%#%s#%s %d'):format(hl, diagnostic_icons[name], count))
+                table.insert(items, ('%%#%s#%s %d'):format(hl, diagnostic_icon(name), count))
             end
             return table.concat(items, ' ')
         end,
@@ -192,7 +198,7 @@ vim.diagnostic.config {
                 ['Lua Syntax Check.'] = 'lua',
             }
 
-            local message = diagnostic_icons[vim.diagnostic.severity[diagnostic.severity]]
+            local message = diagnostic_icon(vim.diagnostic.severity[diagnostic.severity])
             if diagnostic.source then
                 message = string.format('%s %s', message, special_sources[diagnostic.source] or diagnostic.source)
             end
