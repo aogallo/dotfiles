@@ -319,6 +319,25 @@ SCSS, JSON and JSONC, and `dprint` stays for JSON/JSONC, GraphQL and Markdown. F
 four TS/JS filetypes no longer tries `prettier` or `dprint` first. To type-check a project, run
 `tsc --noEmit` from its root; `vtsls` shows the same diagnostics while editing.
 
+### Java and Rust language servers
+
+Java and Rust now have language servers, closing the coverage gap documented in
+`docs/nvim-lazyvim-analysis.md` (§2.1 and §2.2). Both use the same portable `vim.lsp.Config`
+mechanism as the other servers and are installed by Mason from macOS and Windows alike.
+
+| Language | Server | Where it lives |
+|---|---|---|
+| Java | `jdtls` | `nvim/lsp/jdtls.lua` — Maven, Gradle and Ant roots |
+| Rust | `rust-analyzer` | `nvim/lsp/rust_analyzer.lua` — Cargo roots, clippy on save |
+
+Install them with `MasonInstall jdtls` and `MasonInstall rust-analyzer`, or let the Mason
+startup list install them on the next attached startup. `conform.nvim` already declares
+`lsp_format = 'prefer'` for Rust, so `rust-analyzer` is now the formatter it prefers.
+
+This change covers language-server support only. The remaining pieces in improvements 2, 3, 5
+and 6 of the analysis report — Java tests and debugging, `rustaceanvim`, `crates.nvim`, per-language
+neotest adapters and `nvim-dap` — are deliberately out of scope here.
+
 ### todo-comments.nvim
 
 `folke/todo-comments.nvim` highlights `TODO`, `FIXME`, `HACK`, and `WARN` annotations in both code
