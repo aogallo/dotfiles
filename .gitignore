@@ -56,4 +56,6 @@ aidlc/spaces/*/intents/*/.aidlc-*
 aidlc/diagnostics/
 .aidlc/worktree-meta.json
 .aidlc/base-source-listing.tsv
+.aidlc
+**/aidlc
 # END AI-DLC:gitignore
