@@ -220,7 +220,7 @@ add {
                 { '<leader>q', group = 'database' },
                 { '<leader>s', group = 'search' },
                 { '<leader>u', group = 'ui' },
-                { '<leader>w', group = 'windows' },
+                { '<leader>p', group = 'pack' },
                 { '<S-h>', desc = 'Next buffer', hidden = true },
                 { '<S-l>', desc = 'Previous buffer', hidden = true },
             }
