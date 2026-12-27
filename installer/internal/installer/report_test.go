@@ -10,7 +10,7 @@ import (
 func TestBuildReportNormalizesStatusesBackupsLogsAndExitCode(t *testing.T) {
 	t.Parallel()
 
-	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleTmux, ModuleKeyboard, ModuleMacOS}, "../../..")
+	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleTmux, ModuleKeyboard}, "../../..")
 	if err != nil {
 		t.Fatalf("BuildPlan() error = %v", err)
 	}

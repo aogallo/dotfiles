@@ -17,7 +17,6 @@ const (
 	ModuleGhostty  ModuleID = "ghostty"
 	ModuleTmux     ModuleID = "tmux"
 	ModuleKeyboard ModuleID = "keyboard"
-	ModuleMacOS    ModuleID = "macos"
 )
 
 // AutomationLevel describes the safest automation level available for a module.
@@ -99,7 +98,7 @@ func InventoryModules(root string) (Inventory, error) {
 	for _, module := range Modules() {
 		item := ModuleInventory{Module: module, Sources: append([]string(nil), module.SourcePaths...)}
 		for _, source := range module.SourcePaths {
-			if strings.HasSuffix(source, "README.md") || source == "setup/macos.sh" {
+			if strings.HasSuffix(source, "README.md") {
 				item.Docs = append(item.Docs, source)
 			}
 		}
@@ -168,11 +167,12 @@ func Modules() []Module {
 		{
 			ID:                 ModuleZsh,
 			Name:               "zsh",
-			SourcePaths:        []string{"zsh/", "zsh/dependencies.tsv", "zsh/README.md", "setup/validate-zsh-config.sh"},
+			SourcePaths:        []string{"zsh/", "zsh/dependencies.tsv", "zsh/README.md", "setup/validate-zsh-config.sh", "setup/link-zsh-config.sh"},
 			DependencyManifest: "zsh/dependencies.tsv",
 			Validator:          []string{"setup/validate-zsh-config.sh"},
-			AutomationLevel:    AutomationReportOnly,
-			SupportedFlows:     []Flow{FlowInstall, FlowUpgrade},
+			Linker:             []string{"setup/link-zsh-config.sh"},
+			AutomationLevel:    AutomationConfirmationRequired,
+			SupportedFlows:     []Flow{FlowInstall, FlowSync, FlowUpgrade},
 		},
 		{
 			ID:                 ModuleGhostty,
@@ -197,13 +197,6 @@ func Modules() []Module {
 			SourcePaths:     []string{"keyboard/", "keyboard/README.md", "keyboard/iris_rev__5.json"},
 			AutomationLevel: AutomationManualOnly,
 			SupportedFlows:  []Flow{FlowInstall, FlowSync},
-		},
-		{
-			ID:              ModuleMacOS,
-			Name:            "macOS setup",
-			SourcePaths:     []string{"setup/macos.sh"},
-			AutomationLevel: AutomationManualOnly,
-			SupportedFlows:  []Flow{FlowInstall, FlowUpgrade},
 		},
 	}
 }

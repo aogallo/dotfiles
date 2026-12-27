@@ -13,11 +13,10 @@ func TestModuleMetadata(t *testing.T) {
 		wantSource   string
 	}{
 		{ModuleNeovim, "Neovim", AutomationConfirmationRequired, "nvim/dependencies.tsv", "setup/link-nvim-config.sh"},
-		{ModuleZsh, "zsh", AutomationReportOnly, "zsh/dependencies.tsv", "setup/validate-zsh-config.sh"},
+		{ModuleZsh, "zsh", AutomationConfirmationRequired, "zsh/dependencies.tsv", "setup/link-zsh-config.sh"},
 		{ModuleGhostty, "Ghostty", AutomationConfirmationRequired, "ghostty/dependencies.tsv", "setup/link-ghostty-config.sh"},
 		{ModuleTmux, "tmux", AutomationManualOnly, "", "Tmux/README.md"},
 		{ModuleKeyboard, "keyboard", AutomationManualOnly, "", "keyboard/iris_rev__5.json"},
-		{ModuleMacOS, "macOS setup", AutomationManualOnly, "", "setup/macos.sh"},
 	}
 
 	for _, tt := range tests {
@@ -45,17 +44,6 @@ func TestModuleMetadata(t *testing.T) {
 	}
 }
 
-func TestMacOSModuleDoesNotExposeExecutableCommand(t *testing.T) {
-	t.Parallel()
-
-	module, ok := ModuleByID(ModuleMacOS)
-	if !ok {
-		t.Fatal("ModuleByID(ModuleMacOS) ok = false, want true")
-	}
-	if len(module.Validator) != 0 || len(module.Linker) != 0 {
-		t.Fatalf("macOS module Validator=%v Linker=%v, want no executable boundary", module.Validator, module.Linker)
-	}
-}
 
 func contains(values []string, want string) bool {
 	for _, value := range values {

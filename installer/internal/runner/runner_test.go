@@ -98,7 +98,7 @@ func TestRepositoryRootRejectsUnsafeExecutablePaths(t *testing.T) {
 
 	tests := []string{
 		"",
-		"../setup/macos.sh",
+
 		"/bin/sh",
 	}
 

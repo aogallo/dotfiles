@@ -91,7 +91,7 @@ func TestModuleListDoesNotExposeInternalAutomationLabels(t *testing.T) {
 	model.selectedFlow = installer.FlowInstall
 
 	view := model.View()
-	for _, want := range []string{"Needs your confirmation", "Preview/report only", "Manual action"} {
+	for _, want := range []string{"Needs your confirmation", "Manual action"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("module list missing user-facing label %q:\n%s", want, view)
 		}

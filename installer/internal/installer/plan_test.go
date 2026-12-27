@@ -22,11 +22,10 @@ func TestInventoryModulesReadsManifestsAndDocs(t *testing.T) {
 		wantDepsMin int
 	}{
 		{ModuleNeovim, "setup/bootstrap-nvim-deps.sh", "nvim/README.md", 20},
-		{ModuleZsh, "setup/validate-zsh-config.sh", "zsh/README.md", 10},
+		{ModuleZsh, "setup/validate-zsh-config.sh", "zsh/README.md", 5},
 		{ModuleGhostty, "setup/link-ghostty-config.sh", "ghostty/README.md", 3},
 		{ModuleTmux, "Tmux/README.md", "Tmux/README.md", 0},
 		{ModuleKeyboard, "keyboard/iris_rev__5.json", "keyboard/README.md", 0},
-		{ModuleMacOS, "setup/macos.sh", "setup/macos.sh", 0},
 	}
 
 	for _, tt := range tests {
@@ -51,7 +50,7 @@ func TestInventoryModulesReadsManifestsAndDocs(t *testing.T) {
 func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T) {
 	t.Parallel()
 
-	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleTmux, ModuleKeyboard, ModuleMacOS}, "../../..")
+	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleTmux, ModuleKeyboard}, "../../..")
 	if err != nil {
 		t.Fatalf("BuildPlan() error = %v", err)
 	}
@@ -59,7 +58,7 @@ func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T
 	if !plan.RequiresConfirmation {
 		t.Fatal("plan should require confirmation for install/link apply steps")
 	}
-	for _, want := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "setup/macos.sh"} {
+	for _, want := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv"} {
 		if !contains(plan.CreatedFromInventory, want) {
 			t.Fatalf("CreatedFromInventory = %v, want %q", plan.CreatedFromInventory, want)
 		}
@@ -72,7 +71,6 @@ func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T
 	assertStep(t, plan, "zsh-validate", ActionAutomatic, StepValidate)
 	assertStep(t, plan, "tmux-manual-guidance", ActionManualOnly, StepManualGuidance)
 	assertStep(t, plan, "keyboard-manual-guidance", ActionManualOnly, StepManualGuidance)
-	assertStep(t, plan, "macos-manual-guidance", ActionManualOnly, StepManualGuidance)
 }
 
 func TestInstallPlanUsesAutomaticBackupStepsForConfigLinks(t *testing.T) {

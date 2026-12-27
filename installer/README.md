@@ -34,8 +34,9 @@ Double-clicking the binary from Finder is not supported because the installer ne
 
 ## Clean macOS Setup
 
-On a clean macOS machine, run the repository bootstrap from the repository root. It prepares the
-minimum prerequisites before launching this Go installer:
+If the formula/tap is not published yet, or on a first-run clean macOS machine, use the repository
+bootstrap from the repository root. It prepares the minimum prerequisites before launching this Go
+installer:
 
 ```sh
 setup/bootstrap-dotfiles-installer.sh --dry-run
@@ -55,15 +56,18 @@ after completing the prompt.
 Useful modes:
 
 ```sh
-setup/bootstrap-dotfiles-installer.sh --prefer-binary
-setup/bootstrap-dotfiles-installer.sh --no-binary
+setup/bootstrap-dotfiles-installer.sh --prefer-binary   # local/release binary when available
+setup/bootstrap-dotfiles-installer.sh --no-binary       # force source (go run)
 PATH="/usr/bin:/bin:/usr/sbin:/sbin" setup/bootstrap-dotfiles-installer.sh --dry-run
 ```
 
-`--prefer-binary` is the recommended clean-machine launch path. It first uses a compatible local prebuilt installer binary when available. If none is available, it downloads the latest GitHub Release asset for the detected macOS architecture, verifies it with `checksums.txt`, makes it executable, and launches that binary directly. Go is still installed when missing because it is required for development and Neovim tooling. `--no-binary` forces source execution with `go run` after prerequisites are ready.
+`--prefer-binary` uses a compatible local prebuilt installer binary when available; otherwise it
+downloads the latest GitHub Release asset for the detected macOS architecture and verifies it with
+`checksums.txt` before execution. Go is still installed when missing (needed for development/Neovim
+tooling). `--no-binary` forces source execution with `go run` after prerequisites are ready.
 
-Manual Go installation is not the preferred first-run path anymore. Use it only for recovery if
-the bootstrap cannot complete on the current machine.
+Manual Go installation is not the preferred first-run path. Use it only for recovery if the
+bootstrap cannot complete on the current machine.
 
 After prerequisites are ready, this direct command also works:
 
@@ -104,6 +108,10 @@ setup/link-nvim-config.sh --dry-run
 setup/link-nvim-config.sh --apply
 setup/link-nvim-config.sh --apply --backup
 setup/validate-zsh-config.sh
+setup/link-zsh-config.sh --dry-run
+setup/link-zsh-config.sh --apply
+setup/link-zsh-config.sh --apply --backup
+setup/link-zsh-config.sh --remove
 setup/validate-ghostty-config.sh
 setup/link-ghostty-config.sh --dry-run
 setup/link-ghostty-config.sh --apply
@@ -116,7 +124,7 @@ Manual-only items stay manual until a later spec designs safe automation:
 - Keyboard VIA import
 - TPM plugin installation keypresses
 - macOS security approvals
-- GitHub SSH/account setup from `setup/macos.sh`
+- GitHub SSH/account setup / Git identity / global shell edits (do manually)
 - AWS CloudFormation language server bundle repair
 
 ## Release Playbook
@@ -136,7 +144,7 @@ gh release view v1.0.0
 (cd installer && go test ./...)
 setup/bootstrap-dotfiles-installer_test.sh
 bash -n setup/bootstrap-dotfiles-installer.sh setup/bootstrap-dotfiles-installer_test.sh
-git diff --check
+bash -n setup/generate-homebrew-formula.sh git diff --check
 ```
 
 Build assets and checksums:

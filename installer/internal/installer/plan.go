@@ -200,9 +200,12 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		return addLinkSteps(builder, module.ID, "nvim", "setup/link-nvim-config.sh", flow)
 	case ModuleZsh:
 		if flow == FlowSync {
-			return addManualStep(builder, module.ID, "zsh-sync-manual-guidance", "Review zsh files manually; no repository-owned zsh linker exists yet, so sync is report-only.")
+			return addSyncLinkSteps(builder, module.ID, "zsh", "setup/link-zsh-config.sh", root, options)
 		}
-		return builder.AddStep(Action{ID: "zsh-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Validate zsh config and report optional shell integrations; no zsh linker exists yet.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusFailed}})
+		if err := builder.AddStep(Action{ID: "zsh-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Validate zsh config and dependency readiness (no p10k, no third-party autocomplete).", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusFailed}}); err != nil {
+			return err
+		}
+		return addLinkSteps(builder, module.ID, "zsh", "setup/link-zsh-config.sh", flow)
 	case ModuleGhostty:
 		if flow == FlowSync {
 			return addSyncLinkSteps(builder, module.ID, "ghostty", "setup/link-ghostty-config.sh", root, options)
@@ -218,8 +221,6 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		return addManualStep(builder, module.ID, "tmux-manual-guidance", "Install tmux/TPM manually, link or copy Tmux/tmux.conf only after reviewing any existing ~/.tmux.conf, then press TPM prefix + I inside tmux.")
 	case ModuleKeyboard:
 		return addManualStep(builder, module.ID, "keyboard-manual-guidance", "Import keyboard/iris_rev__5.json manually through VIA; the installer must not automate hardware layout changes.")
-	case ModuleMacOS:
-		return addManualStep(builder, module.ID, "macos-manual-guidance", "Review setup/macos.sh as historical setup guidance only; macOS security approvals, GitHub SSH/account setup, and global shell edits remain manual.")
 	default:
 		return fmt.Errorf("unsupported module %q", module.ID)
 	}
@@ -266,8 +267,12 @@ func addSyncLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script, r
 }
 
 func addRemoveStep(builder *PlanBuilder, moduleID ModuleID, prefix, script string) error {
-	if script == "setup/link-ghostty-config.sh" {
-		return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--remove"), Description: "Remove only repository-managed Ghostty config link after confirmation.", ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
+	if script == "setup/link-ghostty-config.sh" || script == "setup/link-zsh-config.sh" {
+		label := "Ghostty"
+		if script == "setup/link-zsh-config.sh" {
+			label = "zsh"
+		}
+		return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--remove"), Description: fmt.Sprintf("Remove only repository-managed %s config link after confirmation.", label), ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
 	}
 	return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--remove"), Description: "Remove only repository-managed Neovim config link after confirmation.", ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
 }
@@ -309,6 +314,9 @@ func inspectManagedConfigTarget(moduleID ModuleID, root, home string) (ManagedCo
 	case ModuleNeovim:
 		target.SourcePath = filepath.Join(root, "nvim")
 		target.TargetPath = filepath.Join(home, ".config", "nvim")
+	case ModuleZsh:
+		target.SourcePath = filepath.Join(root, "zsh", ".zshrc")
+		target.TargetPath = filepath.Join(home, ".zshrc")
 	case ModuleGhostty:
 		target.SourcePath = filepath.Join(root, "ghostty", "config.ghostty")
 		target.TargetPath = filepath.Join(home, "Library", "Application Support", "com.mitchellh.ghostty", "config.ghostty")
@@ -355,6 +363,8 @@ func plannedBackupPath(moduleID ModuleID, home string, at time.Time, exists func
 	timestamp := at.Format("20060102-150405")
 	var candidate string
 	switch moduleID {
+	case ModuleZsh:
+		candidate = filepath.Join(home, ".dotfiles_backup", "zsh", ".zshrc-"+timestamp)
 	case ModuleGhostty:
 		candidate = filepath.Join(home, ".dotfiles_backup", "ghostty", "config.ghostty-"+timestamp)
 	default:

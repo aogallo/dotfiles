@@ -20,7 +20,7 @@ func TestActionClassificationSafety(t *testing.T) {
 				ModuleID:       ModuleKeyboard,
 				Kind:           StepManualGuidance,
 				Classification: ActionManualOnly,
-				Command:        []string{"setup/macos.sh"},
+				Command:        []string{"setup/validate-nvim-deps.sh"},
 			},
 			wantErr: true,
 		},
@@ -155,7 +155,7 @@ func TestApprovedScriptArgvGeneration(t *testing.T) {
 func TestApprovedScriptArgvRejectsMacOSScript(t *testing.T) {
 	t.Parallel()
 
-	if _, err := NewApprovedCommand("setup/macos.sh"); err == nil {
-		t.Fatal("NewApprovedCommand(setup/macos.sh) error = nil, want rejection")
+	if _, err := NewApprovedCommand("setup/removed-script.sh"); err == nil {
+		t.Fatal("NewApprovedCommand(setup/removed-script.sh) error = nil, want rejection")
 	}
 }

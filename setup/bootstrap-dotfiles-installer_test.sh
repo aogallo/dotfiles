@@ -138,7 +138,7 @@ test_dry_run_default_and_minimal_path() {
   assert_contains "$output" 'homebrew' 'reports Homebrew'
   assert_contains "$output" 'go' 'reports Go'
   assert_contains "$output" 'launch' 'reports launch path'
-  assert_not_contains "$output" 'setup/macos.sh' 'safety guard output'
+  assert_not_contains "$output" 'setup/link-nvim-config.sh' 'safety guard output'
   assert_not_contains "$output" 'link-nvim-config.sh' 'config linker guard output'
   [[ ! -s "$log" ]] || fail 'dry-run default should not execute fake commands'
 
