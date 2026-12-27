@@ -14,6 +14,8 @@ usage() {
 Usage: setup/bootstrap-dotfiles-installer.sh [--dry-run] [--prefer-binary] [--no-binary]
 
 Prepares a clean macOS machine for the guided dotfiles installer.
+Primary install path is the Homebrew formula (brew tap/install dotfiles-installer);
+this bootstrap is the fallback for clean machines / unpublished tap.
 
 Options:
   --dry-run        Report prerequisite state and planned actions without installing or launching.
@@ -66,7 +68,7 @@ fail() {
 
 safe_run() {
   case "${1:-}" in
-    setup/macos.sh|*/setup/macos.sh|setup/link-nvim-config.sh|*/setup/link-nvim-config.sh|setup/link-ghostty-config.sh|*/setup/link-ghostty-config.sh|gh|ssh-keygen|git)
+    setup/link-nvim-config.sh|*/setup/link-nvim-config.sh|setup/link-ghostty-config.sh|*/setup/link-ghostty-config.sh|setup/link-zsh-config.sh|*/setup/link-zsh-config.sh|gh|ssh-keygen|git)
       fail "refusing forbidden bootstrap command: $*"
       ;;
   esac

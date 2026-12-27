@@ -44,10 +44,35 @@ Use a visible legend near the top of `tasks.md`:
 
 ## Dotfiles Installer
 
-### Clean-machine bootstrap
+Minimal baseline (this repo): Homebrew + `go` + `rust` + `uv` + `zsh` + Ghostty (cask).  
+Everything else is optional and installed incrementally through the installer/manifests.
 
-On a new macOS machine, start with the shell bootstrap. It is intentionally small and
-detection-first so it can run before Go is installed:
+### Install (recommended, Gentle-AI style: Homebrew formula)
+
+The primary install path is the `aogallo/tap` Homebrew tap (same model as `gentle-ai`):
+
+```sh
+brew tap aogallo/tap
+brew install aogallo/tap/dotfiles-installer
+
+# then run the guided installer from your dotfiles checkout
+cd ~/dotfiles
+dotfiles-installer
+```
+
+The formula distributes the `dotfiles-installer` binary via GitHub Releases (darwin arm64/amd64).
+It is generated from `homebrew/dotfiles-installer.rb.in` and `dist/checksums.txt` by
+`setup/generate-homebrew-formula.sh`, and published to `aogallo/homebrew-tap` automatically by
+`.github/workflows/release-installer.yml` when the `HOMEBREW_TAP_TOKEN` secret is configured
+(requires a `aogallo/homebrew-tap` repo with `main` and a token with push access to it).
+
+The binary reads this repo's manifests (`Brewfile`, `nvim/`, `zsh/`, `ghostty/` dependency
+manifests) and only runs allowlisted, confirmation-gated actions — you approve each change.
+
+### Clean-machine bootstrap (fallback)
+
+If the formula/tap is not published yet (or for first-run on a clean macOS machine), use the
+bootstrap. It is intentionally small and detection-first so it can run before Go is installed:
 
 ```sh
 setup/bootstrap-dotfiles-installer.sh --dry-run
@@ -63,22 +88,21 @@ Useful bootstrap modes:
 
 ```sh
 setup/bootstrap-dotfiles-installer.sh --dry-run
-setup/bootstrap-dotfiles-installer.sh --prefer-binary
-setup/bootstrap-dotfiles-installer.sh --no-binary
+setup/bootstrap-dotfiles-installer.sh --prefer-binary   # use local/release binary when available
+setup/bootstrap-dotfiles-installer.sh --no-binary       # run from source (go run)
 PATH="/usr/bin:/bin:/usr/sbin:/sbin" setup/bootstrap-dotfiles-installer.sh --dry-run
 ```
 
-`--prefer-binary` uses a compatible local prebuilt `dotfiles-installer` binary when one is
-available. If none is available, it tries the latest GitHub Release asset for the detected macOS
-architecture and verifies it with `checksums.txt` before execution. Go is still required and will be
-installed with Homebrew when missing. `--no-binary` always launches from source with
+`--prefer-binary` uses a compatible local prebuilt `dotfiles-installer` binary when available; if
+none is found, it downloads the latest GitHub Release asset for the detected macOS architecture and
+verifies it with `checksums.txt` before execution. Go is still installed when missing (needed for
+development/Neovim tooling). `--no-binary` always launches from source with
 `cd installer && go run ./cmd/dotfiles-installer`. Dry-run mode never installs Homebrew or Go and
 never invokes `xcode-select --install`.
 
 The bootstrap deliberately does not run broad setup or identity/configuration actions. It never
-invokes `setup/macos.sh`, GitHub account setup, SSH key generation, Git identity changes, or the
-Neovim/Ghostty config linkers. Use the guided installer and module-specific dry-run commands for
-those reports and confirmations.
+performs GitHub account setup, SSH key generation, Git identity changes, or config linkers. Use
+the guided installer and module-specific dry-run commands for those reports and confirmations.
 
 The guided installer lives in `installer/` as an isolated Go module. During development, run
 commands from that directory:
@@ -98,13 +122,14 @@ setup/validate-nvim-deps.sh
 setup/bootstrap-nvim-deps.sh --dry-run
 setup/link-nvim-config.sh --dry-run
 setup/validate-zsh-config.sh
+setup/link-zsh-config.sh --dry-run
 setup/validate-ghostty-config.sh
 setup/link-ghostty-config.sh --dry-run
 ```
 
 Manual-only boundaries stay manual/report-only until a later spec designs safe automation:
 keyboard VIA import, TPM keypress installation, macOS security approvals, GitHub SSH/account
-setup from `setup/macos.sh`, and AWS CloudFormation language server bundle repair.
+and AWS CloudFormation language server bundle repair.
 
 Rollback and recovery stay module-specific. Neovim and Ghostty link scripts refuse unmanaged
 overwrites by default, can create backups only with explicit `--backup`, and remove only
@@ -123,6 +148,10 @@ pushed:
 - `dotfiles-installer-darwin-arm64`
 - `dotfiles-installer-darwin-amd64`
 - `checksums.txt`
+
+The workflow also publishes `Formula/dotfiles-installer.rb` to `aogallo/homebrew-tap` when
+`HOMEBREW_TAP_TOKEN` is configured, so `brew install aogallo/tap/dotfiles-installer` picks up the
+new version.
 
 See `installer/README.md` for the manual release playbook, automated release behavior, and
 post-publish verification checklist.
