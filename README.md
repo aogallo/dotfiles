@@ -47,7 +47,29 @@ Use a visible legend near the top of `tasks.md`:
 Minimal baseline (this repo): Homebrew + `go` + `rust` + `uv` + `zsh` + Ghostty (cask).  
 Everything else is optional and installed incrementally through the installer/manifests.
 
-### Clean-machine bootstrap
+### Install (recommended, Gentle-AI style: Homebrew formula)
+
+The primary install path is the `aogallo/tap` Homebrew tap (same model as `gentle-ai`):
+
+```sh
+brew tap aogallo/tap
+brew install aogallo/tap/dotfiles-installer
+
+# then run the guided installer from your dotfiles checkout
+cd ~/dotfiles
+dotfiles-installer
+```
+
+The formula distributes the `dotfiles-installer` binary via GitHub Releases (darwin arm64/amd64).
+It is generated from `homebrew/dotfiles-installer.rb.in` and `dist/checksums.txt` by
+`setup/generate-homebrew-formula.sh`, and published to `aogallo/homebrew-tap` automatically by
+`.github/workflows/release-installer.yml` when the `HOMEBREW_TAP_TOKEN` secret is configured
+(requires a `aogallo/homebrew-tap` repo with `main` and a token with push access to it).
+
+The binary reads this repo's manifests (`Brewfile`, `nvim/`, `zsh/`, `ghostty/` dependency
+manifests) and only runs allowlisted, confirmation-gated actions — you approve each change.
+
+### Clean-machine bootstrap (fallback)
 
 If the formula/tap is not published yet (or for first-run on a clean macOS machine), use the
 bootstrap. It is intentionally small and detection-first so it can run before Go is installed:
@@ -126,6 +148,10 @@ pushed:
 - `dotfiles-installer-darwin-arm64`
 - `dotfiles-installer-darwin-amd64`
 - `checksums.txt`
+
+The workflow also publishes `Formula/dotfiles-installer.rb` to `aogallo/homebrew-tap` when
+`HOMEBREW_TAP_TOKEN` is configured, so `brew install aogallo/tap/dotfiles-installer` picks up the
+new version.
 
 See `installer/README.md` for the manual release playbook, automated release behavior, and
 post-publish verification checklist.
