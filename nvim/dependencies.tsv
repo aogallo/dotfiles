@@ -9,7 +9,7 @@ Go imports formatter|goimports|no|mason|MasonInstall goimports|nvim/plugin/confo
 Go line formatter|golines|no|mason|MasonInstall golines|nvim/plugin/conform.lua
 Go test runner|go|no|homebrew|brew install go|nvim/plugin/testing.lua
 Neotest Go results runner|gotestsum|no|go|go install gotest.tools/gotestsum@latest|nvim/lua/config/testing.lua
-SQL language server|sqls|no|mason|Mason package: sqls|nvim/lsp/sqls.lua
+SQL language server|sqls|no|go|go install github.com/sqls-server/sqls@latest|nvim/lsp/sqls.lua
 Java language server|jdtls|no|mason|MasonInstall jdtls|nvim/lsp/jdtls.lua
 Rust language server|rust-analyzer|no|mason|MasonInstall rust-analyzer|nvim/lsp/rust_analyzer.lua
 Dockerfile language server|docker-langserver|no|mason|MasonInstall dockerfile-language-server|nvim/lsp/dockerls.lua
