@@ -72,8 +72,6 @@ func validatePlatform() error {
 	switch runtime.GOOS {
 	case "darwin", "Linux":
 		// Supported operating system
-
-
 	default:
 		return fmt.Errorf(
 			"unsupported operating system %q; supported operating systems are macOS and Linux",
@@ -81,7 +79,10 @@ func validatePlatform() error {
 			)
 	}
 
-	if runtime.GOARCH != "arm64" && runtime.GOARCH != "amd64" {
+	switch runtime.GOARCH {
+	case "arm64", "amd64": 
+		// Supported architectures.
+	default:
 		return fmt.Errorf(
 			"unsupported architecture %q; use dotfiles-installer-darwin-arm64 for Apple Silicon or dotfiles-installer-darwin-amd64 for Intel Macs",
 			runtime.GOARCH,
