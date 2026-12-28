@@ -13,7 +13,15 @@ fail() {
 }
 
 assert_contains() {
-  [[ "$1" == *"$2"* ]] || fail "$3: expected '$2'"
+  local haystack="$1"
+  local needle="$2"
+  local label="$3"
+
+  if [[ "$haystack" != *"$needle"* ]]; then
+    printf 'not ok - %s: expected output to contain %s\\n' "$label" "$needle" >&2
+    printf '%s\\n' '--- actual output ---' "$haystack" >&2
+    exit 1
+  fi
 }
 
 MANIFEST="$TEST_ROOT/dependencies.tsv"
