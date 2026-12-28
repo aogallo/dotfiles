@@ -70,25 +70,73 @@ run_or_print() {
   fi
 }
 
+install_homebrew_dependency() {
+  local executable="$1"
+  case "$executable" in
+    nvim)
+      run_or_print brew install neovim
+      ;;
+    node|npm)
+      run_or_print brew install node
+      ;;
+    *)
+      run_or_print brew install "$executable"
+      ;;
+  esac
+}
+
+install_linux_dependency() {
+  local executable="$1"
+  local package=""
+
+  case "$executable" in
+    nvim)
+      package="neovim"
+      ;;
+    node)
+      package="nodejs"
+      ;;
+    npm)
+      package="npm"
+      ;;
+    *)
+      printf 'manual   %s: no supported APT mapping on Linux\n' "$executable"
+      return 0
+      ;;
+  esac
+
+  if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+    run_or_print apt-get update
+    run_or_print apt-get install -y "$package"
+  elif command -v sudo >/dev/null 2>&1; then
+    run_or_print sudo apt-get update
+    run_or_print sudo apt-get install -y "$package"
+  else
+    printf 'manual   %s: install %s with APT using root or sudo\n' "$executable" "$package"
+  fi
+}
+
 install_dependency() {
   local name="$1"
   local executable="$2"
   local source="$3"
   local install_hint="$4"
+  local os
+  os="$(uname -s)"
 
   case "$source" in
     homebrew)
-      case "$executable" in
-        nvim)
-          run_or_print brew install neovim
-          ;;
-        node|npm)
-          run_or_print brew install node
-          ;;
-        *)
-          run_or_print brew install "$executable"
-          ;;
-      esac
+      if [[ "$os" == "Darwin" ]]; then
+        if ! command -v brew >/dev/null 2>&1; then
+          printf 'failed   Homebrew is required to install %s\n' "$name" >&2
+          return 1
+        fi
+        install_homebrew_dependency "$executable"
+      elif [[ "$os" == "Linux" ]]; then
+        install_linux_dependency "$executable"
+      else
+        printf 'manual   %s: unsupported operating system %s\n' "$name" "$os"
+      fi
       ;;
     pnpm)
       case "$executable" in
