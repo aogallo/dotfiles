@@ -49,6 +49,7 @@ end
 -- state and never touches the buffer, so it cannot race the formatter
 -- (contracts/whitespace-fallback.md §3, §4 rule 2).
 local warning_group = vim.api.nvim_create_augroup('ConformNoFormatterWarning', { clear = true })
+
 vim.api.nvim_create_autocmd('BufWritePre', {
     group = warning_group,
     desc = 'Warn when a save had no formatter for this file type (FR-008)',
@@ -71,6 +72,7 @@ vim.api.nvim_create_autocmd('BufWritePre', {
         require('notifications').notify(message, vim.log.levels.WARN, { source = 'conform' })
     end,
 })
+
 local conform_plugins = {
     {
         src = 'stevearc/conform.nvim',
@@ -127,7 +129,13 @@ local conform_plugins = {
                 -- Mason puts it on Neovim's PATH, so name the executable directly.
                 biome = { command = 'biome', require_cwd = false },
                 golines = { prepend_args = { '--max-len', '80' } },
-                markdown_prettier = { inherit = 'prettier', require_cwd = false },
+                -- Markdown only: Prettier's proseWrap defaults to "preserve",
+                -- so printWidth alone leaves long paragraphs untouched.
+                markdown_prettier = {
+                    inherit = 'prettier',
+                    require_cwd = false,
+                    prepend_args = { '--print-width', '80', '--prose-wrap', 'always' },
+                },
                 prettier = { require_cwd = false },
             },
         },

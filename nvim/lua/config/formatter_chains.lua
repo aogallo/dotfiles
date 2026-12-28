@@ -13,9 +13,9 @@
 local M = {}
 
 -- Files that mean "this directory has its own formatter rules" (FR-007).
--- A markdown file under any of these gets the project's formatter, and the
--- whitespace fallback is chained behind it so a missing formatter still
--- cleans the file.
+-- A markdown file under any of these gets the project's Prettier config through
+-- the width-pinned alias, and the whitespace fallback is chained behind it so a
+-- missing formatter still cleans the file.
 M.markdown_project_markers = {
     '.prettierrc',
     '.prettierrc.cjs',
@@ -65,16 +65,22 @@ end
 function M.markdown(bufnr)
     if has_signal(bufnr) then
         return {
-            'prettier',
+            'markdown_prettier',
             'trim_whitespace',
             'trim_newlines',
-            timeout_ms = 500,
+            timeout_ms = 5000,
             lsp_format = 'fallback',
             stop_after_first = true,
         }
     end
 
-    return { 'markdown_prettier', 'trim_whitespace', 'trim_newlines', timeout_ms = 500, stop_after_first = true }
+    return {
+        'markdown_prettier',
+        'trim_whitespace',
+        'trim_newlines',
+        timeout_ms = 5000,
+        stop_after_first = true,
+    }
 end
 
 -- M.no_formatter_message(ft): the warning for a save that had no formatter.

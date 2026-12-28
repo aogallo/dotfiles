@@ -62,10 +62,10 @@ fail(
     'markdown_prettier'
 )
 fail(
-    project_chain[1] == 'prettier',
-    'project-signal buffer selects the project prettier formatter first',
+    project_chain[1] == 'markdown_prettier',
+    'project-signal buffer also selects the width-pinned markdown formatter',
     project_chain[1],
-    'prettier'
+    'markdown_prettier'
 )
 
 -- The bug this guards: a project-signal chain that listed only the main
@@ -90,12 +90,12 @@ for name, chain in pairs { ['plain branch'] = plain_chain, ['project branch'] = 
         chain.stop_after_first,
         true
     )
-    fail(chain.timeout_ms == 500, name .. ' chain keeps the 500ms timeout', chain.timeout_ms, 500)
+    fail(chain.timeout_ms == 5000, name .. ' chain keeps the 5000ms timeout', chain.timeout_ms, 5000)
 end
 
 fail(
     project_chain.lsp_format == 'fallback',
-    'project branch keeps the LSP fallback for prettier',
+    'project branch keeps the LSP fallback for the markdown formatter',
     project_chain.lsp_format,
     'fallback'
 )
@@ -136,10 +136,10 @@ end
 -- directory still gets the project branch.
 local nested = buffer_in(dir_with_marker '.prettierrc' .. '/docs/deep/notes.md')
 fail(
-    chains.markdown(nested)[1] == 'prettier',
+    chains.markdown(nested)[1] == 'markdown_prettier',
     'a buffer nested below the marker directory keeps the project branch',
     chains.markdown(nested)[1],
-    'prettier'
+    'markdown_prettier'
 )
 
 -- Every exported marker name selects the project branch, so adding a name to
@@ -147,10 +147,10 @@ fail(
 for _, marker in ipairs { '.prettierrc.json', 'package.json', 'prettier.config.js' } do
     local buf = buffer_in(dir_with_marker(marker) .. '/notes.md')
     fail(
-        chains.markdown(buf)[1] == 'prettier',
+        chains.markdown(buf)[1] == 'markdown_prettier',
         'a directory containing ' .. marker .. ' takes the project branch',
         chains.markdown(buf)[1],
-        'prettier'
+        'markdown_prettier'
     )
 end
 
