@@ -30,13 +30,12 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 		)
 		return 1
 	}
-
 	if !isTerminal(stdin) || !isTerminal(stdout) {
 		printStartupGuidance(
 			stderr,
 			args,
 			"The installer must be run from a terminal so it can show prompts and keyboard guidance.",
-			"Open Terminal, cd to the download location, then run the command below.",
+			"Open a terminal, cd to the download location, then run the command below.",
 		)
 		return 1
 	}
@@ -66,30 +65,31 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 	return model.ExitCode()
 }
 
-// Validate the platform where the execute the installer
 func validatePlatform() error {
+	return validatePlatformValues(runtime.GOOS, runtime.GOARCH)
+}
 
-	switch runtime.GOOS {
+func validatePlatformValues(goos, goarch string) error {
+	switch goos {
 	case "darwin", "linux":
-		// Supported operating system
+		// Supported operating systems.
 	default:
 		return fmt.Errorf(
 			"unsupported operating system %q; supported operating systems are macOS and Linux",
-			runtime.GOOS,
-			)
-	}
-
-	switch runtime.GOARCH {
-	case "arm64", "amd64": 
-		// Supported architectures.
-	default:
-		return fmt.Errorf(
-			"unsupported architecture %q; use dotfiles-installer-darwin-arm64 for Apple Silicon or dotfiles-installer-darwin-amd64 for Intel Macs",
-			runtime.GOARCH,
+			goos,
 		)
 	}
 
-	
+	switch goarch {
+	case "arm64", "amd64":
+		// Supported architectures.
+	default:
+		return fmt.Errorf(
+			"unsupported architecture %q; supported architectures are arm64 and amd64",
+			goarch,
+		)
+	}
+
 	return nil
 }
 
