@@ -3,7 +3,6 @@
 # required: yes/no. source: mason/homebrew/npm/pnpm/go/curl/external/plugin.
 Neovim application|nvim|yes|homebrew|brew install neovim|nvim/init.lua
 Node.js runtime|node|yes|homebrew|brew install node (includes npm)|nvim/lsp/vtsls.lua,nvim/lsp/eslint.lua,nvim/lsp/jsonls.lua,nvim/lsp/cssls.lua,nvim/lsp/html.lua,nvim/lsp/yamlls.lua,nvim/lsp/biome.lua
-npm package manager|npm|yes|homebrew|brew install node (provides npm)|Mason npm-based package installers
 Go language server|gopls|no|mason|Mason package: gopls|nvim/lsp/gopls.lua
 Go imports formatter|goimports|no|mason|MasonInstall goimports|nvim/plugin/conform.lua
 Go line formatter|golines|no|mason|MasonInstall golines|nvim/plugin/conform.lua
