@@ -127,7 +127,7 @@ install_dependency() {
   case "$source" in
     homebrew)
       if [[ "$os" == "Darwin" ]]; then
-        if ! command -v brew >/dev/null 2>&1; then
+        if [[ "$DRY_RUN" -eq 0 ]] && ! command -v brew >/dev/null 2>&1; then
           printf 'failed   Homebrew is required to install %s\n' "$name" >&2
           return 1
         fi
