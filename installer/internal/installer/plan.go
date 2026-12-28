@@ -186,14 +186,17 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowUpgrade {
 			return addNeovimUpgradeSteps(builder, module.ID)
 		}
-		if err := builder.AddStep(Action{ID: "nvim-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh"), Description: "Validate Neovim dependencies and report required, optional, Mason-backed, and AWS tooling.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "nvim-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--preflight"), Description: "Preflight Neovim dependencies without treating installable Homebrew or Mason packages as failures.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
-		if err := builder.AddStep(Action{ID: "nvim-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional}}); err != nil {
+		if err := builder.AddStep(Action{ID: "nvim-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusPending}}); err != nil {
 			return err
 		}
 		if flow == FlowInstall {
-			if err := builder.AddStep(Action{ID: "nvim-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Install supported missing required Neovim dependencies after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "nvim-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Install supported missing required Neovim dependencies after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusPending, StatusFailed}}); err != nil {
+				return err
+			}
+			if err := builder.AddStep(Action{ID: "nvim-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--post-install"), Description: "Verify Homebrew prerequisites and report Mason packages pending the first interactive Neovim startup.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
 				return err
 			}
 		}
@@ -227,10 +230,10 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 }
 
 func addNeovimUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
-	if err := builder.AddStep(Action{ID: "nvim-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim tool upgrades and report optional, Mason-backed, AWS/external, and manual items.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}}); err != nil {
+	if err := builder.AddStep(Action{ID: "nvim-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim tool upgrades and report optional, Mason-backed, AWS/external, and manual items.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusPending, StatusFailed}}); err != nil {
 		return err
 	}
-	return builder.AddStep(Action{ID: "nvim-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Upgrade/install supported Neovim tools after confirmation; manual-only tooling remains guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}})
+	return builder.AddStep(Action{ID: "nvim-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Upgrade/install supported Neovim tools after confirmation; manual-only tooling remains guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusPending, StatusFailed}})
 }
 
 func addGhosttyUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {

@@ -41,6 +41,7 @@ type ReportTotals struct {
 	Unchanged int
 	Skipped   int
 	Failed    int
+	Pending   int
 	Cancelled int
 	Backup    int
 	Manual    int
@@ -139,24 +140,22 @@ func restoreGuidance(backupPath, sourceTarget string) string {
 func normalizeResult(step Action, result runner.Result) []ReportItem {
 	var items []ReportItem
 	output := strings.TrimSpace(result.Stdout + "\n" + result.Stderr)
-	if result.ExitCode != 0 {
-		if output == "" {
-			output = "Command failed without output. Review the failed step and rerun the installer from a terminal after resolving the issue."
-		}
-		items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: step.Description, Details: output})
-	}
 	for _, line := range strings.Split(output, "\n") {
 		line = strings.TrimSpace(line)
 		switch {
+		case line == "" || strings.HasPrefix(line, "Summary:") || strings.HasPrefix(line, "Mode:") || strings.HasPrefix(line, "Manifest:") || strings.HasPrefix(line, "Mason bin:"):
+			continue
 		case strings.HasPrefix(line, "backup"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusBackedUp, Message: "Backup created", Details: strings.TrimSpace(strings.TrimPrefix(line, "backup"))})
+		case strings.HasPrefix(line, "pending"):
+			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusPending, Message: "Pending Neovim first startup", Details: line})
 		case strings.HasPrefix(line, "failed"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: "Failed", Details: line})
 		case strings.Contains(line, "[required]") || strings.Contains(line, "required missing"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusMissing, Message: "Required item missing", Details: line})
 		case strings.Contains(line, "optional") || strings.Contains(line, "AWS") || strings.Contains(line, "external"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusOptional, Message: "Optional item", Details: line})
-		case strings.Contains(line, "Mason") || strings.HasPrefix(line, "manual"):
+		case strings.HasPrefix(line, "manual"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusManual, Message: "Manual next step", Details: line})
 		case strings.Contains(line, "unmanaged") || strings.Contains(line, "conflict"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnmanaged, Message: "Unmanaged target detected", Details: line})
@@ -172,6 +171,24 @@ func normalizeResult(step Action, result runner.Result) []ReportItem {
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusChanged, Message: "Changed", Details: line})
 		}
 	}
+
+	if result.ExitCode != 0 {
+		hasFailure := false
+		for _, item := range items {
+			if item.Status == StatusFailed || item.Status == StatusMissing || item.Status == StatusUnmanaged {
+				hasFailure = true
+				break
+			}
+		}
+		if !hasFailure {
+			details := output
+			if details == "" {
+				details = "Command failed without output. Review the failed step and rerun the installer from a terminal after resolving the issue."
+			}
+			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: step.Description, Details: details})
+		}
+	}
+
 	if len(items) == 0 {
 		items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnchanged, Message: step.Description, Details: output})
 	}
@@ -189,6 +206,8 @@ func (r *Report) addItem(item ReportItem) {
 		r.Totals.Skipped++
 	case StatusFailed, StatusMissing, StatusUnmanaged:
 		r.Totals.Failed++
+	case StatusPending:
+		r.Totals.Pending++
 	case StatusCancelled:
 		r.Totals.Cancelled++
 	case StatusBackedUp:

@@ -1,34 +1,36 @@
 # Neovim dependency inventory.
 # Format: name|executable|required|source|install_hint|used_by
 # required: yes/no. source: mason/homebrew/npm/pnpm/go/curl/external/plugin.
-Go language server|gopls|no|go|go install golang.org/x/tools/gopls@latest|nvim/lsp/gopls.lua
+Neovim application|nvim|yes|homebrew|brew install neovim|nvim/init.lua
+Node.js runtime|node|yes|homebrew|brew install node (includes npm)|nvim/lsp/vtsls.lua,nvim/lsp/eslint.lua,nvim/lsp/jsonls.lua,nvim/lsp/cssls.lua,nvim/lsp/html.lua,nvim/lsp/yamlls.lua,nvim/lsp/biome.lua
+Go language server|gopls|no|mason|Mason package: gopls|nvim/lsp/gopls.lua
 Go imports formatter|goimports|no|mason|MasonInstall goimports|nvim/plugin/conform.lua
 Go line formatter|golines|no|mason|MasonInstall golines|nvim/plugin/conform.lua
 Go test runner|go|no|homebrew|brew install go|nvim/plugin/testing.lua
 Neotest Go results runner|gotestsum|no|go|go install gotest.tools/gotestsum@latest|nvim/lua/config/testing.lua
-SQL language server|sqls|no|go|go install github.com/sqls-server/sqls@latest|nvim/lsp/sqls.lua
+SQL language server|sqls|no|mason|Mason package: sqls|nvim/lsp/sqls.lua
 Java language server|jdtls|no|mason|MasonInstall jdtls|nvim/lsp/jdtls.lua
 Rust language server|rust-analyzer|no|mason|MasonInstall rust-analyzer|nvim/lsp/rust_analyzer.lua
-Dockerfile language server|docker-langserver|no|mason/npm|Mason dockerfile-language-server or pnpm add -g dockerfile-language-server-nodejs|nvim/lsp/dockerls.lua
-VTSLS language server|vtsls|yes|mason/npm|Mason vtsls or pnpm add -g @vtsls/language-server|nvim/lsp/vtsls.lua
+Dockerfile language server|docker-langserver|no|mason|MasonInstall dockerfile-language-server|nvim/lsp/dockerls.lua
+VTSLS language server|vtsls|yes|mason|Mason package: vtsls|nvim/lsp/vtsls.lua
 TypeScript type checker|tsc|no|pnpm|pnpm add -g typescript|docs/ts-js-toolchain-analysis.md
-dprint|dprint|no|homebrew|brew install dprint|nvim/lsp/dprint.lua,nvim/plugin/conform.lua
+dprint|dprint|no|mason|Mason package: dprint|nvim/lsp/dprint.lua,nvim/plugin/conform.lua
 ty Python language server|ty|no|curl|Use the installer documented at https://astral.sh/ty|nvim/lsp/ty.lua
-Ruff Python formatter|ruff|no|mason/homebrew|Mason ruff or brew install ruff|nvim/plugin/conform.lua
-Lua language server|lua-language-server|yes|homebrew|brew install lua-language-server|nvim/lsp/lua_ls.lua
-JSON language server|vscode-json-language-server|yes|mason/npm|Mason json-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/jsonls.lua
-ESLint language server|vscode-eslint-language-server|yes|mason/npm|Mason eslint-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/eslint.lua
-Biome formatter and linter|biome|yes|mason/npm|Mason biome or pnpm add -g @biomejs/biome|nvim/lsp/biome.lua,nvim/plugin/conform.lua
-CSS language server|vscode-css-language-server|yes|mason/npm|Mason css-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/cssls.lua
-HTML language server|vscode-html-language-server|yes|mason/npm|Mason html-lsp or pnpm add -g vscode-langservers-extracted|nvim/lsp/html.lua
-Bash language server|bash-language-server|no|npm|pnpm add -g bash-language-server|nvim/lsp/bashls.lua
-YAML language server|yaml-language-server|yes|mason/npm|Mason yaml-language-server or pnpm add -g yaml-language-server|nvim/lsp/yamlls.lua
+Ruff Python formatter|ruff|no|mason|MasonInstall ruff|nvim/plugin/conform.lua
+Lua language server|lua-language-server|yes|mason|Mason package: lua-language-server|nvim/lsp/lua_ls.lua
+JSON language server|vscode-json-language-server|yes|mason|Mason package: json-lsp|nvim/lsp/jsonls.lua
+ESLint language server|vscode-eslint-language-server|yes|mason|Mason package: eslint-lsp|nvim/lsp/eslint.lua
+Biome formatter and linter|biome|yes|mason|Mason package: biome|nvim/lsp/biome.lua,nvim/plugin/conform.lua
+CSS language server|vscode-css-language-server|yes|mason|Mason package: css-lsp|nvim/lsp/cssls.lua
+HTML language server|vscode-html-language-server|yes|mason|Mason package: html-lsp|nvim/lsp/html.lua
+Bash language server|bash-language-server|no|mason|MasonInstall bash-language-server|nvim/lsp/bashls.lua
+YAML language server|yaml-language-server|yes|mason|Mason package: yaml-language-server|nvim/lsp/yamlls.lua
 AWS CloudFormation language server|cfn-lsp-server-standalone.js|no|external|Download the standalone bundle from https://github.com/aws-cloudformation/cloudformation-languageserver/releases and place cfn-lsp-server-standalone.js under ~/.local/share/cfn-lsp/ or set CFN_LSP_SERVER|nvim/lsp/cfn_lsp.lua
 CloudFormation linter|cfn-lint|no|homebrew/pipx|brew install cfn-lint or pipx install cfn-lint|nvim/README.md fallback validation
 AWS SAM CLI|sam|no|homebrew|brew install aws-sam-cli|nvim/README.md SAM fallback validation
-Marksman Markdown language server|marksman|no|mason/homebrew|brew install marksman or Mason marksman|nvim/lsp/marksman.lua
-Stylelint language server|stylelint-lsp|no|npm|npm install -g stylelint-lsp|nvim/lsp/stylelint_lsp.lua
-Prettier|prettier|yes|mason/npm|Mason prettier or pnpm add -g prettier|nvim/plugin/conform.lua
-StyLua|stylua|yes|homebrew|brew install stylua|nvim/plugin/conform.lua,nvim/stylua.toml
+Marksman Markdown language server|marksman|no|mason|MasonInstall marksman|nvim/lsp/marksman.lua
+Stylelint language server|stylelint-lsp|no|mason|MasonInstall stylelint-lsp|nvim/lsp/stylelint_lsp.lua
+Prettier|prettier|yes|mason|Mason package: prettier|nvim/plugin/conform.lua
+StyLua|stylua|yes|mason|Mason package: stylua|nvim/plugin/conform.lua,nvim/stylua.toml
 shfmt|shfmt|no|homebrew|brew install shfmt|nvim/plugin/conform.lua
 ShellCheck|shellcheck|no|homebrew|brew install shellcheck|nvim/lsp/bashls.lua

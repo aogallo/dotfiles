@@ -155,6 +155,7 @@ func TestStatusCueIncludesTextLabelIconAndColor(t *testing.T) {
 		{status: installer.StatusManual, label: "Manual action needed", icon: "!", color: ansiWarning},
 		{status: installer.StatusFailed, label: "Failed", icon: "!", color: ansiFailure},
 		{status: installer.StatusSkipped, label: "Skipped", icon: "•", color: ansiGray},
+		{status: installer.StatusPending, label: "Pending first Neovim startup", icon: "!", color: ansiWarning},
 	}
 
 	for _, tt := range tests {

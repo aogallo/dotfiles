@@ -123,6 +123,8 @@ func TestApprovedScriptArgvGeneration(t *testing.T) {
 		argv []string
 	}{
 		{"nvim validator", []string{"setup/validate-nvim-deps.sh"}},
+		{"nvim preflight validator", []string{"setup/validate-nvim-deps.sh", "--preflight"}},
+		{"nvim post-install validator", []string{"setup/validate-nvim-deps.sh", "--post-install"}},
 		{"nvim bootstrap dry-run", []string{"setup/bootstrap-nvim-deps.sh", "--dry-run"}},
 		{"nvim bootstrap install", []string{"setup/bootstrap-nvim-deps.sh", "--install"}},
 		{"nvim link dry-run", []string{"setup/link-nvim-config.sh", "--dry-run"}},

@@ -10,11 +10,12 @@ INCLUDE_OPTIONAL=0
 
 usage() {
   cat <<'EOF'
-Usage: setup/bootstrap-nvim-deps.sh [--dry-run] [--install] [--include-optional]
+Usage: setup/bootstrap-nvim-deps.sh [--dry-run] [--install] [--include-optional] [--manifest path]
 
-Reads nvim/dependencies.tsv and installs missing Neovim tools only when --install is set.
-Default mode is --dry-run. Mason-backed tools are reported with instructions; they are not
-installed by this shell script yet.
+Reads nvim/dependencies.tsv and installs supported missing system dependencies only when
+--install is set. Neovim, Node.js, and npm are provisioned with Homebrew on macOS.
+Mason-backed packages are intentionally left to nvim/plugin/mason.lua, which installs them
+when Neovim starts interactively for the first time.
 EOF
 }
 
@@ -28,6 +29,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --include-optional)
       INCLUDE_OPTIONAL=1
+      ;;
+    --manifest)
+      shift
+      if [[ $# -eq 0 ]]; then
+        printf 'Missing manifest path after --manifest\n' >&2
+        exit 2
+      fi
+      MANIFEST="$1"
       ;;
     -h|--help)
       usage
@@ -61,15 +70,73 @@ run_or_print() {
   fi
 }
 
+install_homebrew_dependency() {
+  local executable="$1"
+  case "$executable" in
+    nvim)
+      run_or_print brew install neovim
+      ;;
+    node|npm)
+      run_or_print brew install node
+      ;;
+    *)
+      run_or_print brew install "$executable"
+      ;;
+  esac
+}
+
+install_linux_dependency() {
+  local executable="$1"
+  local package=""
+
+  case "$executable" in
+    nvim)
+      package="neovim"
+      ;;
+    node)
+      package="nodejs"
+      ;;
+    npm)
+      package="npm"
+      ;;
+    *)
+      printf 'manual   %s: no supported APT mapping on Linux\n' "$executable"
+      return 0
+      ;;
+  esac
+
+  if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+    run_or_print apt-get update
+    run_or_print apt-get install -y "$package"
+  elif command -v sudo >/dev/null 2>&1; then
+    run_or_print sudo apt-get update
+    run_or_print sudo apt-get install -y "$package"
+  else
+    printf 'manual   %s: install %s with APT using root or sudo\n' "$executable" "$package"
+  fi
+}
+
 install_dependency() {
   local name="$1"
   local executable="$2"
   local source="$3"
   local install_hint="$4"
+  local os
+  os="${BOOTSTRAP_UNAME_S:-$(uname -s)}"
 
   case "$source" in
     homebrew)
-      run_or_print brew install "$executable"
+      if [[ "$os" == "Darwin" ]]; then
+        if [[ "$DRY_RUN" -eq 0 ]] && ! command -v brew >/dev/null 2>&1; then
+          printf 'failed   Homebrew is required to install %s\n' "$name" >&2
+          return 1
+        fi
+        install_homebrew_dependency "$executable"
+      elif [[ "$os" == "Linux" ]]; then
+        install_linux_dependency "$executable"
+      else
+        printf 'manual   %s: unsupported operating system %s\n' "$name" "$os"
+      fi
       ;;
     pnpm)
       case "$executable" in
@@ -104,9 +171,6 @@ install_dependency() {
           ;;
       esac
       ;;
-    mason/*|mason)
-      printf 'manual   %s: install via Mason (%s)\n' "$name" "$install_hint"
-      ;;
     curl|external|plugin|*)
       printf 'manual   %s: %s\n' "$name" "$install_hint"
       ;;
@@ -122,6 +186,7 @@ checked=0
 already_present=0
 planned=0
 skipped_optional=0
+pending_mason=0
 manual=0
 failed=0
 
@@ -132,6 +197,12 @@ while IFS='|' read -r name executable required source install_hint used_by; do
   if has_executable "$executable"; then
     already_present=$((already_present + 1))
     printf 'ok       %s (%s)\n' "$name" "$executable"
+    continue
+  fi
+
+  if [[ "$source" == "mason" || "$source" == mason/* ]]; then
+    pending_mason=$((pending_mason + 1))
+    printf 'pending  %s (%s) [Mason first interactive Neovim startup]\n' "$name" "$executable"
     continue
   fi
 
@@ -153,8 +224,8 @@ while IFS='|' read -r name executable required source install_hint used_by; do
   fi
 done <"$MANIFEST"
 
-printf '\nSummary: %d checked, %d present, %d planned, %d optional skipped, %d manual/unresolved, %d failed\n' \
-  "$checked" "$already_present" "$planned" "$skipped_optional" "$manual" "$failed"
+printf '\nSummary: %d checked, %d present, %d planned, %d pending Mason, %d optional skipped, %d manual/unresolved, %d failed\n' \
+  "$checked" "$already_present" "$planned" "$pending_mason" "$skipped_optional" "$manual" "$failed"
 
 if [[ "$failed" -gt 0 ]]; then
   exit 1

@@ -690,6 +690,35 @@ not install or update plugins. UI2 config remains in `nvim/lua/config/ui.lua`
 (commented out on purpose) and must not be re-enabled while noice owns
 `ext_cmdline`/`ext_messages`.
 
+## Runtime and Tool Dependencies
+
+On macOS, install the editor and JavaScript runtime through Homebrew:
+
+```sh
+brew install neovim node
+```
+
+The `node` formula provides both `node` and `npm`. Node.js is needed by JavaScript-based
+language servers and package installers. It is a system prerequisite; Mason manages the
+Neovim tools themselves.
+
+The dependency inventory is `nvim/dependencies.tsv`. The guided installer runs a preflight,
+installs missing required Homebrew prerequisites after confirmation, and validates those
+system tools again. Mason-managed packages are reported as pending until the first normal,
+interactive Neovim startup. The existing `nvim/plugin/mason.lua` configuration refreshes the
+Mason registry and installs its `ensure_installed` package list; do not install those packages
+again with global npm or pnpm commands.
+
+After linking the configuration, launch Neovim once and allow Mason to finish installing the
+configured servers, linters, and formatters. You can inspect or retry packages with `:Mason`
+and `:MasonInstall`.
+
+Run validation explicitly after that first startup:
+
+```sh
+setup/validate-nvim-deps.sh --post-install
+```
+
 ## Linking
 
 `setup/link-nvim-config.sh` manages the `~/.config/nvim` symlink safely. It defaults to

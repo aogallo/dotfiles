@@ -19,6 +19,7 @@ local ensure_installed = {
     'rust-analyzer',
     'sqls',
     'stylelint-lsp',
+    'stylua',
     'terraform-ls',
     'vtsls',
     'yaml-language-server',
