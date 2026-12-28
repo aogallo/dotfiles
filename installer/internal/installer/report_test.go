@@ -46,6 +46,29 @@ func TestBuildReportNormalizesStatusesBackupsLogsAndExitCode(t *testing.T) {
 	}
 }
 
+func TestBuildReportTreatsMasonDependenciesAsPending(t *testing.T) {
+	t.Parallel()
+
+	plan := Plan{Flow: FlowInstall, Steps: []Action{{
+		ID: "nvim-validate-post-install", ModuleID: ModuleNeovim, Kind: StepValidate,
+		Classification: ActionAutomatic, Description: "Validate Neovim dependencies.",
+	}}}
+	results := map[string]runner.Result{
+		"nvim-validate-post-install": {
+			Stdout: "pending  VTSLS language server (vtsls) [Mason first interactive Neovim startup]\\nSummary: 31 checked, 0 required missing, 0 pending install, 8 pending Mason, 21 optional missing\\n",
+			ExitCode: 0,
+		},
+	}
+
+	report := BuildReport(plan, results)
+	if report.Totals.Pending != 1 || report.Totals.Failed != 0 || report.ExitCode != ExitSuccess {
+		t.Fatalf("totals=%#v exit=%d, want one pending, no failures, success", report.Totals, report.ExitCode)
+	}
+	if !reportHasDetails(report, StatusPending, "first interactive Neovim startup") {
+		t.Fatalf("report missing Mason startup guidance: %#v", report.Items)
+	}
+}
+
 func TestBuildUpgradeReportNormalizesToolCategories(t *testing.T) {
 	t.Parallel()
 
