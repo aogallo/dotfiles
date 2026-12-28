@@ -12,9 +12,9 @@ import (
 
 func TestFindRepositoryRoot(t *testing.T) {
 	root := t.TempDir()
-	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "setup"} {
+	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "Tmux", "keyboard/iris_rev__5.json", "setup"} {
 		fullPath := filepath.Join(root, path)
-		if path == "setup" {
+		if path == "setup" || path == "Tmux" {
 			if err := os.MkdirAll(fullPath, 0o755); err != nil { t.Fatal(err) }
 		} else {
 			if err := os.MkdirAll(filepath.Dir(fullPath), 0o755); err != nil { t.Fatal(err) }
