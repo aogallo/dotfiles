@@ -127,12 +127,19 @@ func findRepositoryRoot() string {
 }
 
 func validRuntime(root string) bool {
-	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "setup"} {
+	for _, path := range []string{
+		"nvim/dependencies.tsv",
+		"zsh/dependencies.tsv",
+		"ghostty/dependencies.tsv",
+		"Tmux",
+		"keyboard/iris_rev__5.json",
+		"setup",
+	} {
 		info, err := os.Stat(filepath.Join(root, path))
 		if err != nil {
 			return false
 		}
-		if path == "setup" && !info.IsDir() {
+		if (path == "setup" || path == "Tmux") && !info.IsDir() {
 			return false
 		}
 	}
