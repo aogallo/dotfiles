@@ -55,6 +55,7 @@ const (
 	StatusManaged   ActionStatus = "managed"
 	StatusUnmanaged ActionStatus = "unmanaged"
 	StatusMissing   ActionStatus = "missing"
+	StatusPending   ActionStatus = "pending"
 	StatusBackedUp  ActionStatus = "backed_up"
 	StatusRemoved   ActionStatus = "removed"
 )
