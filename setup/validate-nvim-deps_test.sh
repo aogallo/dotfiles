@@ -25,15 +25,19 @@ VTSLS|vtsls|yes|mason|Mason package vtsls|vtsls.lua
 Optional|optional-tool|no|homebrew|brew install optional-tool|optional
 EOF
 
-mkdir -p "$TEST_ROOT/home"
-preflight="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" "$SCRIPT" --preflight "$MANIFEST")"
+mkdir -p "$TEST_ROOT/home" "$TEST_ROOT/bin"
+BASH_BIN="$(command -v bash)"
+
+# GitHub-hosted runners include Node.js in PATH. Use an isolated PATH so this
+# test consistently simulates a clean machine with no system dependencies.
+preflight="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" PATH="$TEST_ROOT/bin" "$BASH_BIN" "$SCRIPT" --preflight "$MANIFEST")"
 assert_contains "$preflight" 'pending  Neovim' 'preflight Homebrew dependency'
 assert_contains "$preflight" 'pending  Node.js' 'preflight Node dependency'
 assert_contains "$preflight" 'pending  VTSLS' 'preflight Mason dependency'
 assert_contains "$preflight" '0 required missing' 'preflight must not fail installable dependencies'
 
 post_status=0
-post_output="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" "$SCRIPT" --post-install "$MANIFEST" 2>&1)" || post_status=$?
+post_output="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" PATH="$TEST_ROOT/bin" "$BASH_BIN" "$SCRIPT" --post-install "$MANIFEST" 2>&1)" || post_status=$?
 [[ "$post_status" -eq 1 ]] || fail "post-install should fail for missing required system tools"
 assert_contains "$post_output" 'missing  Neovim' 'post-install required dependency'
 assert_contains "$post_output" 'missing  Node.js' 'post-install Node dependency'
