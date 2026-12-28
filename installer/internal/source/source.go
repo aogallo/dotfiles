@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	repository = "aogallo/dotfiles"
+	repository    = "aogallo/dotfiles"
 	archivePrefix = "dotfiles-runtime-"
 )
 
