@@ -4,18 +4,18 @@
 Neovim application|nvim|yes|homebrew|brew install neovim|nvim/init.lua
 Node.js runtime|node|yes|homebrew|brew install node (includes npm)|nvim/lsp/vtsls.lua,nvim/lsp/eslint.lua,nvim/lsp/jsonls.lua,nvim/lsp/cssls.lua,nvim/lsp/html.lua,nvim/lsp/yamlls.lua,nvim/lsp/biome.lua
 npm package manager|npm|yes|homebrew|brew install node (provides npm)|Mason npm-based package installers
-Go language server|gopls|no|go|go install golang.org/x/tools/gopls@latest|nvim/lsp/gopls.lua
+Go language server|gopls|no|mason|Mason package: gopls|nvim/lsp/gopls.lua
 Go imports formatter|goimports|no|mason|MasonInstall goimports|nvim/plugin/conform.lua
 Go line formatter|golines|no|mason|MasonInstall golines|nvim/plugin/conform.lua
 Go test runner|go|no|homebrew|brew install go|nvim/plugin/testing.lua
 Neotest Go results runner|gotestsum|no|go|go install gotest.tools/gotestsum@latest|nvim/lua/config/testing.lua
-SQL language server|sqls|no|go|go install github.com/sqls-server/sqls@latest|nvim/lsp/sqls.lua
+SQL language server|sqls|no|mason|Mason package: sqls|nvim/lsp/sqls.lua
 Java language server|jdtls|no|mason|MasonInstall jdtls|nvim/lsp/jdtls.lua
 Rust language server|rust-analyzer|no|mason|MasonInstall rust-analyzer|nvim/lsp/rust_analyzer.lua
 Dockerfile language server|docker-langserver|no|mason|MasonInstall dockerfile-language-server|nvim/lsp/dockerls.lua
 VTSLS language server|vtsls|yes|mason|Mason package: vtsls|nvim/lsp/vtsls.lua
 TypeScript type checker|tsc|no|pnpm|pnpm add -g typescript|docs/ts-js-toolchain-analysis.md
-dprint|dprint|no|homebrew|brew install dprint|nvim/lsp/dprint.lua,nvim/plugin/conform.lua
+dprint|dprint|no|mason|Mason package: dprint|nvim/lsp/dprint.lua,nvim/plugin/conform.lua
 ty Python language server|ty|no|curl|Use the installer documented at https://astral.sh/ty|nvim/lsp/ty.lua
 Ruff Python formatter|ruff|no|mason|MasonInstall ruff|nvim/plugin/conform.lua
 Lua language server|lua-language-server|yes|mason|Mason package: lua-language-server|nvim/lsp/lua_ls.lua
