@@ -1,0 +1,68 @@
+name: Installer CI
+
+on:
+  pull_request:
+    paths:
+      - "installer/**"
+      - "setup/**"
+      - ".github/workflows/**"
+      - "nvim/dependencies.tsv"
+      - "zsh/dependencies.tsv"
+      - "ghostty/dependencies.tsv"
+      - "Tmux/**"
+      - "keyboard/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "installer/**"
+      - "setup/**"
+      - ".github/workflows/**"
+      - "nvim/dependencies.tsv"
+      - "zsh/dependencies.tsv"
+      - "ghostty/dependencies.tsv"
+      - "Tmux/**"
+      - "keyboard/**"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test installer and bootstrap
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: installer/go.mod
+          cache-dependency-path: installer/go.sum
+
+      - name: Check Go formatting
+        working-directory: installer
+        run: |
+          files="$(gofmt -l .)"
+          if [[ -n "$files" ]]; then
+            printf 'Go files need gofmt:\n%s\n' "$files"
+            gofmt -d .
+            exit 1
+          fi
+
+      - name: Test installer
+        working-directory: installer
+        run: go test ./...
+
+      - name: Test bootstrap
+        run: bash setup/bootstrap-dotfiles-installer_test.sh
+
+      - name: Check shell syntax
+        run: |
+          bash -n setup/bootstrap-dotfiles-installer.sh setup/bootstrap-dotfiles-installer_test.sh
+          bash -n setup/generate-homebrew-formula.sh setup/generate-homebrew-formula_test.sh
+
+      - name: Test Homebrew formula generator
+        run: bash setup/generate-homebrew-formula_test.sh

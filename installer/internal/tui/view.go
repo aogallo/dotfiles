@@ -71,7 +71,7 @@ func (m Model) regions() viewRegions {
 			b.WriteString(fmt.Sprintf("  %s\n", m.startupError.Command))
 		}
 		b.WriteString("If macOS blocks the file, remove quarantine only for a trusted release asset or use the bootstrap --prefer-binary path documented in installer/README.md.\n")
-	case ScreenFlowInfo, ScreenModuleList:
+	case ScreenFlowInfo:
 		b.WriteString(fmt.Sprintf("%s: module list\n", m.selectedFlow))
 		for i, module := range m.modules {
 			marker := " "
@@ -80,7 +80,24 @@ func (m Model) regions() viewRegions {
 			}
 			b.WriteString(fmt.Sprintf("%s %s — %s\n", marker, module.Name, automationLevelLabel(module.AutomationLevel)))
 		}
-		b.WriteString("\nEnter selects all when Neovim is focused; move to a module for per-module planning. Press q to go back.\n")
+	case ScreenModuleList:
+		b.WriteString(fmt.Sprintf("%s: select configurations\n", m.selectedFlow))
+		b.WriteString(fmt.Sprintf("Selected: %d of %d\n\n", m.selectedModuleCount(), len(m.modules)))
+		for i, module := range m.modules {
+			marker := " "
+			if i == m.cursor {
+				marker = styled("›", ansiPurple+ansiBold)
+			}
+			checkbox := "[ ]"
+			if m.selectedModules[module.ID] {
+				checkbox = styled("[x]", ansiMint+ansiBold)
+			}
+			b.WriteString(fmt.Sprintf("%s %s %-10s — %s\n", marker, checkbox, module.Name, automationLevelLabel(module.AutomationLevel)))
+		}
+		if m.selectionError != "" {
+			b.WriteString("\n" + styled(m.selectionError, ansiFailure) + "\n")
+		}
+		b.WriteString("\nSpace toggle · a select all · n select none · Enter continue · q back\n")
 	case ScreenActionPlan:
 		b.WriteString("action plan\n")
 		for _, target := range m.plan.ConfigTargets {
@@ -413,7 +430,9 @@ func footerForScreen(screen Screen) string {
 		return "enter main menu • q back/quit • ctrl+c quit"
 	case ScreenHelp:
 		return "q return • esc return • ctrl+c quit"
-	case ScreenModuleList, ScreenFlowInfo:
+	case ScreenModuleList:
+		return "j/k move • space toggle • a all • n none • enter continue • q back"
+	case ScreenFlowInfo:
 		return "j/k move • enter select • q back • ctrl+c quit"
 	case ScreenStartupError:
 		return "open Terminal and rerun the command shown above"

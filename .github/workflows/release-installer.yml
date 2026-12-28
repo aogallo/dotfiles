@@ -39,8 +39,24 @@ jobs:
       - name: Test Homebrew formula generator
         run: bash setup/generate-homebrew-formula_test.sh
 
+      - name: Package runtime assets
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist
+          RUNTIME_ASSET="dist/dotfiles-runtime-${RELEASE_TAG}.tar.gz"
+          tar -czf "$RUNTIME_ASSET" nvim zsh ghostty Tmux keyboard setup
+
+          RUNTIME_SHA256="$(shasum -a 256 "$RUNTIME_ASSET" | awk '{print $1}')"
+          echo "RUNTIME_SHA256=$RUNTIME_SHA256" >> "$GITHUB_ENV"
+
       - name: Build release assets
         shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
 
@@ -67,7 +83,7 @@ jobs:
             GOARCH="$goarch" \
               go build \
                 -trimpath \
-                -ldflags='-s -w' \
+                -ldflags="-s -w -X main.version=${RELEASE_TAG} -X main.runtimeArchiveSHA256=${RUNTIME_SHA256}" \
                 -o "$output" \
                 ./cmd/dotfiles-installer
           done
@@ -76,7 +92,7 @@ jobs:
         working-directory: dist
         run: |
           shasum -a 256 dotfiles-installer-darwin-* > checksums.txt
-          shasum -a 256 dotfiles-installer-* > checksums-all.txt
+          shasum -a 256 dotfiles-installer-* dotfiles-runtime-*.tar.gz > checksums-all.txt
 
       - name: Verify checksums
         working-directory: dist

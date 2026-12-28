@@ -9,8 +9,12 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/aogallo/dotfiles/installer/internal/source"
 	"github.com/aogallo/dotfiles/installer/internal/tui"
 )
+
+var version = "dev"
+var runtimeArchiveSHA256 = ""
 
 func main() {
 	os.Exit(run())
@@ -40,8 +44,19 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 		return 1
 	}
 
+	runtimeRoot, err := source.Resolve(version, runtimeArchiveSHA256)
+	if err != nil {
+		printStartupGuidance(
+			stderr,
+			args,
+			"The installer could not prepare its configuration resources.",
+			err.Error(),
+		)
+		return 1
+	}
+
 	program := tea.NewProgram(
-		tui.NewModel(),
+		tui.NewModelWithRoot(runtimeRoot),
 		tea.WithInput(stdin),
 		tea.WithOutput(stdout),
 		tea.WithAltScreen(),
@@ -135,7 +150,7 @@ func shellQuote(value string) string {
 	if value == "" {
 		return "''"
 	}
-	if strings.ContainsAny(value, " \t\n'\"\\$`!") {
+	if strings.ContainsAny(value, " \t\n'\"\\$!") || strings.ContainsRune(value, 96) {
 		return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'"
 	}
 	return value

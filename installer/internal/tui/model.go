@@ -33,21 +33,24 @@ type MenuItem struct {
 
 // Model is the root Bubble Tea model for the installer TUI.
 type Model struct {
-	screen       Screen
-	helpReturn   Screen
-	startupError StartupError
-	terminal     TerminalSession
-	progress     ProgressSession
-	menuItems    []MenuItem
-	cursor       int
-	dryRun       bool
-	selectedFlow installer.Flow
-	modules      []installer.Module
-	plan         installer.Plan
-	report       installer.Report
-	exitCode     installer.ExitCode
-	runner       runner.Runner
-	results      map[string]runner.Result
+	screen          Screen
+	helpReturn      Screen
+	startupError    StartupError
+	terminal        TerminalSession
+	progress        ProgressSession
+	menuItems       []MenuItem
+	cursor          int
+	dryRun          bool
+	selectedFlow    installer.Flow
+	modules         []installer.Module
+	selectedModules map[installer.ModuleID]bool
+	selectionError  string
+	sourceRoot      string
+	plan            installer.Plan
+	report          installer.Report
+	exitCode        installer.ExitCode
+	runner          runner.Runner
+	results         map[string]runner.Result
 }
 
 type StartupError struct {
@@ -84,6 +87,12 @@ type ProgressResult struct {
 
 // NewModel creates the initial installer TUI model.
 func NewModel() Model {
+	modules := installer.Modules()
+	selectedModules := make(map[installer.ModuleID]bool, len(modules))
+	for _, module := range modules {
+		selectedModules[module.ID] = true
+	}
+
 	return Model{
 		screen:   ScreenMainMenu,
 		terminal: TerminalSession{Interactive: true},
@@ -93,13 +102,97 @@ func NewModel() Model {
 			{Label: "Upgrade tools", Flow: installer.FlowUpgrade},
 			{Label: "quit", Flow: installer.FlowQuit},
 		},
-		dryRun:   true,
-		modules:  installer.Modules(),
-		report:   installer.NewReport(installer.FlowInstall),
-		exitCode: installer.ExitSuccess,
-		runner:   runner.ExecRunner{},
-		results:  map[string]runner.Result{},
+		dryRun:          true,
+		modules:         modules,
+		selectedModules: selectedModules,
+		report:          installer.NewReport(installer.FlowInstall),
+		exitCode:        installer.ExitSuccess,
+		runner:          runner.ExecRunner{},
+		results:         map[string]runner.Result{},
 	}
+}
+
+// NewModelWithRoot creates the installer model with an explicit runtime source directory.
+func NewModelWithRoot(root string) Model {
+	model := NewModel()
+	model.sourceRoot = root
+	return model
+}
+
+// sourceRootPath returns the prepared runtime directory or the local repository root in development.
+func (m Model) sourceRootPath() string {
+	if m.sourceRoot != "" {
+		return m.sourceRoot
+	}
+	return repositoryRoot()
+}
+
+func (m *Model) resetModuleSelection() {
+	m.modules = installer.Modules()
+	m.selectedModules = make(map[installer.ModuleID]bool, len(m.modules))
+	for _, module := range m.modules {
+		m.selectedModules[module.ID] = true
+	}
+	m.selectionError = ""
+}
+
+func (m *Model) setAllModulesSelected(selected bool) {
+	for _, module := range m.modules {
+		m.selectedModules[module.ID] = selected
+	}
+	m.selectionError = ""
+}
+
+func (m *Model) toggleCurrentModule() {
+	if m.cursor < 0 || m.cursor >= len(m.modules) {
+		return
+	}
+	moduleID := m.modules[m.cursor].ID
+	m.selectedModules[moduleID] = !m.selectedModules[moduleID]
+	m.selectionError = ""
+}
+
+func (m Model) selectedModuleCount() int {
+	count := 0
+	for _, module := range m.modules {
+		if m.selectedModules[module.ID] {
+			count++
+		}
+	}
+	return count
+}
+
+func (m Model) selectedModuleIDs() []installer.ModuleID {
+	ids := make([]installer.ModuleID, 0, m.selectedModuleCount())
+	for _, module := range m.modules {
+		if m.selectedModules[module.ID] {
+			ids = append(ids, module.ID)
+		}
+	}
+	return ids
+}
+
+func modulesForFlow(modules []installer.Module, flow installer.Flow) []installer.Module {
+	filtered := make([]installer.Module, 0, len(modules))
+	for _, module := range modules {
+		for _, supportedFlow := range module.SupportedFlows {
+			if supportedFlow == flow {
+				filtered = append(filtered, module)
+				break
+			}
+		}
+	}
+	return filtered
+}
+
+func (m *Model) initializeModuleSelection(flow installer.Flow) {
+	m.modules = modulesForFlow(installer.Modules(), flow)
+	m.selectedModules = make(map[installer.ModuleID]bool, len(m.modules))
+	for _, module := range m.modules {
+		m.selectedModules[module.ID] = true
+	}
+	m.selectionError = ""
+	m.cursor = 0
 }
 
 func NewStartupErrorModel(err StartupError) Model {
@@ -126,7 +219,7 @@ func (m Model) Cursor() int {
 	return m.cursor
 }
 
-// DryRun reports whether the session starts in safe preview mode.
+// DryRun reports whether the session starts in dry-run mode.
 func (m Model) DryRun() bool {
 	return m.dryRun
 }
