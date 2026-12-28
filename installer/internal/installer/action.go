@@ -93,6 +93,8 @@ func (s ActionStatus) StatusLabel() string {
 		return "Needs review"
 	case StatusMissing:
 		return "Missing required item"
+	case StatusPending:
+		return "Pending first Neovim startup"
 	case StatusBackedUp:
 		return "Backed up"
 	case StatusRemoved:
@@ -182,6 +184,8 @@ func mustApprovedCommand(script string, args ...string) []string {
 func approvedCommands() map[string]struct{} {
 	commands := [][]string{
 		{"setup/validate-nvim-deps.sh"},
+		{"setup/validate-nvim-deps.sh", "--preflight"},
+		{"setup/validate-nvim-deps.sh", "--post-install"},
 		{"setup/bootstrap-nvim-deps.sh", "--dry-run"},
 		{"setup/bootstrap-nvim-deps.sh", "--install"},
 		{"setup/link-nvim-config.sh", "--dry-run"},
