@@ -105,6 +105,9 @@ func Resolve(version, expectedSHA256 string) (string, error) {
 		return "", fmt.Errorf("replace stale runtime cache: %w", err)
 	}
 	if err := os.Rename(extractRoot, cacheDir); err != nil {
+		if validRuntime(cacheDir) {
+			return cacheDir, nil
+		}
 		return "", fmt.Errorf("activate runtime cache: %w", err)
 	}
 	return cacheDir, nil
