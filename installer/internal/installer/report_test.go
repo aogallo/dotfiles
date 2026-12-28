@@ -55,7 +55,7 @@ func TestBuildReportTreatsMasonDependenciesAsPending(t *testing.T) {
 	}}}
 	results := map[string]runner.Result{
 		"nvim-validate-post-install": {
-			Stdout: "pending  VTSLS language server (vtsls) [Mason first interactive Neovim startup]\\nSummary: 31 checked, 0 required missing, 0 pending install, 8 pending Mason, 21 optional missing\\n",
+			Stdout:   "pending  VTSLS language server (vtsls) [Mason first interactive Neovim startup]\\nSummary: 31 checked, 0 required missing, 0 pending install, 8 pending Mason, 21 optional missing\\n",
 			ExitCode: 0,
 		},
 	}
