@@ -150,7 +150,7 @@ func shellQuote(value string) string {
 	if value == "" {
 		return "''"
 	}
-	if strings.ContainsAny(value, " \t\n'\"\\$`!") {
+	if strings.ContainsAny(value, " \t\n'\"\\$!") || strings.ContainsRune(value, 96) {
 		return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'"
 	}
 	return value
