@@ -186,7 +186,7 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowUpgrade {
 			return addNeovimUpgradeSteps(builder, module.ID)
 		}
-		if err := builder.AddStep(Action{ID: "nvim-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh"), Description: "Validate Neovim dependencies and report required, optional, Mason-backed, and AWS tooling.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "nvim-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--preflight"), Description: "Preflight Neovim dependencies without treating installable Homebrew or Mason packages as failures.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
 		if err := builder.AddStep(Action{ID: "nvim-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional}}); err != nil {
@@ -194,6 +194,9 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		}
 		if flow == FlowInstall {
 			if err := builder.AddStep(Action{ID: "nvim-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Install supported missing required Neovim dependencies after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+				return err
+			}
+			if err := builder.AddStep(Action{ID: "nvim-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--post-install"), Description: "Verify Homebrew prerequisites and report Mason packages pending the first interactive Neovim startup.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
 				return err
 			}
 		}
