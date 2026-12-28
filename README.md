@@ -1,5 +1,7 @@
 # Developer Environment Configurations
 
+[![.github/workflows/release-installer.yml](https://github.com/aogallo/dotfiles/actions/workflows/release-installer.yml/badge.svg)](https://github.com/aogallo/dotfiles/actions/workflows/release-installer.yml)
+
 ## Contribution Workflow
 
 Implementation commits must not go directly to `main`. Create a feature branch, commit the
