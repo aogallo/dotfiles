@@ -130,6 +130,7 @@ base_env() {
   shift 2
   env \
     BOOTSTRAP_TEST_LOG="$log" \
+    BOOTSTRAP_TEST_MODE=1 \
     BOOTSTRAP_UNAME_S=Darwin \
     BOOTSTRAP_UNAME_M=arm64 \
     BOOTSTRAP_BREW_CANDIDATES="$fakebin/brew" \
@@ -143,6 +144,7 @@ linux_env() {
   shift 2
   env \
     BOOTSTRAP_TEST_LOG="$log" \
+    BOOTSTRAP_TEST_MODE=1 \
     BOOTSTRAP_UNAME_S=Linux \
     BOOTSTRAP_UNAME_M=x86_64 \
     BOOTSTRAP_APT_GET="$fakebin/apt-get" \
