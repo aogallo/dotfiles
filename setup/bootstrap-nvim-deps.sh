@@ -122,7 +122,7 @@ install_dependency() {
   local source="$3"
   local install_hint="$4"
   local os
-  os="$(uname -s)"
+  os="${BOOTSTRAP_UNAME_S:-$(uname -s)}"
 
   case "$source" in
     homebrew)
