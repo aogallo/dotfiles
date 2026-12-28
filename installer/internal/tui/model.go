@@ -263,3 +263,4 @@ func (m Model) StartupError() StartupError {
 func (m Model) Terminal() TerminalSession {
 	return m.terminal
 }
+
