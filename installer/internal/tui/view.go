@@ -152,7 +152,7 @@ func (m Model) regions() viewRegions {
 		b.WriteString("If a step fails, the final report will show the reason and recovery guidance.\n")
 	case ScreenReport:
 		b.WriteString("final report\n")
-		b.WriteString(fmt.Sprintf("changed=%d unchanged=%d skipped=%d failed=%d not_completed=%d backups=%d manual=%d\n", m.report.Totals.Changed, m.report.Totals.Unchanged, m.report.Totals.Skipped, m.report.Totals.Failed, m.report.Totals.Cancelled, m.report.Totals.Backup, m.report.Totals.Manual))
+		b.WriteString(fmt.Sprintf("changed=%d unchanged=%d skipped=%d pending=%d failed=%d not_completed=%d backups=%d manual=%d\n", m.report.Totals.Changed, m.report.Totals.Unchanged, m.report.Totals.Skipped, m.report.Totals.Pending, m.report.Totals.Failed, m.report.Totals.Cancelled, m.report.Totals.Backup, m.report.Totals.Manual))
 		for _, item := range m.report.Items {
 			b.WriteString(fmt.Sprintf("- [%s] %s", statusCell(item.Status), item.Message))
 			if item.Details != "" {
