@@ -206,7 +206,7 @@ func statusCueFor(status installer.ActionStatus) statusCue {
 		return statusCue{Label: status.StatusLabel(), Icon: "✓", Color: ansiSuccess}
 	case installer.StatusFailed, installer.StatusMissing, installer.StatusUnmanaged:
 		return statusCue{Label: status.StatusLabel(), Icon: "!", Color: ansiFailure}
-	case installer.StatusCancelled, installer.StatusManual:
+	case installer.StatusPending, installer.StatusCancelled, installer.StatusManual:
 		return statusCue{Label: status.StatusLabel(), Icon: "!", Color: ansiWarning}
 	case installer.StatusSkipped, installer.StatusOptional:
 		return statusCue{Label: status.StatusLabel(), Icon: "•", Color: ansiGray}
