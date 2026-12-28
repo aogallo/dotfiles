@@ -33,24 +33,24 @@ type MenuItem struct {
 
 // Model is the root Bubble Tea model for the installer TUI.
 type Model struct {
-	screen       Screen
-	helpReturn   Screen
-	startupError StartupError
-	terminal     TerminalSession
-	progress     ProgressSession
-	menuItems    []MenuItem
-	cursor       int
-	dryRun       bool
-	selectedFlow installer.Flow
+	screen          Screen
+	helpReturn      Screen
+	startupError    StartupError
+	terminal        TerminalSession
+	progress        ProgressSession
+	menuItems       []MenuItem
+	cursor          int
+	dryRun          bool
+	selectedFlow    installer.Flow
 	modules         []installer.Module
 	selectedModules map[installer.ModuleID]bool
 	selectionError  string
 	sourceRoot      string
 	plan            installer.Plan
-	report       installer.Report
-	exitCode     installer.ExitCode
-	runner       runner.Runner
-	results      map[string]runner.Result
+	report          installer.Report
+	exitCode        installer.ExitCode
+	runner          runner.Runner
+	results         map[string]runner.Result
 }
 
 type StartupError struct {
