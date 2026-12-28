@@ -87,11 +87,24 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --verify-tag \
-            --title "Dotfiles Installer $GITHUB_REF_NAME" \
-            --generate-notes
+          set -euo pipefail
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists."
+            echo "Uploading or updating release assets."
+          else
+            echo "Release $RELEASE_TAG does not exist."
+            echo "Creating Github Release."
+          
+            gh release create "$RELEASE_TAG" \
+              --verify-tag \
+              --title "Dotfiles Installer $RELEASE_TAG" \
+              --generate-notes
+          fi
+
+          gh release upload "$RELEASE_TAG" dist/* --clobber
 
       - name: Publish Homebrew formula to tap
         env:
