@@ -32,6 +32,6 @@ AWS SAM CLI|sam|no|homebrew|brew install aws-sam-cli|nvim/README.md SAM fallback
 Marksman Markdown language server|marksman|no|mason|MasonInstall marksman|nvim/lsp/marksman.lua
 Stylelint language server|stylelint-lsp|no|mason|MasonInstall stylelint-lsp|nvim/lsp/stylelint_lsp.lua
 Prettier|prettier|yes|mason|Mason package: prettier|nvim/plugin/conform.lua
-StyLua|stylua|yes|homebrew|brew install stylua|nvim/plugin/conform.lua,nvim/stylua.toml
+StyLua|stylua|yes|mason|Mason package: stylua|nvim/plugin/conform.lua,nvim/stylua.toml
 shfmt|shfmt|no|homebrew|brew install shfmt|nvim/plugin/conform.lua
 ShellCheck|shellcheck|no|homebrew|brew install shellcheck|nvim/lsp/bashls.lua
