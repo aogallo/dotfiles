@@ -12,6 +12,7 @@ import (
 func TestModuleSelectionSupportsMultipleModules(t *testing.T) {
 	model := NewModel()
 	model.initializeModuleSelection(installer.FlowInstall)
+	model.screen = ScreenModuleList
 
 	model.cursor = 0
 	updated, _ := model.Update(runeKey(' '))
@@ -35,6 +36,7 @@ func TestModuleSelectionSupportsMultipleModules(t *testing.T) {
 func TestModuleSelectionCanSelectAllAndNone(t *testing.T) {
 	model := NewModel()
 	model.initializeModuleSelection(installer.FlowInstall)
+	model.screen = ScreenModuleList
 
 	updated, _ := model.Update(runeKey('n'))
 	model = updated.(Model)
@@ -52,6 +54,7 @@ func TestModuleSelectionCanSelectAllAndNone(t *testing.T) {
 func TestModuleSelectionRejectsEmptySelection(t *testing.T) {
 	model := NewModel()
 	model.initializeModuleSelection(installer.FlowInstall)
+	model.screen = ScreenModuleList
 	model.setAllModulesSelected(false)
 
 	updated, cmd := model.Update(key(tea.KeyEnter))
@@ -70,6 +73,7 @@ func TestModuleSelectionRejectsEmptySelection(t *testing.T) {
 func TestModuleSelectionViewShowsCheckboxesAndInstructions(t *testing.T) {
 	model := NewModel()
 	model.initializeModuleSelection(installer.FlowInstall)
+	model.screen = ScreenModuleList
 	view := model.View()
 	for _, want := range []string{"[x]", "Selected:", "Space toggle", "select all", "select none"} {
 		if !strings.Contains(view, want) {
