@@ -27,6 +27,7 @@ EOF
 
 mkdir -p "$TEST_ROOT/home" "$TEST_ROOT/bin"
 BASH_BIN="$(command -v bash)"
+ln -s "$(command -v dirname)" "$TEST_ROOT/bin/dirname"
 
 # GitHub-hosted runners include Node.js in PATH. Use an isolated PATH so this
 # test consistently simulates a clean machine with no system dependencies.
