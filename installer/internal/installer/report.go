@@ -143,6 +143,8 @@ func normalizeResult(step Action, result runner.Result) []ReportItem {
 	for _, line := range strings.Split(output, "\n") {
 		line = strings.TrimSpace(line)
 		switch {
+		case line == "" || strings.HasPrefix(line, "Summary:") || strings.HasPrefix(line, "Mode:") || strings.HasPrefix(line, "Manifest:") || strings.HasPrefix(line, "Mason bin:"):
+			continue
 		case strings.HasPrefix(line, "backup"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusBackedUp, Message: "Backup created", Details: strings.TrimSpace(strings.TrimPrefix(line, "backup"))})
 		case strings.HasPrefix(line, "pending"):
