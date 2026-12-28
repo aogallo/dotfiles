@@ -269,9 +269,22 @@ ensure_curl() {
   command -v curl >/dev/null 2>&1 || fail "curl installation completed but curl is still unavailable"
 }
 
+find_go() {
+  # Tests must control Go availability explicitly instead of inheriting Go
+  # installations from the CI runner or the developer's machine.
+  if [[ "${BOOTSTRAP_TEST_MODE:-0}" == "1" && -n "${BOOTSTRAP_TEST_GO_BIN:-}" ]]; then
+    [[ -x "$BOOTSTRAP_TEST_GO_BIN" ]] || return 1
+    printf '%s\n' "$BOOTSTRAP_TEST_GO_BIN"
+    return 0
+  fi
+
+  command -v go
+}
+
 ensure_go() {
-  if command -v go >/dev/null 2>&1; then
-    status_line "go" "present ($(command -v go))"
+  local go_bin
+  if go_bin="$(find_go)"; then
+    status_line "go" "present ($go_bin)"
     return 0
   fi
 
@@ -292,7 +305,8 @@ ensure_go() {
     apt_install golang-go
   fi
 
-  command -v go >/dev/null 2>&1 || fail "Go installation completed but go is still unavailable; open a new shell or fix PATH, then rerun"
+  go_bin="$(find_go)" || fail "Go installation completed but go is still unavailable; open a new shell or fix PATH, then rerun"
+  status_line "go" "installed ($go_bin)"
 }
 
 binary_candidates() {
