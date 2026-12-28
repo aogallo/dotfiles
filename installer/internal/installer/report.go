@@ -140,12 +140,6 @@ func restoreGuidance(backupPath, sourceTarget string) string {
 func normalizeResult(step Action, result runner.Result) []ReportItem {
 	var items []ReportItem
 	output := strings.TrimSpace(result.Stdout + "\n" + result.Stderr)
-	if result.ExitCode != 0 {
-		if output == "" {
-			output = "Command failed without output. Review the failed step and rerun the installer from a terminal after resolving the issue."
-		}
-		items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: step.Description, Details: output})
-	}
 	for _, line := range strings.Split(output, "\n") {
 		line = strings.TrimSpace(line)
 		switch {
@@ -175,6 +169,24 @@ func normalizeResult(step Action, result runner.Result) []ReportItem {
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusChanged, Message: "Changed", Details: line})
 		}
 	}
+
+	if result.ExitCode != 0 {
+		hasFailure := false
+		for _, item := range items {
+			if item.Status == StatusFailed || item.Status == StatusMissing || item.Status == StatusUnmanaged {
+				hasFailure = true
+				break
+			}
+		}
+		if !hasFailure {
+			details := output
+			if details == "" {
+				details = "Command failed without output. Review the failed step and rerun the installer from a terminal after resolving the issue."
+			}
+			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: step.Description, Details: details})
+		}
+	}
+
 	if len(items) == 0 {
 		items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnchanged, Message: step.Description, Details: output})
 	}
