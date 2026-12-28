@@ -70,7 +70,7 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 func validatePlatform() error {
 
 	switch runtime.GOOS {
-	case "darwin", "linux":
+	case "darwin", "Linux":
 		// Supported operating system
 
 
