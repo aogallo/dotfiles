@@ -63,10 +63,10 @@ jobs:
             --generate-notes
 
       - name: Publish Homebrew formula to tap
-        if: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
         env:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
+        if: ${{ env.HOMEBREW_TAP_TOKEN != '' }}
         run: |
           set -euo pipefail
           mkdir -p dist/homebrew
