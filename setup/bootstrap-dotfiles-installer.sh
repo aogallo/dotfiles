@@ -396,6 +396,17 @@ download_release_binary() {
   DOWNLOADED_RELEASE_DIR="$tmpdir"
 }
 
+run_source_installer() {
+  # Bootstrap tests validate command selection; they must never launch the
+  # interactive Bubble Tea application in a non-interactive CI process.
+  if [[ "${BOOTSTRAP_TEST_MODE:-0}" == "1" ]]; then
+    printf 'go run ./cmd/dotfiles-installer\n' >>"${BOOTSTRAP_TEST_LOG:?}"
+    return 0
+  fi
+
+  (cd "$ROOT_DIR/installer" && safe_run go run ./cmd/dotfiles-installer)
+}
+
 launch_installer() {
   local binary status
   if binary="$(find_binary)"; then
@@ -431,7 +442,7 @@ launch_installer() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
     printf 'dry-run         cd %s/installer && go run ./cmd/dotfiles-installer\n' "$ROOT_DIR"
   else
-    (cd "$ROOT_DIR/installer" && safe_run go run ./cmd/dotfiles-installer)
+    run_source_installer
   fi
 
   printf 'outcome: ready\n'
