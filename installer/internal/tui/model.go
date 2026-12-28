@@ -94,8 +94,8 @@ func NewModel() Model {
 	}
 
 	return Model{
-		screen:          ScreenMainMenu,
-		terminal:        TerminalSession{Interactive: true},
+		screen:   ScreenMainMenu,
+		terminal: TerminalSession{Interactive: true},
 		menuItems: []MenuItem{
 			{Label: "start installation", Flow: installer.FlowInstall},
 			{Label: "sync configs", Flow: installer.FlowSync},
@@ -219,7 +219,7 @@ func (m Model) Cursor() int {
 	return m.cursor
 }
 
-// DryRun reports whether the session starts in safe preview mode.
+// DryRun reports whether the session starts in dry-run mode.
 func (m Model) DryRun() bool {
 	return m.dryRun
 }
