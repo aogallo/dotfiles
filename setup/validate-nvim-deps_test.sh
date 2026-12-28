@@ -25,14 +25,15 @@ VTSLS|vtsls|yes|mason|Mason package vtsls|vtsls.lua
 Optional|optional-tool|no|homebrew|brew install optional-tool|optional
 EOF
 
-preflight="$("$SCRIPT" --preflight "$MANIFEST")"
+mkdir -p "$TEST_ROOT/home"
+preflight="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" "$SCRIPT" --preflight "$MANIFEST")"
 assert_contains "$preflight" 'pending  Neovim' 'preflight Homebrew dependency'
 assert_contains "$preflight" 'pending  Node.js' 'preflight Node dependency'
 assert_contains "$preflight" 'pending  VTSLS' 'preflight Mason dependency'
 assert_contains "$preflight" '0 required missing' 'preflight must not fail installable dependencies'
 
 post_status=0
-post_output="$("$SCRIPT" --post-install "$MANIFEST" 2>&1)" || post_status=$?
+post_output="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" "$SCRIPT" --post-install "$MANIFEST" 2>&1)" || post_status=$?
 [[ "$post_status" -eq 1 ]] || fail "post-install should fail for missing required system tools"
 assert_contains "$post_output" 'missing  Neovim' 'post-install required dependency'
 assert_contains "$post_output" 'missing  Node.js' 'post-install Node dependency'
