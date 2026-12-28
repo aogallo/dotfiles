@@ -68,18 +68,27 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 
 // Validate the platform where the execute the installer
 func validatePlatform() error {
-	if runtime.GOOS != "darwin" {
+
+	switch runtime.GOOS {
+	case "darwin", "linux":
+		// Supported operating system
+
+
+	default:
 		return fmt.Errorf(
-			"unsupported operating system %q; download a macOS release asset or run the repository bootstrap on macOS",
+			"unsupported operating system %q; supported operating systems are macOS and Linux",
 			runtime.GOOS,
-		)
+			)
 	}
+
 	if runtime.GOARCH != "arm64" && runtime.GOARCH != "amd64" {
 		return fmt.Errorf(
 			"unsupported architecture %q; use dotfiles-installer-darwin-arm64 for Apple Silicon or dotfiles-installer-darwin-amd64 for Intel Macs",
 			runtime.GOARCH,
 		)
 	}
+
+	
 	return nil
 }
 
@@ -108,7 +117,7 @@ func printStartupGuidance(
 }
 
 func launchCommand(args []string) string {
-	name := "./dotfiles-installer-darwin-arm64"
+	name := fmt.Sprintf("dotfiles-installer-%s-%s", runtime.GOOS, runtime.GOARCH)
 	if len(args) > 0 && strings.TrimSpace(args[0]) != "" {
 		name = args[0]
 	}
