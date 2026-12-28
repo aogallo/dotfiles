@@ -16,6 +16,11 @@ assert_contains() {
   [[ "$1" == *"$2"* ]] || fail "$3: expected '$2'"
 }
 
+mkdir -p "$TEST_ROOT/home" "$TEST_ROOT/bin"
+BASH_BIN="$(command -v bash)"
+ln -s "$(command -v dirname)" "$TEST_ROOT/bin/dirname"
+ln -s "$(command -v true)" "$TEST_ROOT/bin/sudo"
+
 MANIFEST="$TEST_ROOT/dependencies.tsv"
 cat >"$MANIFEST" <<'EOF'
 # name|executable|required|source|install_hint|used_by
@@ -24,12 +29,12 @@ Node.js|node|yes|homebrew|brew install node|LSP
 VTSLS|vtsls|yes|mason|Mason package vtsls|vtsls.lua
 EOF
 
-macos_output="$(BOOTSTRAP_UNAME_S=Darwin "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+macos_output="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
 assert_contains "$macos_output" 'brew install neovim' 'macOS installs Neovim with Homebrew'
 assert_contains "$macos_output" 'brew install node' 'macOS installs Node.js with Homebrew'
 assert_contains "$macos_output" 'pending  VTSLS' 'Mason packages are deferred'
 
-linux_output="$(BOOTSTRAP_UNAME_S=Linux "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+linux_output="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Linux "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
 assert_contains "$linux_output" 'apt-get install -y neovim' 'Linux maps Neovim to APT'
 assert_contains "$linux_output" 'apt-get install -y nodejs' 'Linux maps Node.js to APT'
 assert_contains "$linux_output" 'pending  VTSLS' 'Linux also defers Mason packages'
