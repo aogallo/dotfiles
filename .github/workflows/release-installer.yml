@@ -1,3 +1,4 @@
+
 name: Release installer
 
 on:
@@ -28,7 +29,7 @@ jobs:
         run: go test ./...
 
       - name: Test bootstrap
-        run: setup/bootstrap-dotfiles-installer_test.sh
+        run: bash setup/bootstrap-dotfiles-installer_test.sh
 
       - name: Check shell syntax
         run: |
@@ -36,22 +37,52 @@ jobs:
           bash -n setup/generate-homebrew-formula.sh setup/generate-homebrew-formula_test.sh
 
       - name: Test Homebrew formula generator
-        run: setup/generate-homebrew-formula_test.sh
+        run: bash setup/generate-homebrew-formula_test.sh
 
       - name: Build release assets
+        shell: bash
         run: |
+          set -euo pipefail
+
           mkdir -p dist
+
           cd installer
-          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o ../dist/dotfiles-installer-darwin-arm64 ./cmd/dotfiles-installer
-          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o ../dist/dotfiles-installer-darwin-amd64 ./cmd/dotfiles-installer
+
+          targets=(
+            "darwin arm64"
+            "darwin amd64"
+            "linux arm64"
+            "linux amd64"
+          )
+
+          for target in "${targets[@]}"; do
+            read -r goos goarch <<< "$target"
+
+            output="../dist/dotfiles-installer-${goos}-${goarch}"
+
+            echo "Building ${goos}/${goarch}"
+
+            CGO_ENABLED=0 \
+            GOOS="$goos" \
+            GOARCH="$goarch" \
+              go build \
+                -trimpath \
+                -ldflags='-s -w' \
+                -o "$output" \
+                ./cmd/dotfiles-installer
+          done
 
       - name: Generate checksums
         working-directory: dist
-        run: shasum -a 256 dotfiles-installer-darwin-* > checksums.txt
+        run: |
+          shasum -a 256 dotfiles-installer-darwin-* > checksums.txt
+          shasum -a 256 dotfiles-installer-* > checksums-all.txt
 
       - name: Verify checksums
         working-directory: dist
-        run: shasum -a 256 -c checksums.txt
+        run: |
+          shasum -a 256 -c checksums.txt
+          shasum -a 256 -c checksums-all.txt
 
       - name: Publish GitHub Release
         env:
@@ -69,24 +100,38 @@ jobs:
         if: ${{ env.HOMEBREW_TAP_TOKEN != '' }}
         run: |
           set -euo pipefail
+
           mkdir -p dist/homebrew
+
           setup/generate-homebrew-formula.sh \
             --version "$RELEASE_TAG" \
             --checksums dist/checksums.txt \
             --output dist/homebrew/dotfiles-installer.rb
+
           ruby -c dist/homebrew/dotfiles-installer.rb
 
           TAP_DIR="$RUNNER_TEMP/homebrew-tap"
-          git clone --depth 1 "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/aogallo/homebrew-tap.git" "$TAP_DIR"
+
+          git clone --depth 1 \
+            "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/aogallo/homebrew-tap.git" \
+            "$TAP_DIR"
+
           mkdir -p "$TAP_DIR/Formula"
-          cp dist/homebrew/dotfiles-installer.rb "$TAP_DIR/Formula/dotfiles-installer.rb"
+
+          cp dist/homebrew/dotfiles-installer.rb \
+            "$TAP_DIR/Formula/dotfiles-installer.rb"
+
           cd "$TAP_DIR"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add Formula/dotfiles-installer.rb
+
           if git diff --cached --quiet; then
             printf 'Formula already up to date for %s\n' "$RELEASE_TAG"
             exit 0
           fi
+
           git commit -m "Update dotfiles-installer to $RELEASE_TAG"
           git push origin HEAD:main
