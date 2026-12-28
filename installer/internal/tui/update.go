@@ -102,6 +102,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 				m.screen = ScreenMainMenu
 				m.selectedFlow = ""
+				m.resetModuleSelection()
 				return m, nil
 			}
 
@@ -115,12 +116,29 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.screen == ScreenMainMenu || m.screen == ScreenModuleList {
 				m.moveCursor(-1)
 			}
+		case " ", "space":
+			if m.screen == ScreenModuleList {
+				m.toggleCurrentModule()
+			}
+		case "a":
+			if m.screen == ScreenModuleList {
+				m.setAllModulesSelected(true)
+			}
+		case "n":
+			if m.screen == ScreenModuleList {
+				m.setAllModulesSelected(false)
+			}
 		case "enter":
 			switch m.screen {
 			case ScreenMainMenu:
 				return m.selectMenuItem()
 			case ScreenModuleList:
-				return m.buildActionPlan(selectedModuleIDs(m)), nil
+				moduleIDs := m.selectedModuleIDs()
+				if len(moduleIDs) == 0 {
+					m.selectionError = "Select at least one module before continuing."
+					return m, nil
+				}
+				return m.buildActionPlan(moduleIDs), nil
 			case ScreenActionPlan:
 				if m.plan.RequiresConfirmation {
 					m.screen = ScreenConfirmation
@@ -144,6 +162,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 				m.screen = ScreenMainMenu
 				m.selectedFlow = ""
+				m.resetModuleSelection()
 			}
 		}
 	}
@@ -186,13 +205,13 @@ func (m Model) selectMenuItem() (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 
-	m.cursor = 0
+	m.initializeModuleSelection(selected.Flow)
 	m.screen = ScreenModuleList
 	return m, nil
 }
 
 func (m Model) buildActionPlan(moduleIDs []installer.ModuleID) Model {
-	plan, err := installer.BuildPlanWithOptions(m.selectedFlow, moduleIDs, installer.PlanOptions{Root: repositoryRoot()})
+	plan, err := installer.BuildPlanWithOptions(m.selectedFlow, moduleIDs, installer.PlanOptions{Root: m.sourceRootPath()})
 	if err != nil {
 		m.report = installer.NewReport(m.selectedFlow)
 		m.report.Items = append(m.report.Items, installer.ReportItem{Status: installer.StatusFailed, Message: "Failed to build action plan", Details: err.Error()})
@@ -260,7 +279,7 @@ func (m Model) executeActiveStep(stepID string) tea.Cmd {
 		}
 	}
 	return func() tea.Msg {
-		repository, err := runner.NewRepositoryRoot(repositoryRoot())
+		repository, err := runner.NewRepositoryRoot(m.sourceRootPath())
 		if err != nil {
 			return runner.StepFailed{StepID: step.ID, Err: err, Result: runner.Result{Stderr: err.Error(), ExitCode: -1}, CompletedAt: time.Now()}
 		}
@@ -297,7 +316,7 @@ func (m Model) advanceOrFinalize() Model {
 
 func (m Model) executePlan(ctx context.Context) map[string]runner.Result {
 	results := map[string]runner.Result{}
-	repository, err := runner.NewRepositoryRoot(repositoryRoot())
+	repository, err := runner.NewRepositoryRoot(m.sourceRootPath())
 	if err != nil {
 		return executionFailureResults(m.plan, err)
 	}
@@ -406,12 +425,5 @@ func repositoryRoot() string {
 }
 
 func selectedModuleIDs(m Model) []installer.ModuleID {
-	if len(m.modules) == 0 || m.cursor == 0 {
-		ids := make([]installer.ModuleID, 0, len(m.modules))
-		for _, module := range m.modules {
-			ids = append(ids, module.ID)
-		}
-		return ids
-	}
-	return []installer.ModuleID{m.modules[m.cursor].ID}
+	return m.selectedModuleIDs()
 }
