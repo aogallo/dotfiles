@@ -48,6 +48,7 @@ jobs:
           files="$(gofmt -l .)"
           if [[ -n "$files" ]]; then
             printf 'Go files need gofmt:\n%s\n' "$files"
+            gofmt -d .
             exit 1
           fi
 
