@@ -59,9 +59,12 @@ jobs:
       - name: Test bootstrap
         run: bash setup/bootstrap-dotfiles-installer_test.sh
 
+      - name: Test Neovim dependency validation
+        run: bash setup/validate-nvim-deps_test.sh
+
       - name: Check shell syntax
         run: |
-          bash -n setup/bootstrap-dotfiles-installer.sh setup/bootstrap-dotfiles-installer_test.sh
+          bash -n setup/bootstrap-dotfiles-installer.sh setup/bootstrap-dotfiles-installer_test.sh setup/bootstrap-nvim-deps.sh setup/validate-nvim-deps.sh setup/validate-nvim-deps_test.sh
           bash -n setup/generate-homebrew-formula.sh setup/generate-homebrew-formula_test.sh
 
       - name: Test Homebrew formula generator
