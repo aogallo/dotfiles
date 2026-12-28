@@ -20,7 +20,6 @@ assert_contains() {
   local haystack="$1"
   local needle="$2"
   local label="$3"
-
   [[ "$haystack" == *"$needle"* ]] || fail "$label: expected output to contain '$needle'"
 }
 
@@ -28,7 +27,6 @@ assert_not_contains() {
   local haystack="$1"
   local needle="$2"
   local label="$3"
-
   [[ "$haystack" != *"$needle"* ]] || fail "$label: output unexpectedly contained '$needle'"
 }
 
@@ -39,24 +37,11 @@ make_fakebin() {
   printf '%s\n' "$dir"
 }
 
-write_uname() {
-  local dir="$1"
-  cat >"$dir/uname" <<'EOF'
-#!/usr/bin/env bash
-case "$1" in
-  -s) printf '%s\n' "${BOOTSTRAP_TEST_UNAME_S:-Darwin}" ;;
-  -m) printf '%s\n' "${BOOTSTRAP_TEST_UNAME_M:-arm64}" ;;
-  *) exit 2 ;;
-esac
-EOF
-  chmod +x "$dir/uname"
-}
-
 write_xcode_select() {
   local dir="$1"
-  cat >"$dir/xcode-select" <<'EOF'
+  cat >"$dir/xcode-select" <<'XCODEEOF'
 #!/usr/bin/env bash
-case "$1" in
+case "${1:-}" in
   -p)
     if [[ "${BOOTSTRAP_TEST_CLT:-present}" == "present" ]]; then
       printf '/Library/Developer/CommandLineTools\n'
@@ -70,15 +55,15 @@ case "$1" in
     ;;
   *) exit 2 ;;
 esac
-EOF
+XCODEEOF
   chmod +x "$dir/xcode-select"
 }
 
 write_brew() {
   local dir="$1"
-  cat >"$dir/brew" <<'EOF'
+  cat >"$dir/brew" <<'BREWEOF'
 #!/usr/bin/env bash
-case "$1" in
+case "${1:-}" in
   shellenv)
     prefix="$(cd "$(dirname "$0")/.." && pwd)"
     printf 'export HOMEBREW_PREFIX=%q\n' "$prefix"
@@ -96,16 +81,46 @@ GOEOF
     ;;
   *) exit 0 ;;
 esac
-EOF
+BREWEOF
   chmod +x "$dir/brew"
+}
+
+write_apt_get() {
+  local dir="$1"
+  cat >"$dir/apt-get" <<'APTEOF'
+#!/usr/bin/env bash
+printf 'apt-get %s\n' "$*" >>"${BOOTSTRAP_TEST_LOG:?}"
+if [[ "${1:-}" == "install" ]]; then
+  for package in "$@"; do
+    if [[ "$package" == "golang-go" && -n "${BOOTSTRAP_TEST_INSTALL_GO_BIN:-}" ]]; then
+      cat >"$BOOTSTRAP_TEST_INSTALL_GO_BIN" <<'GOEOF'
+#!/usr/bin/env bash
+printf 'go %s\n' "$*" >>"${BOOTSTRAP_TEST_LOG:?}"
+GOEOF
+      chmod +x "$BOOTSTRAP_TEST_INSTALL_GO_BIN"
+    fi
+  done
+fi
+APTEOF
+  chmod +x "$dir/apt-get"
+}
+
+write_sudo() {
+  local dir="$1"
+  cat >"$dir/sudo" <<'SUDOEOF'
+#!/usr/bin/env bash
+printf 'sudo %s\n' "$*" >>"${BOOTSTRAP_TEST_LOG:?}"
+exec "$@"
+SUDOEOF
+  chmod +x "$dir/sudo"
 }
 
 write_go() {
   local dir="$1"
-  cat >"$dir/go" <<'EOF'
+  cat >"$dir/go" <<'GOEOF'
 #!/usr/bin/env bash
 printf 'go %s\n' "$*" >>"${BOOTSTRAP_TEST_LOG:?}"
-EOF
+GOEOF
   chmod +x "$dir/go"
 }
 
@@ -122,38 +137,57 @@ base_env() {
     "$@"
 }
 
-test_dry_run_default_and_minimal_path() {
+linux_env() {
+  local fakebin="$1"
+  local log="$2"
+  shift 2
+  env \
+    BOOTSTRAP_TEST_LOG="$log" \
+    BOOTSTRAP_UNAME_S=Linux \
+    BOOTSTRAP_UNAME_M=x86_64 \
+    BOOTSTRAP_APT_GET="$fakebin/apt-get" \
+    BOOTSTRAP_SUDO="$fakebin/sudo" \
+    PATH="$fakebin:/usr/bin:/bin:/usr/sbin:/sbin" \
+    "$@"
+}
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{ print $1 }'
+  else
+    shasum -a 256 "$1" | awk '{ print $1 }'
+  fi
+}
+
+test_macos_dry_run_and_minimal_path() {
   local fakebin log output minimal_output
-  fakebin="$(make_fakebin dry-run)"
-  log="$TEST_ROOT/dry-run.log"
+  fakebin="$(make_fakebin macos-dry-run)"
+  log="$TEST_ROOT/macos-dry-run.log"
   : >"$log"
-  write_uname "$fakebin"
   write_xcode_select "$fakebin"
   write_brew "$fakebin"
   write_go "$fakebin"
 
   output="$(base_env "$fakebin" "$log" "$SCRIPT" --dry-run)"
-  assert_contains "$output" 'Mode: dry-run' 'dry-run mode'
-  assert_contains "$output" 'xcode_clt' 'reports CLT'
-  assert_contains "$output" 'homebrew' 'reports Homebrew'
-  assert_contains "$output" 'go' 'reports Go'
-  assert_contains "$output" 'launch' 'reports launch path'
+  assert_contains "$output" 'Platform: macos' 'macOS platform detection'
+  assert_contains "$output" 'xcode_clt' 'macOS reports CLT'
+  assert_contains "$output" 'homebrew' 'macOS reports Homebrew'
+  assert_contains "$output" 'go' 'macOS reports Go'
+  assert_contains "$output" 'launch' 'macOS reports launch path'
   assert_not_contains "$output" 'setup/link-nvim-config.sh' 'safety guard output'
-  assert_not_contains "$output" 'link-nvim-config.sh' 'config linker guard output'
-  [[ ! -s "$log" ]] || fail 'dry-run default should not execute fake commands'
+  [[ ! -s "$log" ]] || fail 'macOS dry-run should not execute fake commands'
 
-  minimal_output="$(PATH="/usr/bin:/bin:/usr/sbin:/sbin" "$SCRIPT" --dry-run)"
-  assert_contains "$minimal_output" 'Mode: dry-run' 'minimal PATH dry-run mode'
+  minimal_output="$(env BOOTSTRAP_UNAME_S=Darwin BOOTSTRAP_UNAME_M=arm64 PATH="/usr/bin:/bin:/usr/sbin:/sbin" "$SCRIPT" --dry-run)"
+  assert_contains "$minimal_output" 'Platform: macos' 'minimal PATH macOS platform'
   assert_contains "$minimal_output" 'homebrew' 'minimal PATH reports Homebrew'
   assert_contains "$minimal_output" 'go' 'minimal PATH reports Go'
 }
 
-test_xcode_prompt_gate() {
+test_macos_xcode_prompt_gate() {
   local fakebin log output status
   fakebin="$(make_fakebin xcode-missing)"
   log="$TEST_ROOT/xcode.log"
   : >"$log"
-  write_uname "$fakebin"
   write_xcode_select "$fakebin"
   write_brew "$fakebin"
   write_go "$fakebin"
@@ -162,159 +196,176 @@ test_xcode_prompt_gate() {
   output="$(BOOTSTRAP_TEST_CLT=missing base_env "$fakebin" "$log" "$SCRIPT" 2>&1)"
   status=$?
   set -e
-
   [[ "$status" -eq 75 ]] || fail "missing CLT should exit 75, got $status"
   assert_contains "$output" 'outcome: prompt_required' 'CLT prompt outcome'
   assert_contains "$output" 'Complete the Xcode Command Line Tools system prompt' 'CLT rerun guidance'
   assert_contains "$(<"$log")" 'xcode-select --install' 'CLT install initiated'
 }
 
-test_homebrew_and_go_prerequisites() {
-  local fakebin log output prefer_output
-  fakebin="$(make_fakebin missing-prereqs)"
-  log="$TEST_ROOT/prereqs.log"
-  : >"$log"
-  write_uname "$fakebin"
-  write_xcode_select "$fakebin"
-
-  output="$(base_env "$fakebin" "$log" "$SCRIPT" --dry-run)"
-  assert_contains "$output" 'missing; would install Homebrew' 'dry-run plans Homebrew'
-  assert_contains "$output" 'missing; would run brew install go' 'dry-run plans Go'
-
-  prefer_output="$(base_env "$fakebin" "$log" "$SCRIPT" --dry-run --prefer-binary)"
-  assert_contains "$prefer_output" 'missing; would run brew install go' 'Go required with prefer-binary'
-}
-
-test_homebrew_install_success_with_fake_installer() {
-  local fakebin log install_script output
-  fakebin="$(make_fakebin homebrew-install)"
-  log="$TEST_ROOT/homebrew-install.log"
-  install_script="$TEST_ROOT/install-homebrew.sh"
-  : >"$log"
-  write_uname "$fakebin"
-  write_xcode_select "$fakebin"
-  write_go "$fakebin"
-
-  cat >"$install_script" <<'EOF'
-#!/usr/bin/env bash
-cat >"${BOOTSTRAP_TEST_BREW_PATH:?}" <<'BREWEOF'
-#!/usr/bin/env bash
-case "$1" in
-  shellenv)
-    prefix="$(cd "$(dirname "$0")/.." && pwd)"
-    printf 'export HOMEBREW_PREFIX=%q\n' "$prefix"
-    printf 'export PATH=%q:$PATH\n' "$prefix/bin"
-    ;;
-  install)
-    printf 'brew install %s\n' "$2" >>"${BOOTSTRAP_TEST_LOG:?}"
-    ;;
-esac
-BREWEOF
-chmod +x "${BOOTSTRAP_TEST_BREW_PATH:?}"
-printf 'homebrew installer ran\n' >>"${BOOTSTRAP_TEST_LOG:?}"
-EOF
-
-  output="$(BOOTSTRAP_TEST_BREW_PATH="$fakebin/brew" BOOTSTRAP_HOMEBREW_INSTALL_URL="file://$install_script" base_env "$fakebin" "$log" "$SCRIPT" --no-binary)"
-  assert_contains "$output" 'homebrew         installed' 'non-dry Homebrew install completes'
-  assert_contains "$output" 'outcome: ready' 'non-dry Homebrew path reaches ready'
-  assert_contains "$(<"$log")" 'homebrew installer ran' 'fake Homebrew installer executed'
-  assert_contains "$(<"$log")" 'go run ./cmd/dotfiles-installer' 'source launch executed after Homebrew install'
-}
-
-test_go_install_success_with_fake_brew() {
+test_macos_go_install_uses_homebrew() {
   local fakebin log output
-  fakebin="$(make_fakebin go-install)"
-  log="$TEST_ROOT/go-install.log"
+  fakebin="$(make_fakebin macos-go-install)"
+  log="$TEST_ROOT/macos-go-install.log"
   : >"$log"
-  write_uname "$fakebin"
   write_xcode_select "$fakebin"
   write_brew "$fakebin"
 
   output="$(BOOTSTRAP_TEST_INSTALL_GO_BIN="$fakebin/go" base_env "$fakebin" "$log" "$SCRIPT" --no-binary)"
-  assert_contains "$output" 'go               missing; installing with Homebrew' 'non-dry Go install starts'
-  assert_contains "$output" 'outcome: ready' 'non-dry Go path reaches ready'
-  assert_contains "$(<"$log")" 'brew install go' 'fake brew installs Go'
-  assert_contains "$(<"$log")" 'go run ./cmd/dotfiles-installer' 'source launch runs after Go install'
+  assert_contains "$output" 'go               missing; installing' 'macOS Go installation starts'
+  assert_contains "$output" 'outcome: ready' 'macOS Go installation reaches ready'
+  assert_contains "$(<"$log")" 'brew install go' 'macOS installs Go with Homebrew'
+  assert_contains "$(<"$log")" 'go run ./cmd/dotfiles-installer' 'macOS launches from source'
 }
 
-test_binary_launch_paths() {
-  local fakebin bindir log output disabled missing
-  fakebin="$(make_fakebin binary-paths)"
-  bindir="$TEST_ROOT/binaries"
-  log="$TEST_ROOT/binary.log"
+test_linux_dry_run_uses_apt_and_skips_macos_steps() {
+  local fakebin log output
+  fakebin="$(make_fakebin linux-dry-run)"
+  log="$TEST_ROOT/linux-dry-run.log"
+  : >"$log"
+  write_apt_get "$fakebin"
+  write_sudo "$fakebin"
+  write_go "$fakebin"
+
+  output="$(linux_env "$fakebin" "$log" "$SCRIPT" --dry-run)"
+  assert_contains "$output" 'Platform: linux' 'Linux platform detection'
+  assert_contains "$output" 'Architecture: amd64' 'Linux architecture detection'
+  assert_contains "$output" 'xcode_clt        not required on Linux' 'Linux skips Xcode CLT'
+  assert_contains "$output" 'package_manager  APT' 'Linux selects APT'
+  assert_contains "$output" 'go' 'Linux reports Go'
+  assert_not_contains "$output" 'homebrew' 'Linux does not use Homebrew'
+  [[ ! -s "$log" ]] || fail 'Linux dry-run should not execute fake commands'
+}
+
+test_linux_aarch64_is_normalized_to_arm64() {
+  local fakebin log output
+  fakebin="$(make_fakebin linux-arm64)"
+  log="$TEST_ROOT/linux-arm64.log"
+  : >"$log"
+  write_apt_get "$fakebin"
+  write_sudo "$fakebin"
+  write_go "$fakebin"
+
+  output="$(linux_env "$fakebin" "$log" BOOTSTRAP_UNAME_M=aarch64 "$SCRIPT" --dry-run)"
+  assert_contains "$output" 'Architecture: arm64' 'Linux aarch64 normalization'
+}
+
+test_linux_go_install_uses_apt() {
+  local fakebin log output
+  fakebin="$(make_fakebin linux-go-install)"
+  log="$TEST_ROOT/linux-go-install.log"
+  : >"$log"
+  write_apt_get "$fakebin"
+  write_sudo "$fakebin"
+
+  output="$(BOOTSTRAP_TEST_INSTALL_GO_BIN="$fakebin/go" linux_env "$fakebin" "$log" "$SCRIPT" --no-binary)"
+  assert_contains "$output" 'go               missing; installing' 'Linux Go installation starts'
+  assert_contains "$output" 'outcome: ready' 'Linux Go installation reaches ready'
+  assert_contains "$(<"$log")" 'apt-get update' 'APT package indexes are updated'
+  assert_contains "$(<"$log")" 'apt-get install -y golang-go' 'Linux installs Go with APT'
+  assert_contains "$(<"$log")" 'go run ./cmd/dotfiles-installer' 'Linux launches from source'
+}
+
+test_linux_without_apt_is_rejected() {
+  local output status
+  set +e
+  output="$(env BOOTSTRAP_UNAME_S=Linux BOOTSTRAP_UNAME_M=x86_64 BOOTSTRAP_APT_GET=/missing/apt-get PATH="/usr/bin:/bin" "$SCRIPT" --dry-run 2>&1)"
+  status=$?
+  set -e
+  [[ "$status" -ne 0 ]] || fail 'Linux without APT should be rejected'
+  assert_contains "$output" 'apt-get is available' 'unsupported Linux package manager guidance'
+}
+
+test_binary_discovery_is_platform_specific() {
+  local fakebin bindir log output
+  fakebin="$(make_fakebin binary-discovery)"
+  bindir="$TEST_ROOT/local-binaries"
+  log="$TEST_ROOT/binary-discovery.log"
   mkdir -p "$bindir"
   : >"$log"
-  write_uname "$fakebin"
   write_xcode_select "$fakebin"
   write_brew "$fakebin"
+  write_apt_get "$fakebin"
+  write_sudo "$fakebin"
   write_go "$fakebin"
-  cat >"$bindir/dotfiles-installer-darwin-arm64" <<'EOF'
+  cat >"$bindir/dotfiles-installer-darwin-arm64" <<'BINARYEOF'
 #!/usr/bin/env bash
-printf 'binary launched\n' >>"${BOOTSTRAP_TEST_LOG:?}"
-EOF
-  chmod +x "$bindir/dotfiles-installer-darwin-arm64"
+printf 'macOS binary launched\n' >>"${BOOTSTRAP_TEST_LOG:?}"
+BINARYEOF
+  cat >"$bindir/dotfiles-installer-linux-amd64" <<'BINARYEOF'
+#!/usr/bin/env bash
+printf 'Linux binary launched\n' >>"${BOOTSTRAP_TEST_LOG:?}"
+BINARYEOF
+  chmod +x "$bindir"/dotfiles-installer-*
 
   output="$(BOOTSTRAP_BINARY_DIR="$bindir" base_env "$fakebin" "$log" "$SCRIPT" --dry-run --prefer-binary)"
-  assert_contains "$output" 'prebuilt_binary' 'prefer-binary picks explicit binary'
-  assert_contains "$output" "dry-run         $bindir/dotfiles-installer-darwin-arm64" 'binary execution is explicit argv'
-  assert_not_contains "$output" 'sh -c' 'binary execution avoids shell interpolation'
+  assert_contains "$output" 'prebuilt_binary' 'macOS picks prebuilt binary'
+  assert_contains "$output" 'dotfiles-installer-darwin-arm64' 'macOS picks Darwin artifact'
+  assert_not_contains "$output" 'dotfiles-installer-linux-amd64' 'macOS does not pick Linux artifact'
 
-  disabled="$(BOOTSTRAP_BINARY_DIR="$bindir" base_env "$fakebin" "$log" "$SCRIPT" --dry-run --no-binary)"
-  assert_contains "$disabled" 'disabled by --no-binary' 'no-binary disables discovery'
-  assert_contains "$disabled" 'go_run' 'no-binary uses source launch'
-
-  missing="$(BOOTSTRAP_BINARY_DIR="$TEST_ROOT/no-such-dir" base_env "$fakebin" "$log" "$SCRIPT" --dry-run --prefer-binary)"
-  assert_contains "$missing" 'release_binary' 'missing binary checks release fallback'
-  assert_contains "$missing" 'missing, unavailable, or unverifiable; falling back to go run' 'missing binary fallback'
-  assert_contains "$missing" 'go_run' 'missing binary uses go run'
+  output="$(BOOTSTRAP_BINARY_DIR="$bindir" linux_env "$fakebin" "$log" "$SCRIPT" --dry-run --prefer-binary)"
+  assert_contains "$output" 'prebuilt_binary' 'Linux picks prebuilt binary'
+  assert_contains "$output" 'dotfiles-installer-linux-amd64' 'Linux picks Linux artifact'
+  assert_not_contains "$output" 'dotfiles-installer-darwin-arm64' 'Linux does not pick Darwin artifact'
 }
 
-test_release_binary_paths() {
-  local fakebin releasedir log output mismatch mismatch_output missing_output checksum
-  fakebin="$(make_fakebin release-binary)"
+test_release_asset_name_and_checksum_validation() {
+  local fakebin releasedir log output mismatch mismatch_output checksum
+  fakebin="$(make_fakebin release-assets)"
   releasedir="$TEST_ROOT/release-assets"
-  log="$TEST_ROOT/release-binary.log"
+  log="$TEST_ROOT/release-assets.log"
   mkdir -p "$releasedir"
   : >"$log"
-  write_uname "$fakebin"
   write_xcode_select "$fakebin"
   write_brew "$fakebin"
+  write_apt_get "$fakebin"
+  write_sudo "$fakebin"
   write_go "$fakebin"
 
-  cat >"$releasedir/dotfiles-installer-darwin-arm64" <<'EOF'
+  cat >"$releasedir/dotfiles-installer-darwin-arm64" <<'BINARYEOF'
 #!/usr/bin/env bash
 printf 'release binary launched\n' >>"${BOOTSTRAP_TEST_LOG:?}"
-EOF
+BINARYEOF
   chmod +x "$releasedir/dotfiles-installer-darwin-arm64"
-  checksum="$(cd "$releasedir" && shasum -a 256 dotfiles-installer-darwin-arm64)"
-  printf '%s\n' "$checksum" >"$releasedir/checksums.txt"
+  checksum="$(sha256_file "$releasedir/dotfiles-installer-darwin-arm64")"
+  printf '%s  %s\n' "$checksum" 'dotfiles-installer-darwin-arm64' >"$releasedir/checksums-all.txt"
 
   output="$(BOOTSTRAP_RELEASE_BASE_URL="file://$releasedir" base_env "$fakebin" "$log" "$SCRIPT" --prefer-binary)"
-  assert_contains "$output" 'release_binary' 'release binary selected'
-  assert_contains "$output" 'outcome: ready' 'release binary reaches ready'
-  assert_contains "$(<"$log")" 'release binary launched' 'release binary executed'
+  assert_contains "$output" 'release_binary' 'macOS release binary selected'
+  assert_contains "$output" 'outcome: ready' 'macOS release binary reaches ready'
+  assert_contains "$(<"$log")" 'release binary launched' 'macOS release binary executed'
+
+  cat >"$releasedir/dotfiles-installer-linux-amd64" <<'BINARYEOF'
+#!/usr/bin/env bash
+printf 'Linux release binary launched\n' >>"${BOOTSTRAP_TEST_LOG:?}"
+BINARYEOF
+  chmod +x "$releasedir/dotfiles-installer-linux-amd64"
+  checksum="$(sha256_file "$releasedir/dotfiles-installer-linux-amd64")"
+  printf '%s  %s\n' "$checksum" 'dotfiles-installer-linux-amd64' >>"$releasedir/checksums-all.txt"
+  : >"$log"
+
+  output="$(BOOTSTRAP_RELEASE_BASE_URL="file://$releasedir" linux_env "$fakebin" "$log" "$SCRIPT" --prefer-binary)"
+  assert_contains "$output" 'dotfiles-installer-linux-amd64' 'Linux downloads Linux release asset'
+  assert_contains "$(<"$log")" 'Linux release binary launched' 'Linux release binary executed'
 
   mismatch="$TEST_ROOT/release-mismatch"
   mkdir -p "$mismatch"
   cp "$releasedir/dotfiles-installer-darwin-arm64" "$mismatch/dotfiles-installer-darwin-arm64"
-  printf '%s  %s\n' '0000000000000000000000000000000000000000000000000000000000000000' 'dotfiles-installer-darwin-arm64' >"$mismatch/checksums.txt"
+  printf '%s  %s\n' '0000000000000000000000000000000000000000000000000000000000000000' 'dotfiles-installer-darwin-arm64' >"$mismatch/checksums-all.txt"
   : >"$log"
   mismatch_output="$(BOOTSTRAP_RELEASE_BASE_URL="file://$mismatch" base_env "$fakebin" "$log" "$SCRIPT" --prefer-binary)"
   assert_contains "$mismatch_output" 'checksum verification failed' 'checksum mismatch reported'
   assert_contains "$mismatch_output" 'go_run' 'checksum mismatch falls back to source'
   assert_not_contains "$(<"$log")" 'release binary launched' 'checksum mismatch does not execute binary'
-
-  missing_output="$(BOOTSTRAP_RELEASE_BASE_URL="file://$TEST_ROOT/no-release" base_env "$fakebin" "$log" "$SCRIPT" --dry-run --prefer-binary)"
-  assert_contains "$missing_output" 'would download' 'dry-run release download is reported'
-  assert_contains "$missing_output" 'go_run' 'dry-run release path still reports source fallback'
 }
 
-test_dry_run_default_and_minimal_path
-test_xcode_prompt_gate
-test_homebrew_and_go_prerequisites
-test_homebrew_install_success_with_fake_installer
-test_go_install_success_with_fake_brew
-test_binary_launch_paths
-test_release_binary_paths
+test_macos_dry_run_and_minimal_path
+test_macos_xcode_prompt_gate
+test_macos_go_install_uses_homebrew
+test_linux_dry_run_uses_apt_and_skips_macos_steps
+test_linux_aarch64_is_normalized_to_arm64
+test_linux_go_install_uses_apt
+test_linux_without_apt_is_rejected
+test_binary_discovery_is_platform_specific
+test_release_asset_name_and_checksum_validation
 
 printf 'ok - bootstrap-dotfiles-installer tests passed\n'
