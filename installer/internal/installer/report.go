@@ -41,6 +41,7 @@ type ReportTotals struct {
 	Unchanged int
 	Skipped   int
 	Failed    int
+	Pending   int
 	Cancelled int
 	Backup    int
 	Manual    int
@@ -150,13 +151,15 @@ func normalizeResult(step Action, result runner.Result) []ReportItem {
 		switch {
 		case strings.HasPrefix(line, "backup"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusBackedUp, Message: "Backup created", Details: strings.TrimSpace(strings.TrimPrefix(line, "backup"))})
+		case strings.HasPrefix(line, "pending"):
+			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusPending, Message: "Pending Neovim first startup", Details: line})
 		case strings.HasPrefix(line, "failed"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: "Failed", Details: line})
 		case strings.Contains(line, "[required]") || strings.Contains(line, "required missing"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusMissing, Message: "Required item missing", Details: line})
 		case strings.Contains(line, "optional") || strings.Contains(line, "AWS") || strings.Contains(line, "external"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusOptional, Message: "Optional item", Details: line})
-		case strings.Contains(line, "Mason") || strings.HasPrefix(line, "manual"):
+		case strings.HasPrefix(line, "manual"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusManual, Message: "Manual next step", Details: line})
 		case strings.Contains(line, "unmanaged") || strings.Contains(line, "conflict"):
 			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnmanaged, Message: "Unmanaged target detected", Details: line})
@@ -189,6 +192,8 @@ func (r *Report) addItem(item ReportItem) {
 		r.Totals.Skipped++
 	case StatusFailed, StatusMissing, StatusUnmanaged:
 		r.Totals.Failed++
+	case StatusPending:
+		r.Totals.Pending++
 	case StatusCancelled:
 		r.Totals.Cancelled++
 	case StatusBackedUp:
