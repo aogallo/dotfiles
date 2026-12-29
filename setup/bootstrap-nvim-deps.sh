@@ -13,9 +13,9 @@ usage() {
 Usage: setup/bootstrap-nvim-deps.sh [--dry-run] [--install] [--include-optional] [--manifest path]
 
 Reads nvim/dependencies.tsv and installs supported missing system dependencies only when
---install is set. Neovim, Node.js, and npm are provisioned with Homebrew on macOS.
-Mason-backed packages are intentionally left to nvim/plugin/mason.lua, which installs them
-when Neovim starts interactively for the first time.
+--install is set. Neovim, Node.js, Rust/cargo, GitHub CLI, fzf, lazygit, and opencode are
+provisioned with Homebrew on macOS. Mason-backed packages are intentionally left to
+nvim/plugin/mason.lua, which installs them when Neovim starts interactively for the first time.
 EOF
 }
 
@@ -61,6 +61,31 @@ has_executable() {
   command -v "$executable" >/dev/null 2>&1 || [[ -x "$MASON_BIN/$executable" ]]
 }
 
+classify_dependency() {
+  local source="${1:-}"
+  local hint="${2:-}"
+  case "$source" in
+    [Mm][Aa][Ss][Oo][Nn]|[Mm][Aa][Ss][Oo][Nn]/*)
+      printf 'mason'
+      return
+      ;;
+  esac
+  case "${source}${hint}" in
+    *[Mm][Aa][Nn][Uu][Aa][Ll]*|*[Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll]*|*[Cc][Uu][Rr][Ll]*|*[Pp][Ll][Uu][Gg][Ii][Nn]*)
+      printf 'manual'
+      return
+      ;;
+  esac
+  case "$hint" in
+    'brew install '*|'apt-get '*|'go install '*|'pnpm '*|'npm '*)
+      printf 'installable'
+      ;;
+    *)
+      printf 'manual'
+      ;;
+  esac
+}
+
 run_or_print() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
     printf 'dry-run  %s\n' "$*"
@@ -78,6 +103,9 @@ install_homebrew_dependency() {
       ;;
     node|npm)
       run_or_print brew install node
+      ;;
+    cargo)
+      run_or_print brew install rust
       ;;
     *)
       run_or_print brew install "$executable"
@@ -98,6 +126,15 @@ install_linux_dependency() {
       ;;
     npm)
       package="npm"
+      ;;
+    cargo)
+      package="cargo"
+      ;;
+    fzf)
+      package="fzf"
+      ;;
+    lazygit)
+      package="lazygit"
       ;;
     *)
       printf 'manual   %s: no supported APT mapping on Linux\n' "$executable"
@@ -189,10 +226,19 @@ skipped_optional=0
 pending_mason=0
 manual=0
 failed=0
+bucket_mason=0
+bucket_installable=0
+bucket_manual=0
 
 while IFS='|' read -r name executable required source install_hint used_by; do
   [[ -z "${name:-}" || "${name:0:1}" == '#' ]] && continue
   checked=$((checked + 1))
+  category="$(classify_dependency "$source" "$install_hint")"
+  case "$category" in
+    mason) bucket_mason=$((bucket_mason + 1)) ;;
+    installable) bucket_installable=$((bucket_installable + 1)) ;;
+    manual) bucket_manual=$((bucket_manual + 1)) ;;
+  esac
 
   if has_executable "$executable"; then
     already_present=$((already_present + 1))
@@ -200,15 +246,21 @@ while IFS='|' read -r name executable required source install_hint used_by; do
     continue
   fi
 
-  if [[ "$source" == "mason" || "$source" == mason/* ]]; then
+  if [[ "$category" == 'mason' ]]; then
     pending_mason=$((pending_mason + 1))
     printf 'pending  %s (%s) [Mason first interactive Neovim startup]\n' "$name" "$executable"
     continue
   fi
 
+  if [[ "$category" == 'manual' ]]; then
+    manual=$((manual + 1))
+    printf 'manual   %s (%s) [manual/external] %s\n' "$name" "$executable" "$install_hint"
+    continue
+  fi
+
   if [[ "$required" != 'yes' && "$INCLUDE_OPTIONAL" -ne 1 ]]; then
     skipped_optional=$((skipped_optional + 1))
-    printf 'skip     %s (%s) [optional]\n' "$name" "$executable"
+    printf 'skip     %s (%s) [optional; installable]\n' "$name" "$executable"
     continue
   fi
 
@@ -226,6 +278,7 @@ done <"$MANIFEST"
 
 printf '\nSummary: %d checked, %d present, %d planned, %d pending Mason, %d optional skipped, %d manual/unresolved, %d failed\n' \
   "$checked" "$already_present" "$planned" "$pending_mason" "$skipped_optional" "$manual" "$failed"
+printf 'Categories: mason=%d installable=%d manual=%d\n' "$bucket_mason" "$bucket_installable" "$bucket_manual"
 
 if [[ "$failed" -gt 0 ]]; then
   exit 1

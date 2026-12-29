@@ -22,8 +22,9 @@ func TestInventoryModulesReadsManifestsAndDocs(t *testing.T) {
 		wantDepsMin int
 	}{
 		{ModuleNeovim, "setup/bootstrap-nvim-deps.sh", "nvim/README.md", 20},
-		{ModuleZsh, "setup/validate-zsh-config.sh", "zsh/README.md", 5},
-		{ModuleGhostty, "setup/link-ghostty-config.sh", "ghostty/README.md", 3},
+		{ModuleZsh, "setup/bootstrap-zsh-deps.sh", "zsh/README.md", 5},
+		{ModuleGhostty, "setup/bootstrap-ghostty-deps.sh", "ghostty/README.md", 3},
+		{ModuleBrowsers, "setup/bootstrap-browsers-deps.sh", "browsers/README.md", 2},
 		{ModuleTmux, "Tmux/README.md", "Tmux/README.md", 0},
 		{ModuleKeyboard, "keyboard/iris_rev__5.json", "keyboard/README.md", 0},
 	}
@@ -50,7 +51,7 @@ func TestInventoryModulesReadsManifestsAndDocs(t *testing.T) {
 func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T) {
 	t.Parallel()
 
-	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleTmux, ModuleKeyboard}, "../../..")
+	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleBrowsers, ModuleTmux, ModuleKeyboard}, "../../..")
 	if err != nil {
 		t.Fatalf("BuildPlan() error = %v", err)
 	}
@@ -58,21 +59,36 @@ func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T
 	if !plan.RequiresConfirmation {
 		t.Fatal("plan should require confirmation for install/link apply steps")
 	}
-	for _, want := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv"} {
+	for _, want := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "browsers/dependencies.tsv"} {
 		if !contains(plan.CreatedFromInventory, want) {
 			t.Fatalf("CreatedFromInventory = %v, want %q", plan.CreatedFromInventory, want)
 		}
 	}
 
 	assertStepOrder(t, plan, "nvim-link-dry-run", "nvim-link-backup-apply")
+	assertStepOrder(t, plan, "zsh-link-dry-run", "zsh-link-backup-apply")
 	assertStepOrder(t, plan, "ghostty-link-dry-run", "ghostty-link-backup-apply")
 	assertPlanLacksStep(t, plan, "nvim-link-apply")
+	assertPlanLacksStep(t, plan, "zsh-link-apply")
 	assertPlanLacksStep(t, plan, "ghostty-link-apply")
 	assertStep(t, plan, "nvim-validate", ActionAutomatic, StepValidate)
 	assertStep(t, plan, "nvim-validate-post-install", ActionAutomatic, StepValidate)
 	assertStepOrder(t, plan, "nvim-bootstrap-install", "nvim-validate-post-install")
 	assertStepOrder(t, plan, "nvim-validate-post-install", "nvim-link-dry-run")
 	assertStep(t, plan, "zsh-validate", ActionAutomatic, StepValidate)
+	assertStepOrder(t, plan, "zsh-bootstrap-dry-run", "zsh-bootstrap-install")
+	assertStepOrder(t, plan, "zsh-bootstrap-install", "zsh-validate-post-install")
+	assertStepOrder(t, plan, "zsh-validate-post-install", "zsh-link-dry-run")
+	assertStep(t, plan, "ghostty-validate", ActionAutomatic, StepValidate)
+	assertStepOrder(t, plan, "ghostty-bootstrap-dry-run", "ghostty-bootstrap-install")
+	assertStepOrder(t, plan, "ghostty-bootstrap-install", "ghostty-validate-post-install")
+	assertStepOrder(t, plan, "ghostty-validate-post-install", "ghostty-link-dry-run")
+	assertStep(t, plan, "browsers-validate", ActionAutomatic, StepValidate)
+	assertStep(t, plan, "browsers-bootstrap-dry-run", ActionDryRunReportOnly, StepDryRun)
+	assertStep(t, plan, "browsers-bootstrap-install", ActionConfirmationRequired, StepInstall)
+	assertStep(t, plan, "browsers-validate-post-install", ActionAutomatic, StepValidate)
+	assertStepOrder(t, plan, "browsers-validate", "browsers-bootstrap-dry-run")
+	assertStepOrder(t, plan, "browsers-bootstrap-install", "browsers-validate-post-install")
 	assertStep(t, plan, "tmux-manual-guidance", ActionManualOnly, StepManualGuidance)
 	assertStep(t, plan, "keyboard-manual-guidance", ActionManualOnly, StepManualGuidance)
 }
@@ -374,7 +390,7 @@ func syncSandbox(t *testing.T) (string, string) {
 	mustMkdir(t, filepath.Join(root, "nvim"))
 	mustMkdir(t, filepath.Join(root, "ghostty"))
 	mustWriteFile(t, filepath.Join(root, "ghostty", "config.ghostty"), "font-size = 14")
-	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv"} {
+	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "browsers/dependencies.tsv"} {
 		mustWriteFile(t, filepath.Join(root, path), "tool\texe\tyes\thomebrew\tbrew install tool\ttest\n")
 	}
 	return root, home

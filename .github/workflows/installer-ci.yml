@@ -9,6 +9,7 @@ on:
       - "nvim/dependencies.tsv"
       - "zsh/dependencies.tsv"
       - "ghostty/dependencies.tsv"
+      - "browsers/**"
       - "Tmux/**"
       - "keyboard/**"
   push:
@@ -21,6 +22,7 @@ on:
       - "nvim/dependencies.tsv"
       - "zsh/dependencies.tsv"
       - "ghostty/dependencies.tsv"
+      - "browsers/**"
       - "Tmux/**"
       - "keyboard/**"
 
@@ -65,9 +67,24 @@ jobs:
       - name: Test Neovim dependency bootstrap
         run: bash setup/bootstrap-nvim-deps_test.sh
 
+      - name: Test Ghostty dependency validation and bootstrap
+        run: |
+          bash setup/validate-ghostty-config_test.sh
+          bash setup/bootstrap-ghostty-deps_test.sh
+
+      - name: Test zsh dependency validation and bootstrap
+        run: |
+          bash setup/validate-zsh-config_test.sh
+          bash setup/bootstrap-zsh-deps_test.sh
+
+      - name: Test browser validation and bootstrap
+        run: |
+          bash setup/validate-browsers_test.sh
+          bash setup/bootstrap-browsers-deps_test.sh
+
       - name: Check shell syntax
         run: |
-          bash -n setup/bootstrap-dotfiles-installer.sh setup/bootstrap-dotfiles-installer_test.sh setup/bootstrap-nvim-deps.sh setup/bootstrap-nvim-deps_test.sh setup/validate-nvim-deps.sh setup/validate-nvim-deps_test.sh
+          bash -n setup/*.sh
           bash -n setup/generate-homebrew-formula.sh setup/generate-homebrew-formula_test.sh
 
       - name: Test Homebrew formula generator

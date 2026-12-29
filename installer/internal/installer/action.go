@@ -194,15 +194,22 @@ func approvedCommands() map[string]struct{} {
 		{"setup/link-nvim-config.sh", "--apply", "--backup"},
 		{"setup/link-nvim-config.sh", "--apply", "--remove"},
 		{"setup/validate-zsh-config.sh"},
+		{"setup/bootstrap-zsh-deps.sh", "--dry-run"},
+		{"setup/bootstrap-zsh-deps.sh", "--install"},
 		{"setup/link-zsh-config.sh", "--dry-run"},
 		{"setup/link-zsh-config.sh", "--apply"},
 		{"setup/link-zsh-config.sh", "--apply", "--backup"},
 		{"setup/link-zsh-config.sh", "--remove"},
 		{"setup/validate-ghostty-config.sh"},
+		{"setup/bootstrap-ghostty-deps.sh", "--dry-run"},
+		{"setup/bootstrap-ghostty-deps.sh", "--install"},
 		{"setup/link-ghostty-config.sh", "--dry-run"},
 		{"setup/link-ghostty-config.sh", "--apply"},
 		{"setup/link-ghostty-config.sh", "--apply", "--backup"},
 		{"setup/link-ghostty-config.sh", "--remove"},
+		{"setup/validate-browsers.sh"},
+		{"setup/bootstrap-browsers-deps.sh", "--dry-run"},
+		{"setup/bootstrap-browsers-deps.sh", "--install"},
 	}
 
 	approved := make(map[string]struct{}, len(commands))
