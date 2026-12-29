@@ -48,6 +48,21 @@ local function add_treesitter_runtimepath()
     end
 end
 
+local parsers_marker = vim.fs.joinpath(vim.fn.stdpath 'state', 'nvim-treesitter-parsers-initialized')
+
+local function parsers_hash()
+    return vim.fn.sha256(table.concat(parses, '\n'))
+end
+
+local function marker_hash()
+    local ok, lines = pcall(vim.fn.readfile, parsers_marker)
+    return ok and lines[1] or nil
+end
+
+local function stamp_parsers()
+    pcall(vim.fn.writefile, { parsers_hash() }, parsers_marker)
+end
+
 local function install_parsers()
     require('nvim-treesitter').install(parses):wait(300000)
 end
@@ -55,6 +70,60 @@ end
 local function update_parsers()
     install_parsers()
     require('nvim-treesitter').update():wait(300000)
+end
+
+-- On a fresh install, install the configured parsers once in the background so
+-- highlighting, folds, incremental selection and textobjects work without a
+-- manual command. The marker prevents repeating the work on every startup;
+-- :TSInstallConfigured / :TSUpdateConfigured remain available for repair.
+local function ensure_parsers_on_first_startup()
+    if #vim.api.nvim_list_uis() == 0 or marker_hash() == parsers_hash() then
+        return
+    end
+
+    local ts = require 'nvim-treesitter'
+    local ok, installed = pcall(ts.get_installed, 'parsers')
+    if not ok or type(installed) ~= 'table' then
+        vim.notify('Treesitter parser detection failed: ' .. tostring(installed), vim.log.levels.WARN)
+        return
+    end
+
+    local missing = vim.tbl_filter(function(parser)
+        return not vim.tbl_contains(installed, parser)
+    end, parses)
+
+    if #missing == 0 then
+        stamp_parsers()
+        return
+    end
+
+    vim.notify('Installing ' .. #missing .. ' configured Treesitter parsers…', vim.log.levels.INFO)
+    local task = ts.install(missing)
+    if task and type(task.await) == 'function' then
+        task:await(function(err)
+            if err then
+                vim.notify(
+                    'Treesitter parser installation failed: ' .. tostring(err) .. '; run :TSInstallConfigured to retry.',
+                    vim.log.levels.ERROR
+                )
+                return
+            end
+            stamp_parsers()
+            vim.notify('Configured Treesitter parsers installed.', vim.log.levels.INFO)
+        end)
+        return
+    end
+
+    local installed_ok, err = pcall(function()
+        if task and type(task.wait) == 'function' then
+            task:wait(300000)
+        end
+    end)
+    if installed_ok then
+        stamp_parsers()
+    else
+        vim.notify('Treesitter parser installation failed: ' .. tostring(err), vim.log.levels.ERROR)
+    end
 end
 
 local incremental_selection = {
@@ -173,6 +242,7 @@ add {
         src = 'nvim-treesitter/nvim-treesitter',
         on_setup = function()
             add_treesitter_runtimepath()
+            vim.schedule(ensure_parsers_on_first_startup)
 
             vim.api.nvim_create_user_command('TSInstallConfigured', install_parsers, {
                 desc = 'Install configured Treesitter parsers',
