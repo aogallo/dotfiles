@@ -1,7 +1,10 @@
 package installer
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -166,5 +169,21 @@ func TestApprovedScriptArgvRejectsMacOSScript(t *testing.T) {
 
 	if _, err := NewApprovedCommand("setup/removed-script.sh"); err == nil {
 		t.Fatal("NewApprovedCommand(setup/removed-script.sh) error = nil, want rejection")
+	}
+}
+
+func TestApprovedScriptsAreExecutable(t *testing.T) {
+	t.Parallel()
+
+	root := filepath.Clean(filepath.Join("..", "..", ".."))
+	for key := range approvedCommands() {
+		script := strings.SplitN(key, "\x00", 2)[0]
+		info, err := os.Stat(filepath.Join(root, script))
+		if err != nil {
+			t.Fatalf("approved script %q: %v", script, err)
+		}
+		if info.Mode()&0o111 == 0 {
+			t.Errorf("approved script %q is not executable (mode %s); installer executes it directly", script, info.Mode())
+		}
 	}
 }
