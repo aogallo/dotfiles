@@ -1,0 +1,2406 @@
+{
+  "schemaVersion": 1,
+  "distribution": "opencode",
+  "productName": "opencode",
+  "configNextStep": "run `opencode`, then `/aidlc --doctor`",
+  "harnessDir": ".aidlc",
+  "onboarding": ".aidlc/onboarding.md",
+  "managedDirectories": [
+    ".aidlc",
+    ".opencode",
+    "aidlc"
+  ],
+  "rootIntegrations": [
+    {
+      "path": ".gitattributes",
+      "policy": "managed-block",
+      "marker": "gitattributes",
+      "shared": "union",
+      "legacySignatures": {
+        "wholeFileHashes": [
+          "sha256:ca91269f1b3ad2b7c6ba5b615caa1b49b052aa2f049051362734b41e07a39d79"
+        ]
+      }
+    },
+    {
+      "path": ".gitignore",
+      "policy": "managed-block",
+      "marker": "gitignore",
+      "shared": "union",
+      "legacySignatures": {
+        "wholeFileHashes": [
+          "sha256:d2569b56aef154c3c04766ed3263947a2d8026c99546a3006775526641951db9",
+          "sha256:ced6459be00ce352fe298e1ff07759933fa2ebf07a9151ef2f1af995579f7afd",
+          "sha256:007b95fb94d4a2569f4254088f0d70f4f345ff99db34e2784b6d9bc5c169f853",
+          "sha256:25e76c09640300e354ab34e3c67e89d2dfe473940b65bd56c227ca4d5ea92c7b",
+          "sha256:51cb399f2257236cbf63e18cb2e317d75913f1771b5402707a2508cf5f81fa57",
+          "sha256:345fbe9fe620718510ecfe9d478233ccf4a5318522884b50fc5540559ace3eed",
+          "sha256:c2b1232b28a8b5474f7ef8363452f75399366ef227c59d75fa85d7aa2edca7ac",
+          "sha256:42e2a975d46b6fd2a582fa539f6df3260a1f2722dd0a113bd312dff7dc2da204",
+          "sha256:2017c7e71f587efbc3bddae9ddf264c08a0f353d8de6fe9f001f41f8ce5cf0fc"
+        ]
+      }
+    },
+    {
+      "path": "AGENTS.md",
+      "policy": "managed-block",
+      "marker": "agents",
+      "shared": "identical",
+      "legacySignatures": {
+        "wholeFileHashes": [
+          "sha256:d791057d6b667517197a450bc6ba633c36e148d62e09c90a8992d787c914a44f",
+          "sha256:d86a61b7376772dcc7afdaefd63ce185f99d9c32d0e455668cf3b52f91a13d40",
+          "sha256:db6e65ed85d6b47ca47d72b5a323ddc4dca76d021cce92591c1a28b26d9f237a",
+          "sha256:c5b990429fe6dfa084d58fc592d1d22c1170cc35aa98f9cbb2c82b9924520eda",
+          "sha256:6de1298dfa4c2b6916f66d372b844faf23481c8f258eedd595c1423dab8e106d",
+          "sha256:6d3bf5865f1836575715ea93d0042b9d08bcab918cc9a17a142848fe44e88bc7",
+          "sha256:04d7ca868197529d9839b62c902870157743c93a6c7fd134bcebcccc8a1d263f",
+          "sha256:2aca14c7a5b75f3a4a12192b1e760f8b91b2287244f0d45aa7c4f947ed9d1e3e"
+        ]
+      }
+    },
+    {
+      "path": "opencode.json",
+      "policy": "whole-file",
+      "legacySignatures": {
+        "wholeFileHashes": [
+          "sha256:3be60b2be72b7a423fdaa90fd7d0d9d19613875c05ad5f1a2b6e20fcb54cd1e5",
+          "sha256:bc216975f2d614214fc6b6cc612c78f7da3f2b3f56492f0c252297fdc51fb928",
+          "sha256:d8118ed1ea8d76b2b89c55fdf87bc0405325c03c2f72fee5dd689c59fc745a78",
+          "sha256:34904172eae6868a8bcf99cddab1b17639d98d022cb32339a5a05c5b2d096ba1"
+        ]
+      },
+      "extendedPolicy": "json-entries"
+    }
+  ],
+  "retiredCopyFileHashes": {
+    ".aidlc/aidlc-common/stages/inception/application-design.md": [
+      "sha256:54447c8d8bde45ca2bd071a88b2dc2322b8a7a585fcc47b2e3894087b931aedd",
+      "sha256:55d8bf786958b247afb045db563efe35103cc2a5ff1e699a6434f90e8090d87b",
+      "sha256:ad4fa5e2ce4c42bb3ed8b52b8e7221138efbb310315c94937307bb61cf87a088",
+      "sha256:bc56c069d5a1a2c797dcfe1c62c46b594559ca76c7b93ee91133ef0bbf160696",
+      "sha256:d42488763cb73208e855a9abd1547e3dc710ac8007437d4c52316142df0631a3",
+      "sha256:feddc3e74d0b65925ca1dd5d3007716f83dfde11e84b335b6addbaef8f56a85b"
+    ],
+    ".aidlc/hooks/aidlc-audit-logger.ts": [
+      "sha256:0202e2092f7b506379e453e5ef5b5bd07fc316148b4bd31bdd0517f232b9f509"
+    ],
+    ".aidlc/hooks/aidlc-dispatch-rules.ts": [
+      "sha256:997d19fbfa077da83ba2b5d84feca63825944c0d65800d969dd9d5be6579ca9c"
+    ],
+    ".aidlc/hooks/aidlc-mint-presence.ts": [
+      "sha256:3615033b37181ae24647943f09c07f80f35034e9627165b27ad792bf06faf9bd"
+    ],
+    ".aidlc/hooks/aidlc-runtime-compile.ts": [
+      "sha256:1046f4cf12e7ab0c5392c179977f04cc428eb4e51b7ca9bbfd8752e9019fde3e"
+    ],
+    ".aidlc/hooks/aidlc-sensor-fire.ts": [
+      "sha256:2179630ad0aa148f9399d6eaa12dc7a0587138d78d38d93a5ea4635fed6b56bb",
+      "sha256:3719faec3a6b4a4941d7ac3ba08d79091885ca515647847e37b96de0f4842819",
+      "sha256:f3f0a2b244044b8a75fc1752f8410971d5a0dbd2f9b9c9ab690dd1357679f930"
+    ],
+    ".aidlc/hooks/aidlc-stop.ts": [
+      "sha256:081508c923c463642fe3479a9ca295cdad633da8a3c9e2ab0ea7da099dc15118",
+      "sha256:69382aa803504cc187a91144a8019c7ea076945fe3ea97b1b35519383e84f24e",
+      "sha256:695aa2846b994309a8351e03b1c000e56f789de206d09eb8dae9ec39a5fff2e5",
+      "sha256:954468c6cd679566bbec37079988be12c7f85dc22eee0ef0bbbfc2f33e44d3c6",
+      "sha256:975fa7b00516435b5b0430b5d57d68ab5cb577aa30c1ff68cc42ac5cd4cda439"
+    ],
+    ".aidlc/hooks/aidlc-sync-statusline.ts": [
+      "sha256:a0f1328596d686193f93c7ef94d21c90a77f85c1f0483b336ac6c4fe11e176bb",
+      "sha256:a4b15da95f73613596739360075971e69a692e06677c90bb8473624024887b8d"
+    ],
+    ".aidlc/skills/aidlc-application-design/SKILL.md": [
+      "sha256:f33a557b7277e1618fbb0ab686249d84d6e56e79cd347cbcdefaac6e47051652"
+    ],
+    ".aidlc/tools/data/scaffold/construction/build-and-test/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/construction/ci-pipeline/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/approval-handoff/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/feasibility/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/intent-capture/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/market-research/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/rough-mockups/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/scope-definition/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/ideation/team-formation/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/application-design/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/delivery-planning/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/refined-mockups/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/requirements-analysis/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/reverse-engineering/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/units-generation/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/inception/user-stories/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/initialization/state-init/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/initialization/workspace-detection/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/initialization/workspace-scaffold/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/deployment-execution/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/deployment-pipeline/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/environment-provisioning/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/feedback-optimization/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/incident-response/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/observability-setup/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/operation/performance-validation/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    ".aidlc/tools/data/scaffold/verification/.gitkeep": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  },
+  "legacyManagedFileHashes": {
+    ".aidlc/agents/aidlc-composer-agent.md": [
+      "sha256:2381419b1548fa069420f6750686d58b1f118fc613a99bad0d6f5b5716367cad",
+      "sha256:3ab9d336a797eda60bf22c3d8b1b26a1cd64727920788d310b8cf3cc1037357c",
+      "sha256:3c2216f2ec60d8b67818bae02794330218c71d661d3634e36ee6b944f26a5658",
+      "sha256:67ab7e31bbf0960361e289d5350568c4b07cef2cdc1c41554fbe7fee321c66ca",
+      "sha256:77c3c6de48facbdb2446760f0cf98750dc99f51d1636800eb7ad4b5e53b2aa54",
+      "sha256:a70f6da9d6da4e83328d678c43b18ea5999ccfab7e30191c0d6db849179d253d",
+      "sha256:c52ca0b15e23ae1cc7e85ca89325649227a12761e81472412b1082704b9ebf95",
+      "sha256:e038b1b39379d78a4e1c4d71b4e3309143013bd4b17488c6c52e098e2440abc9",
+      "sha256:e2e3ee5fb7fb250754aeacad3f54b74ae43165de8c8f64f02466112b19f7fda8",
+      "sha256:ec6c72fdb395365f21ed867bdec9be923adb7fa418dc446014f4b05badbed783",
+      "sha256:f78c5affa22b0a44330da760e4bf95d3c0b7a73e5d554ef2d10ee185d8d55eea"
+    ],
+    ".aidlc/agents/aidlc-pipeline-deploy-agent.md": [
+      "sha256:17d52e7cb34355b9530f15894eabae0e2611f2e863652e29767b8e206a2d094e",
+      "sha256:209b2f701baf000e31c69fe4283cb8c189c016d2321a354d373a5c3ebe3e8077",
+      "sha256:34ffafeef88c38f8abf2d4340d65be7f7c586688aa94f76f32076832e367796c",
+      "sha256:cb0d2006f31aeadfc319b60201bc9e3b34f47e8c6b8a628bccdaf6ebb83a50ce",
+      "sha256:e06627fec172438d488be6f9b7f7a5d2fe9453d7e099cf524052400795c8e9d6"
+    ],
+    ".aidlc/aidlc-common/conductor.md": [
+      "sha256:12a9d6a3d1e238d7ebdb382a388cb6e819e9763556761649271794cbfa15d846",
+      "sha256:204be15bc59636d7fa925db8cdb754770c50b1352edc00b6739e77a77eb9e25b",
+      "sha256:5ddacfdc94b7eff8d1c29ea2d5cdf6c6f78fca63a94d83cae2527bbb4ac7255e",
+      "sha256:6adbaa8968672c44eea0cc7a43a219919c9b2e537a892887776b6792ec4bb1aa",
+      "sha256:9d3c1e9d7fa9c77450e3fee8663e932fca28348374cdeb88264cb4547c113f58",
+      "sha256:b3a5a28114f463cd2b842322c12950cc253e60a2025370b36b97eee073f385db",
+      "sha256:b8c4e9435c98e4e9c105dc9b837c5cb3863cbf5fbab0791c3695fad7df542d0c",
+      "sha256:d7fb03e8826470553992b89782656d1099da18267bbda094bcf36f84f0da5964",
+      "sha256:e5df02a7067f54318ba3a429659b4b1dff036512ab0fecbdf089a8949d9a16b8"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-definition.md": [
+      "sha256:1c2b8c665e4eb2b83a8b60605aad469c05ab8ba206db039705dc23f21726992c",
+      "sha256:1cca7381a7f8f1860ce1a2b0149bd7e8ea5eeb08e79252d83b2c208e32bc3bf0",
+      "sha256:2afd8726a8d051b23b4196e3fdf75a01acde995f47854255ffd0b4828b433c40",
+      "sha256:32d0dbe963cb8a5a06865dc4820b73c1ef31f082445cb7e6a2b3beb0cee7b7e4",
+      "sha256:5d2921e7b2a0c9d89dc3a66be137d381750a275dc589bccd1774a98337d53bcb",
+      "sha256:5f7d491ef45f103d1f57ef51b73cb40b3b50f56aa0cfd76df55b67876580d611",
+      "sha256:68c1e4d78d3034ad4eba45ea779b9341e621166c93b0cbe3cfb8c1d9543de14f",
+      "sha256:7adf27eede1426b9c3b1414be02b186a17f1f2482c2435883a296056eb9065e2",
+      "sha256:a9f978108643ce14503d8e0c7366a8903172e5159c0246f173fc0af162addd72",
+      "sha256:c30dd0e5a831038ccb52e77ba40e066b6d8c3dc6d8dcc826fd5ce57a6620e227",
+      "sha256:cc013978a116fd87205ce45417e034bd33906d3e03fd9c4772004a0a8887ec5d",
+      "sha256:ec6c4fc26695490ed5d95796699dee7c5fc926e47447d3180c688195a2c9d8c7",
+      "sha256:f4316c2c5e6c7633de7715b588fea9e549d9589ddd24db5f9cbb974cf1025ba2",
+      "sha256:f4d79faa4a2861d934675fadfbc26fb1f915c5e89d8f5419ae8ac532dfc123d9"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-checkpoint.md": [
+      "sha256:6d9b63f4f34ba5a64e3fa8417ffdaa363c0a0c7ce0976d9ed17bd04b5957439f"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-construction.md": [
+      "sha256:08ecf164648a3b48a7d7874768fa4f1b1bc6a4b6acc9b41902d5060c0158c939",
+      "sha256:4e9f5e9d1a1285fd4a61cde338e645c2c2aacedffedb7f87b15b5f01b7b0cb56",
+      "sha256:550be7b8f99bff8df75a081cdab7faf40e25e68b41b84035c332e1b214d8e510",
+      "sha256:5b4e44c80a59ee77e7c0e648466fae46a52895512b8ffb904bb1706cb2f248a0",
+      "sha256:5b662e97f703707cab5d989fde55d266d13b4a52be69687fe1d7a48c50e3c268",
+      "sha256:7ad9c4e289c89d825c5917f02e427d6a70fd9351f3d0951f6d11f129950fca78",
+      "sha256:bee083cb3071fc903db66cb251551bffd29824464417600430e33566ff854224",
+      "sha256:dbd1fecf859abb10d98c7dd8a1fd496459d503e0aa80d903df175286544cc01f"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-ensemble.md": [
+      "sha256:0646f78b74d3b75dbcd54431fa87e32af37da0fbfaf92838c705e386044bee38",
+      "sha256:1bdd1494694841ad374185ac0495e246f00214c6c945842bcc20dd7dcca66454",
+      "sha256:37f827705f63a98d70b0ae6f5c01fcec0d2167e54c791104bf3ff91d0e10b8ec",
+      "sha256:53bc208f18c8214d1edc404918a12cc0a787d9f3295f1f1a1cb2ec54c1b356dc",
+      "sha256:a6dd3ba27fa565a3b19dc5ce6209f3b85662c4ea706bc517f35839f3dbcb7f86"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-learnings.md": [
+      "sha256:fe387c675c08c5d5a868ff2937cd27b0238541a1d097e01ad84224209b6aaefc"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-loopback.md": [
+      "sha256:af47b2fe1070ff43ac5727159d9e5edf62bd7243c12fb00a9739db988b18936a"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-recovery.md": [
+      "sha256:1556d8bf72d788344645e57d3e43d495bcf9d9814c2fc17ebad3c97a6a178e11",
+      "sha256:6db6fcad9cefd40559077bc25525e671a1995aa1d317f32c0a8018c95223c2b4",
+      "sha256:7395daf70740c4ceeec180f887645348727fbcdddf82707620247214a835c93f",
+      "sha256:942b72ad6b6f823a782729a0f37b082231c2e4fe1c280e3aeff23e701785c3a5",
+      "sha256:d3ce9581d21605eb80368cf7b3008a49ad6907773f1d226296d6b6ba1bd6cd49",
+      "sha256:e562b69b9f52950a25f0a34f22fb37f96e75a3e5c30e2fea350d51bdfacf954a"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-reviewer.md": [
+      "sha256:09012ee44f6a03a94acbb2f1e4970c5d151074fea09022d817455192bcc6fbce",
+      "sha256:3d80c582b257d8263cd75ebd00b9d783d21ef5e09ec16c563b759eb7fd79b565",
+      "sha256:4fe8da2b77c7efb3151f964c668c9fc90d9716edca03db7c479cab3b2fb3c6af",
+      "sha256:59ce51ca6b291ad0b78834e963b3f6ac1d4a3e66a48de150ead536878c840253",
+      "sha256:82752d0330a14d544e280fc0f96596a16c69f3ea744fcbae1854f7ee72863d2b",
+      "sha256:933e17df8ffbee1f22a0e07464719778927529f1957f0c0ea5002c42676f28f5",
+      "sha256:a0c5c26ae3f6ebd531f9c643fe837ab354f1c93582e0832a60ee748590946a11"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-sensors.md": [
+      "sha256:66364fe8a23fccb605027f09643e107b9c08be177fb1fb3ccc25dc91dee2f288"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-summary.md": [
+      "sha256:abccdc26a45e211466589e46f9b9750cbbd5431e59ffc5d7c703ccb761e52a85"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-swarm.md": [
+      "sha256:06d9e06d276631ebb2fdcfdba16807acc7b8ea8115f6f201e371716237bfd1c0",
+      "sha256:450a76bb21047f4b879fcdee15b29f59d40c4100f271f80ed86ad9fa8dc0b910",
+      "sha256:7d981d2e668b736006280de72889e7fa0363edb59cb83350e06b127d56bcc6c3"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-wave.md": [
+      "sha256:93f31110b78cce3a56eb664a55daf034963e6a19d0d4bad12c006ac9ace3bad0"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol.md": [
+      "sha256:00272585e36dbba2e2d0d07f70ce8505703144b7ee0242d7b5f73405754ac634",
+      "sha256:156ece1c6960f96053c77ba06b7abc4b61c8c629dbc089e8073dfc24f8e2a1e5",
+      "sha256:1d250877a1632fe832096583b60f965726e2ecda7a99549e34d7e7dfc318b05f",
+      "sha256:1ee1671dfb72c4f64cfa13149822872c04a487b9a5bea3f86db48bf512266bed",
+      "sha256:1f7dea073fbcb551a6bd768badb6e316b68c5d3fed409f73fe19cdcf08ab5953",
+      "sha256:20a5e32fbd3af05d02b1022ad4601e15cb6714df46c8567eb00feef89eff2836",
+      "sha256:20c9f5812d09f7d8dd6242130e94b605a6b1ed00eb70bd9649f6dd476b727197",
+      "sha256:21855276d71216b2b12ddc6f28cd1747bb5394a2fbdb5e270bd508a541ca82c6",
+      "sha256:2f8e6212121d77907d83c6aca7a6576139796f8585c45eb9c63fe458b856f3a0",
+      "sha256:4aff6a336c3f5bfb0dff9ba9b8f3f82389ca81a03c7f0debe309fa2ef2ad1902",
+      "sha256:4d2bfb81b438e7552dcd53c50866558c6f1a4816e758adef3fdf4830f48e532c",
+      "sha256:4d36e3814dc22697a487736ee5128ece4b2f1be3017f6f89524ce60853e3cb60",
+      "sha256:4e9655008f9c8a06a252d8be7d2c42afdbdc44a10a0ed3c4c9251d167725a9a4",
+      "sha256:5015d432b7b35ecdb56de0a5b2eb7d81b76c55eace89b9146768762e585e3cb0",
+      "sha256:5090ad96d8d39f0d87054184839d9c52cec45e9d45c453768f3e3d3668b04661",
+      "sha256:54de7c88eadb214de6647f03eae9d40eb4c84dbb3cf3bcebfc09d563a78d3eaa",
+      "sha256:6272c9c430b0c31ca37a668bd1f8cb9b4ff1f3d5cff0b66aa8892656749b4bb5",
+      "sha256:6697cb3caf88d12a387ff9950f7bc01c54bedbfc3a6aa1a3c50660443f90bf4a",
+      "sha256:67004f7806cda3fa065462aeb789147522322b3b0cc60504a0d528a7ff30b435",
+      "sha256:67675189be1a50860c96c854c70011d7ecaab55d7176c3545794b8b2f80f801f",
+      "sha256:6e447317fbddeaba1bc1321e2292c6b7f8a02e04d47cfed3e0bf7d6cce86dd77",
+      "sha256:71a2ba366703afe49fa16dfa34b47071b1954b41685e7efdf0666b7f3c74d4b4",
+      "sha256:71f8240b3cf8581a2fb568f077ffae0f7ba36a6e562daacce2aeb61e3d36a6f0",
+      "sha256:734fd0761d1e20759df9a41c5793c454ca7fd991fffedd6bb278a6b72524d48c",
+      "sha256:74305afe7bc793a3abce7f0ebd8f4ad6b279504cbc1893565304d4b61721deb9",
+      "sha256:74bb83421c49d090bf4919361050cc809409405afc3f595969148645ad6b0aa3",
+      "sha256:77efdf12918d949d91a3ad220d20c67b844ba794a64c811677d034ce1f3b0ba1",
+      "sha256:a370f2e83e970efd86bc83b079c315edbbf067ccb41312d68ba04f0e7ab0abea",
+      "sha256:aff01d8b30821b34c55fb41f0cbd69f076c56ff0938cacac8b7dfd1a5bb23a71",
+      "sha256:b1482706f5166a89cee896fbce9a9a493fbf2d720631338db19a5be2218ac689",
+      "sha256:b5d75d34c54708b824fefdb633565c40a9355535a641bb087dd75fd9568a19cf",
+      "sha256:be441651b6c5b25a56bb65fcaf0dd0df4b83bac2250228d3b5df6f45902695f1",
+      "sha256:c48ff935f84ac0d2fc79b60ae8fe9a942cb46ed8dd919f1a2d810f16bee3c21c",
+      "sha256:c5efd98bd297a583eb3e60174ec0e6043e6cc9115711a3fb56d124531dd05e58",
+      "sha256:c9c3ecf6cd82cb420cfa8025f312d41496ec899eda545b1566f6affabea88cc3",
+      "sha256:cb206f23d4cf60ada794c4920edc76a5895bf9b9f52dad507665dd9f41f2622a",
+      "sha256:df9d80b66aa92cacc0a9d5b548a36f908de7c1991d653bf71eb6c4b776a804f9",
+      "sha256:e1419ab014661c9d695e79144a38be4af9ce9c31d56b28c7a4eafd20532d211a",
+      "sha256:e1630fce851eb35d4b40964f7f054349ed58bb075926541571b44ef9dc8a5228",
+      "sha256:ee0ed96233640f7395034a625f925f9c32d7beecac9f821f803ce3f6a885b874",
+      "sha256:efda02bd55edf7460a65413f564196525a056dc86f75afa28afa8cca7be89af2",
+      "sha256:f91e4677dd0c7a95bc7c80578bb9723f232553010b4ec5b3b17e00072e0e8346",
+      "sha256:f99898fea363b3265f1b034ce9aab8d2ba17d0d8bd92ad84b7b936858d09ef0f",
+      "sha256:fbff4384217fe02574f2aab3b0091f8d5208b6b35fb366d608702bc71f9eeb2d"
+    ],
+    ".aidlc/aidlc-common/stages/construction/build-and-test.md": [
+      "sha256:25f542a58688a22f97de2d1e11fce73b970633e63b613bf1902de05442e6867f",
+      "sha256:310b74393009e85a825ec0285d9a5a2429ba19f77298930a292a0bdd72e1e985",
+      "sha256:46a04834836952b0ebef90ac193a45334414a507346cbd2c7b646b9f33d954bc",
+      "sha256:6ae3e6c6e3a9efd31a4f4e3dc8278519062011896c14b5e9188d80a33d6a48d1",
+      "sha256:837789d698dac1f6a727b80fd5a6899cde9d13e6a252322dd34f6c4ed0ebec4f",
+      "sha256:8602a61e39beb4d36330000ba92131fdcf4b5addcf4f900c0274772cdb161185",
+      "sha256:a7327e799a3d251c1b8a4d336f0c55af1d0ee09ed00a9773831f33afcd1df528",
+      "sha256:d91ee9cae2c0dbf4bb3445e2f09e61194560379a6411cec290bde5506f457a48",
+      "sha256:de3d079384d9770fe94ca87ae34c6dd13bdf5593c28d309e1214791588573a74",
+      "sha256:e51d7271110889a97f09f0ba6aa6a9de46b8000a4ab6163668972be574c0aa89",
+      "sha256:e68a12f0b52de0ac42e6fc36441d54215970763a65ee42907a6cebe8537a949b",
+      "sha256:fc89762e0c4f938b68ff23cd4ea624aa99972ecc4db05f2d7f671e0ae21948d3"
+    ],
+    ".aidlc/aidlc-common/stages/construction/ci-pipeline.md": [
+      "sha256:1913c05c8687bcfe18e66a693930f5a45721036fa26db0655cc7577e0a55ecb9",
+      "sha256:1c114b7c483f2dce9b25176aa55a67f013e6658db3bf629aff0be7f8c07d80ab",
+      "sha256:236a64b712459f57f8068fab09183a6cf66d2f7c5170c9ef899180b9f3b4f113",
+      "sha256:27f3779a3d2504ceea8f5488c83cde2605b97cc41c60cd7aa3d368abd3486c18",
+      "sha256:2ca435bafeefdaa825c7dd4efc79636f9147757af4dc2ff32eb70c99e8f48c6e",
+      "sha256:6fcb1fc469bf0d1cbf5412f86be97e5d54c71ca256daaa1603d881db7dd54615",
+      "sha256:7b83a2d2afafa1963354a99b42994731ddb5ace7f4001e0e433be16726abd411",
+      "sha256:8500d6f5957a7e1a6fab41eab9706fd11750560863decce1174824e06c16b84f",
+      "sha256:94d6273ffa0a58d214ba56d17ac6ee06e02cff72a41abea3440e510bbfc4698a",
+      "sha256:d7c0742a36f0803231cc552c17570ce4db43ae43fb85e7887f39a0de7886b91d"
+    ],
+    ".aidlc/aidlc-common/stages/construction/code-generation.md": [
+      "sha256:187d3940eb71a692e6993899b433e17ab896248594694e1f246764e681236d11",
+      "sha256:1c3a7aa03dfbf9aeacb392e5f9c6d55f62913c48b7f612a3fda11d0ff23ec6ec",
+      "sha256:276b3c79d4b12aa7eb434a07561d50ee7ab274bbaa38d11a8fe1e94483350ce4",
+      "sha256:2b463212a7b1e3798238027a386cbc17e92797e847c1068a4a9e92e836ddd993",
+      "sha256:2c1edf206d4f6576ea8508940639e8bd131f4a718dcd75aa028430e1956e81a6",
+      "sha256:3df34b6549875245ed9a9db7fb8d53b6bec50f67e408761dbae84a5d52c2969b",
+      "sha256:4e8152c21c537180bd4ecf483ac6c7a3e26805091ec16fa152eb16d52957f6b4",
+      "sha256:50bb307fac034a02177a7ea9573894c9a79de157cde17b551f65bd327a2ab1a3",
+      "sha256:68a8b6acd1f8ba4c7e84112da97ce36f4f7f7b184eb01888db2b357a3df24ac1",
+      "sha256:8a61391df0bcb68f49e2b64f318f6110bfc4c784bca07c6565900deccb1b3856",
+      "sha256:a2477b5382ae908afca907429a8a614aa0f0cb6009ec27931e7fc0a8733a80f1",
+      "sha256:a641b4cd30283acf6b3d96646d9034228be206fdf5b8852e50f4c3bad1c4daa4",
+      "sha256:aafa37241359d05bb023c04edcf6b1ac338d9d628a9d05ed25bf9a7816af71c9",
+      "sha256:b2cf76b40154f92b610409636179cbe67489b9bf622dcd12cf16f1acb53aee23",
+      "sha256:c2cf7d510c75c8890b326d33675bf102444976b5b53ead0746d76f9c3fde1fac",
+      "sha256:dd990ea0c57f83ecb766e1c9608feda936d0bd24192a43f6224cd6fcdb1a4940",
+      "sha256:e37863a022309bb1c878527ab7fe0238b06bfc86b7a9d1d81fb697a923dcbbf9",
+      "sha256:e60d6b1d135d47e33281204c9a45b336d219a27325beb92840ee8887305dd6e5"
+    ],
+    ".aidlc/aidlc-common/stages/construction/functional-design.md": [
+      "sha256:364a5081d932f16c09b01e378347f4c013faf6f937730f73ceb9851abf0f574b",
+      "sha256:4e7effe9ef1a310c8eb348971976f67747556de212f41f6a4c93da54161b7d60",
+      "sha256:543326585377f6682a68ad153a3899bd7c6df3ea320823f2975b8a650b662ae9",
+      "sha256:5cbcacaa911d83540a7c6387f9d9c765beeefae4dc85e7ed27260ada2220e0d9",
+      "sha256:62e1c34411054e1bf38ede42f3d7fc1e26ba5bebae27e589e2a498b0674ef621",
+      "sha256:78f991a83543fe0c1c1fe089927166fe770cf0822024f0759619603d3249b26e",
+      "sha256:92bb0f56e17afd9ca1aa353a56938bfe78dab39ffddc7c0d5720aebc9865f507",
+      "sha256:93c2684e7b1b3ad5debfcde060abbfd84daec49a5374b59ba6c469d497f18dae",
+      "sha256:9fd3ac886e7063cdb41f7d74954b18b81fe4e4ef61af3f3506aac4eb20e11f11",
+      "sha256:aa155242d571cfbf7d3cbd3e795ecc922f84d4a19881afe82221332d1aa25749",
+      "sha256:b1aae3cfa53b85a2122dbcd79b3b6d58c5a1165619826a9fbd58626ed014dce3",
+      "sha256:b87e1cce62ee99a8b5d9cf61e7c64d29e8f3db170cd59a6255e04c0bb7122a4f",
+      "sha256:c5b1992866d6d753836ed9a135585a836f8a5d938bd4511453811af19b602255",
+      "sha256:f5bec6808b231516c0e82b62609ca7b48a744cd91124c85452f11cc4f2be838b"
+    ],
+    ".aidlc/aidlc-common/stages/construction/infrastructure-design.md": [
+      "sha256:02b08da67f9190bab8fccf70c4daea8e4bcda2f4dfe534ef2b845b0f680d7e47",
+      "sha256:17162ca87e7e083900496bbf7f2ea8f7dbdc66cb54f91de1058bc964b081e84c",
+      "sha256:388b5d9dc1835c069ff33c9de28d014b296dee0cfc217b3a81971339bd5ca529",
+      "sha256:3f35ee1985826fe752472fc293a9f9099436b4bf91ebd89e8779f4c73cdaf267",
+      "sha256:7b8fb02a8aeb07c5e449f53c796a8c2f7709ae6261a2ac3578ba485cb15ebeb5",
+      "sha256:846749e1f73a78e53b7d1e9802a0d6724965a7a45d39ccc1eb3486240a7a310b",
+      "sha256:938e600c4059b7e9e7dc858785887f38908703b500c89b104cf79c4953d7d7cc",
+      "sha256:a13903db092c21c3dffa63b3763ca55d33f57ab0f44efcc31985fe70b646a2ad",
+      "sha256:abe5f3b82fd78f512531d9cff025e8bfb34c24ce04a50b01cd69b26e2ef47187",
+      "sha256:b2e4b356b94b8e09706eb22737560a30e2b52e3349305f8ffbb40de0e32811a1",
+      "sha256:b556e46dc46142294b89e4afd199f5b04ba346803091e700a8c38bfc5ae42a34",
+      "sha256:bdd73091761acd9d7f7bf36a9b301135771bc25d56bd7df650429bdb01a0476b",
+      "sha256:cdbe3b3f9e88e61ce18561acff910d350117608ef84c982e3c43813b0ed0345e",
+      "sha256:ded5d797898634720b94702faf9c29ad82b7e85e994107de65265a93bd2ea3d9"
+    ],
+    ".aidlc/aidlc-common/stages/construction/nfr-design.md": [
+      "sha256:18717c97850bac6e2946f8e4b38ada363026847ec33531c02b8751565eb48143",
+      "sha256:1f94f69c3e48f066352df56b51fc6c7cd22b13029ae01afc457048f14b94a49c",
+      "sha256:29470f95237ed375369048dafdc1bdbedc0195c4692d20bfe6b12a5bc30c19e6",
+      "sha256:3965ed72380086d4a1298e9b905972ce27d7eeb21bc305afab8a50a037a2273b",
+      "sha256:39b2620cbc6ab8152a95d294cf9e794010191fc0a6ee2ba2139f03063ac7c9b6",
+      "sha256:4c14d5288331d0b5d3d863dfffd6c607bf407721ca52cf2ff97b9344e4211c63",
+      "sha256:54e90674a895122ba68315937d215d13cc451b35ad045bdd0e6aa8c6d3e5960f",
+      "sha256:6ca7d1ba334f8a7192b37cd88b4410a183e73ce35a98362d41dbd121fc71910f",
+      "sha256:6d83f30c8a2ba8afed94434a234a53101a00a35d2d45fdd9e4ab4c87b0a160c5",
+      "sha256:725f9dcee798ca51c5344089b0958114a940b72d37edb87de6a6b8569da9c20a",
+      "sha256:800ac992e53627245cb724b13404cbc0a9ade61af89182ed86e81f2b303c057c",
+      "sha256:b21f1da9323e8c947a315ac9fb99c9ce1c2304b65861632ecc8e376e564907b3",
+      "sha256:d32de093c350a8af558706806d4e7d5ab1aee98784c84d51f88417cad9f8e21d",
+      "sha256:e81a364a300378ff614edc52b29eff206f369866ac3cbd9a7962081f0ad7d679"
+    ],
+    ".aidlc/aidlc-common/stages/construction/nfr-requirements.md": [
+      "sha256:1199f2006a2ec9cb44039d280317e947e8f67c81d9a54f34fceb6cfa7b606373",
+      "sha256:131fead6f0ef41e7c88ba3ef1e0d81f79dfe0a8cd5f86d9c5c8066002048156a",
+      "sha256:309fd18cd9026079bd0b7d4fcab575cafddd86637de6193f4dd417e0994cf022",
+      "sha256:7d360217673d03ac1eef115c233cd3908952909df98d6a68aaa5b0a531d2af6e",
+      "sha256:7fab9f9b16c5a5c00d349637a00a2970aac061098313be954faa032cfb71cf8c",
+      "sha256:99960074a3b2701c1dce44b01983e82006abea62a28beef4d52db5d0656dbfa9",
+      "sha256:b54070b04ba8979b36a6eecdbec5dc06be072ba166a2216279d6c448ea02c00e",
+      "sha256:d4c5f6d8b882bc28a6169eb39bca93c200fbd174b73438e8c328aa83efbcc8ee",
+      "sha256:dd4b179c6c685f113a6ad81e60de64589dfae0f92f06a6ba93cb9412bdf54861",
+      "sha256:de2f4c242254d19f2e5f2d2f71014b74a947b6d572c95ef7e3e36718b71863a3",
+      "sha256:e11c3b8e57ed3e0bbaacd050b079988732aea3a30396229a1b88ca2c50ae2981",
+      "sha256:e4e27856b56eb32a693a7b5c3628171a2b87e4ffe3b5e77158f853bbd4c8cbea",
+      "sha256:f7f1289ed636b58da337455a9831f9e469216236e2e000b6ee039dbab9d17733"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/approval-handoff.md": [
+      "sha256:098ff9f7d5a5c66611b2b438907c41f76f31fca7d2380ca3ff30eb59031cc5a9",
+      "sha256:0e7a1658ba02412fa3d7b4533ed9c4dd813525c0e625d3165ec54cadd6c7824c",
+      "sha256:40052458af10c62fe9616027fec2ef62f6ad2451c052bcf2ed7fa5d2b89edafa",
+      "sha256:475adae13a5b715dbc293331416730ca4e058a6aee31a9ed8d1b74f10e586148",
+      "sha256:586d07057c5b92d5f990b9d3f71d83f9799adcd996aa8a9123e4305c8fe39e6a",
+      "sha256:cee27f6e627afa563ded749a19c955d20bf30850bdc2f489a12383ecb7b42fd5",
+      "sha256:e0dfaeedf8bfe8f042cd0a1e792126bb42ed1d2a6652445b2a2d79dcba181964",
+      "sha256:e300f1239b50feb9e6d8aeb8f04d614ac34f2b7945533557ff8b0f6438d405a8",
+      "sha256:ea344b4ab5ce5a44469a15ecb948b63f17f65a8d9c437e5726704ed52f8af5f9"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/feasibility.md": [
+      "sha256:0f4cbfff3c0b9eb0c17055ab4fc62283351824397bc701ef1ef39364e63b6682",
+      "sha256:728c4258b910033422c7a6b58c1a9bb840da09bc815dbdeb6428c3c7c0a92b2b",
+      "sha256:7682e4f40dd8d8da544c81018301276fdd5b71a3051480789108f1cbf011392a",
+      "sha256:939b6d6feed411e0918cd8474b2befa41673a22d1fb45cfdf477b15d7962acfd",
+      "sha256:a23289d96a6ef420682037a10d702049c3742853ec91d8bd42612e08a9d30b75",
+      "sha256:a8bbea32039474f2bc2c3edc1167dad704322fce8f087f96ce004754cf4bd7a5",
+      "sha256:ac1df25408ced49d6b297c928c5748fe32bf79c7f7fe1fb82c050dd2c453c39a",
+      "sha256:aecf07266428a0319a0c45a9844df9f8c7ca9cec5500a599a254fff89a01e66f"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/intent-capture.md": [
+      "sha256:464e94cfbfb11e0db9080494a192e2f4a427163a404c1fa92cad90d1c2623998",
+      "sha256:7fed164bb81d9567facd792301b6ca422a0b58862cdaa2d3c22c38bd46ff9679",
+      "sha256:927de101bcfdc2b74b277508d923ac232e97d165f5848b750a3897fba7e930ff",
+      "sha256:9a6fff280ce06f9c5b2dc0e5f5e0e727a1ae4760706bb3e8a304951540089530",
+      "sha256:b1400aa0bf96e89ba71b33dca11b1573370a74d9758abe7b6e39d1445af99331",
+      "sha256:be37d96b5180fa8dcb6f926d30a3a485e2d36f9e95a4f50851f0b89515c6bb74",
+      "sha256:ceb814135f9b56384d13511bfb2253fa3b31046a92903da0a590d41228730e8c",
+      "sha256:d4a348617152f58edddf2b02ebcbcdc380083bb676057b433e4c4fb152b0baac",
+      "sha256:d517d07f0c868bd55e40a11f9a5c1568e47726c85a6b77d0ea28ef7827782fbe",
+      "sha256:ee3048fa65005e271d86ca242915b04531a16db5c72737556a82d45faa2c6063",
+      "sha256:f1d9e3e22ffeb0382e2f331916f90ad8eb57b991e3f8b68c1318a937811604a8",
+      "sha256:fed56249bfae5fda86d4d03892ac203f057be1b40ee84bf3de87218eb2b6a7e4",
+      "sha256:ffba657e464f9b206d9eacbda3d05048d010cf2476a8c16e7e92a8fb60901dc6"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/market-research.md": [
+      "sha256:28a3f02294f793523fc737be5b3d8cd8fd85277f122799c83d43bc05a4ed77b8",
+      "sha256:53e404dd0f2228da33ece3cf24c342f7d1fe5cacf9371ab855c581f34fc6cff3",
+      "sha256:8bfdce262d8eba7e2835cb74c21593af260232248d0eff1328048ea597fbd334",
+      "sha256:90a0a6aeae3dd9fd80160eb2735fa1d3a0db2eebf50a0637bb36dde1f8fb5418",
+      "sha256:c6f769dc37379b1c00774bf52acb1e7771a1dfd4fd51630aba62a2e79cdfe7f8",
+      "sha256:cc112c988fa63ab8aff7bd7e0441a8821c5aebaa008455e17b8e1e7e17235367",
+      "sha256:cce3a1d2c83202f91c20e6c5668c82fcac7edadf89f14a998ad90a6b30736d6e",
+      "sha256:f4188ddaa32fe222c2e7f6309a061082f1ab5666cfe32a36aa6bcf59a6dfe3f7"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/rough-mockups.md": [
+      "sha256:125f0541e77c3022a1e20d8a3b6981f97948d75deb93a8dd51640b6dfa6f6b3f",
+      "sha256:393415a4835c7857f4fb227b8f4ccffd03d45ca1d496a1be29f424f3c9cc4ca3",
+      "sha256:5bf142800d4ba49400e2d46cd4c963182aee3997c9170b2d4df31a62ab0983c8",
+      "sha256:6173b3d67017b84a6c842da33c2db53cdd4205039d0a34fa265c6a4b87f4a280",
+      "sha256:bd82c91fd068c209acb30a5a4340b3a4cdd9a5623882dbd1ce30cbb7f43c862a",
+      "sha256:c93a6e2ae1646376c8b62b2052c4e4c16978952e4f39b8fc06fa0a703b9db80e",
+      "sha256:d8a96304161a56d1656a8ecfa1b386b851e71e0d011faaa5290b4f0389356b84",
+      "sha256:d98eaa0f547f49db1397d7937de0e94ed1a261f188c22fd1993c8a81af52dbb0",
+      "sha256:fb619f1c71d5685cba829d01d3fea469dbb23d9fe88acd67a354c73ab37b74df",
+      "sha256:fe3760325ca4c2c3680a4ea523429780926e9ace3769955d92ecb65d6c263006"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/scope-definition.md": [
+      "sha256:218d45af06229e9fff8be53e13f361b7b839d7308e9cf8f38ef4f533b6887a21",
+      "sha256:4a8f85f375400577b6f66865ac46f31cd38dac4af40e98593d449353761763e1",
+      "sha256:5bef7a541d3e4dfed1a765a09f5e7d7e24430c325ff573c8522d8e820ffe76ce",
+      "sha256:645bc971ac8aa9038f294dfdba33d03648c29f2606f9d6b16c9e32df0fc1feb9",
+      "sha256:6ebbf13adc4cfc4015e6349537592bdc70f93fadc31e6d68a104c8def19d77cb",
+      "sha256:93ce426bddc0a3cda59b5296a0242c7320a6770d6540510a77ab8186a9be06b1",
+      "sha256:9a915fd2ee929c26e54d7f4cbee9ca1aa9d212fa5d80cb63631c1fcfa633256f",
+      "sha256:ad5edd81d1937cd26c78a2558a0c783bac6263f58a5c3a5446df49487bd0a2b5"
+    ],
+    ".aidlc/aidlc-common/stages/ideation/team-formation.md": [
+      "sha256:0f5ec6a6f88571056f1d5aba596d9feda702809e9ada77b965f7209523c37b68",
+      "sha256:265212634b5e2a189f33e21dc148e36507ada49329e56f16b273c6d60ffae455",
+      "sha256:715b550411edb4a5924225164bbf04a1e493d243dd199970cb1a31ebe5a3fca3",
+      "sha256:87007314c6634935a504fbfcee5cfa452a2f1b474badfdae4e38fb5240defdbe",
+      "sha256:9ab0b997517c2f502df9a7a44278f292a661a0e0d2661d384e7498a842a397cf",
+      "sha256:b425c4d4e6e993d7ebcb811a8cfde0e3e14006d2b09370a4dd8546dd367c779d",
+      "sha256:cbbe67b9182874a1c40702c2df966045fb26e10fc78d12f45c5a889a35c5bae4",
+      "sha256:e4af66da34830f9ae61c9c418b4cbe7828cf511237171c939705ed04a7ee446e"
+    ],
+    ".aidlc/aidlc-common/stages/inception/contract-design.md": [
+      "sha256:4933d02b6ec25b35ab80347635e4b7917af8f336a28fdb46dc774145f5da7492",
+      "sha256:748a0bd3549cc1c7864a74741838dddef84b8037cf76d903753c33888b30f909",
+      "sha256:b302510d8a8d4f093b83e748ee945c6e03a955feb4a71187ab53b6ec4b7deeb6",
+      "sha256:d79ff35fa7e93937c2d6496cbcd06c76264d5029aac8aba24542b43b982f64b2",
+      "sha256:d99d71e4ca68c7de2a7b77b0c3f55a0c33992af6e35617e3fdfb5e8c041dbe8e",
+      "sha256:e6c9b6cdef5eb7027c3589c0abbe7a169d75d2e20b6ebc55b34c64cce455b5e6",
+      "sha256:f7c5f9b1038115d03f6894402c4e7538754692355b706502cfd5b4e84360e590"
+    ],
+    ".aidlc/aidlc-common/stages/inception/delivery-planning.md": [
+      "sha256:0734618f58b81647eaf8ad5864a3ac304ba246419279b3ec7d6de91d9877f58e",
+      "sha256:0fd32ddb223bc07935593061af6b8991ec2a66dd68d5ebaa2c9791ee90850e7a",
+      "sha256:48e3f8cf1e54592d7f6f3c9df0a4ecbcaed93664590716394fae4a356ab00499",
+      "sha256:51705abc9d50001b5bf8f24be7cb7d12123a50ad561f564fc813afe5b98c34ef",
+      "sha256:5f28c2ef9b9126ec80d6e841c5a6366bf13c1dfb8cd0b6c356917d7792f52257",
+      "sha256:7f1400f4ffb85456ed0c7fc405a4e65dc9ff2cbce39990b32ef4a8ca987e1703",
+      "sha256:92c2633f9670da6609507b5e374fbfe1ffc747ffd76043eab9794ed461ba04f2",
+      "sha256:94f63ec1c97529f42e852f2b44b55ce6df00265f2d4c17e8e1d047f291f3b153",
+      "sha256:9705a9dfff62b01183aaa32054723e1e34bd63fc8edda2b97ccbd9be57c166e1",
+      "sha256:ae3feef6f4313a7dd423d3ae4d161f73847b76b7e42dafcbbd253efc8b493eb5",
+      "sha256:c2dac27bee62729582128e48b1fff5288751095594be1d95feb8dd8cdc002c82",
+      "sha256:d1696bb961dc8b16de5585892fbb4c63c11735e81b8ae8b269636585a58fe032",
+      "sha256:e093abe51ad67c8d970f68a3411c27097006366a58eee4a237c7d33d035854d4",
+      "sha256:e9aa06bc6a6efed1e582f8e75657398ad469a41117329ad3f6e20cf72bf44c7a"
+    ],
+    ".aidlc/aidlc-common/stages/inception/domain-design.md": [
+      "sha256:16ccb4e57bdb7746d55b02ff2d04882fdb5400b1abc83cb3ad387e771d12151d",
+      "sha256:63dece1495b0d633569550ddc4df8eb6bfdfa326aa5f27a723a1aca6b0fd8404",
+      "sha256:76db110ba88a158f316625a4055c0ac4bd756ced15ac66abaf77b937f987aba6",
+      "sha256:a47704f91d01b0dffadcb18b588fb3a4423c6cb594bb15814598710d7853ad54",
+      "sha256:ac59c462202f5f54749479d34e4f17c590223dbbb19af259a66a383dbd1c5d7a",
+      "sha256:ad4be3175fa9a3b3e2cc492e1a92d88df556522fb5874f6bbe6b8c3b8c65e871",
+      "sha256:c16728a10f6ab35e2c2024859a41e4bf1b405987cffdfdede8bb0919e9973ed4",
+      "sha256:f6ac03c823f011e684671e338628fc1dd67e15e7a440c2bf879992f05e18ac9d"
+    ],
+    ".aidlc/aidlc-common/stages/inception/practices-discovery.md": [
+      "sha256:01c7d7481ed1275e9d4d2b7430f9c740a6011e3360bb358ac055d77d8041768b",
+      "sha256:0869438258fa870a88377f7b971ddb63d0646bd44cd97d9ef2f1f87fae2a6934",
+      "sha256:641ff36f239f086d25e2c53cc85fac2d29464f4cedc49c6437988a7d805cbd81",
+      "sha256:688700c482eb915568ed3d4c7e584f98851c9a98e0bb9b3e99ffa067fc77f440",
+      "sha256:74d20c6dd088c3a3ae6f3e20f25f2522428e62849041c6bb2002a7dd06d7c6b9",
+      "sha256:a5b52d0b642eb75a45b9513e8ff43034e91701ff0c38a8a478ff9f5b10280110",
+      "sha256:a8518ab33b353b01265e8c7859e1c2c513825a3d5fb9cdfb7693df032cdd52dd",
+      "sha256:ab6b1a428dbccc1ff03da2e37de72b8b168a8b8c643a43e5483da28da59e9097",
+      "sha256:b5c077c453ab1fbc18bfba60715e5ed1e2006bd7ef5e668d0e02173167fb83b4",
+      "sha256:e8c60088c9ea0266570d49945f0239bfec5a95cafdec094117aad8388e870188",
+      "sha256:f6ff36318c2484741053e00d593dee585561c0d68761b19876a0995b21d9a6e2"
+    ],
+    ".aidlc/aidlc-common/stages/inception/refined-mockups.md": [
+      "sha256:060dbd00655bddc92f8f6078e7fb7a101764ba486472f53c824111f1e2f2f215",
+      "sha256:26206ab3277ae894191c27be518c60c6403e40f73ca80bdbc7ef386f377ece88",
+      "sha256:2ac84a83acfd3f32ff8333cd783147748bb885c00686b8f763b5a8419fc79a1c",
+      "sha256:3d305c4b9da20a52ae419d375f1a21882400bb1eb3e18f03a506faad3c9a82b2",
+      "sha256:4760ca3ee9caf6ce5f7f1e17444f4f8ed9721eca3e2c55c348d40360831b353f",
+      "sha256:86f6d42b82078d881e228c26173ef2be762feac0d72f988cab807ec0ca6bc37e",
+      "sha256:99eff4453f61f054175fb47283caf6e709967be0b0c8337018dfb483a9911613",
+      "sha256:a20f7774cb58991ee5e418b3d3055c202213b17baf758763e2b9ffb87b810668",
+      "sha256:c673cde9f37d3d237300d0aa3297149d95761c58fdedc1e702d288fb29445d41",
+      "sha256:ea65a648c11d6f2f9c26c106330d1eccad451dc0c86a0aaa04e97072cd27d199",
+      "sha256:efe2501987537f203a31fbb6bf3c7257a858d89be03db1f5a8865c3b72d91755"
+    ],
+    ".aidlc/aidlc-common/stages/inception/requirements-analysis.md": [
+      "sha256:12b82d8f5bfe02949614d67ca6284f5afb389b925189ff2b971e33b6f5932427",
+      "sha256:18bd8812a1721695abd0353144edd6d890a2a3c6d2b6327ac1048acfc0ff2437",
+      "sha256:18f86e58e7c214b95f4e3fddb24192ef20b7be61fd53336e82f14794604bc1ed",
+      "sha256:410e1bfd5dbd696d2f630abd77fe8fd388d7f3fbaab48e74d7f2c7993f6e9a4f",
+      "sha256:480c99ac7f7647ba7c00ab0b9ae870525aa5e9ad66a9527da3eb93abce2e4028",
+      "sha256:572f82b7090f0bbbad20ace59e03e7f06387461948b4e74a046cd02ad154dc7d",
+      "sha256:6ea9d8b47606cc4dfce04f32d70695a75fef186f878b2d329f5ce5621691e649",
+      "sha256:72592a88755847a314777ad4b0c2fdc45d5bc98af53119f03d49dae38fb2c3c3",
+      "sha256:755f190c3857fc93653aa06d0b62ef02dcfb72919bd43b667ddfec8e0d380e31",
+      "sha256:a19ba262cd7bd47e6aa1baa3d27ae6416bbb4bfbd474765554571b09ea39036f",
+      "sha256:b1a32ead688ade2cbbe9d102683729a46ab7ecc17731768b5e97918cd5f5ebb7",
+      "sha256:bcd4d89e065989d061cae4593e862764fe1f15ff6896579b7828c7e3e1e98495",
+      "sha256:d1d9184491728cb2b8518fd776f8729b278be8bb3b8782b4b5ca283035f60692",
+      "sha256:ea6a44518bf222a95dbac2168880d8198bf39ef2c04b433b36e2ae0ae96258d2",
+      "sha256:f2c9c3f6002ae2bf5bb611ce0cbc2bf584862e23e238f0c8f5d12a7a8766f8ea"
+    ],
+    ".aidlc/aidlc-common/stages/inception/reverse-engineering.md": [
+      "sha256:041a2a233ff5e4b4d0e82ff83955809d2d3a750d8811f094b9ad2dd795f39972",
+      "sha256:46bcd03faffe82c99af90c0d87a11279a239dc7b0d02320ebb75b4935dd19b4c",
+      "sha256:5e2b43736357c6441cdd443b235d8e61ecbe9f8fd8c0f1ee54bcce762c96a1c7",
+      "sha256:8447e597b774922d0deb4fd044a04a7ab413869087225bbc425cace5bfc4ce74",
+      "sha256:8cab3eef54b7c6afaab0de9f6cf6b952a32e0c691b5167e7e65aed5c95007da2",
+      "sha256:8f02c6984582759dd90b886c3787fe749cb4521798b2b961c06beb54d5b1e3ba",
+      "sha256:952c77cf502f227c48940d22ea5d34c719a93f15d8405d453f6251b3cd1e0221",
+      "sha256:a437cfbb38a1dc48e57d8e9fd2e02caec758efa891b936850591083db6c658fc",
+      "sha256:b89d5e766931caa0b0818b9c936c41f502a27bcf3af96fd6f4d1a3532595cb91",
+      "sha256:c181be6b37242155964d7f4b372c063ab7adb561c4956b6069700a7e9b725c18",
+      "sha256:c641767271ec90758978643df2148b75ee726214f300ed9f7d513d2c8fb5a2a9",
+      "sha256:e968b6a22553d6ab9e528725fc9cd53f6efcd6a9eb499011ed441ab1b2abce79"
+    ],
+    ".aidlc/aidlc-common/stages/inception/units-generation.md": [
+      "sha256:10ef9e91cbf1ab05d54f5eefe2630d35c1ad6202f28e3da21e911c2fe19491d2",
+      "sha256:24d55ad59daf73ccee996c05563f7266069bc330ffa0d94e805e6420a55f736a",
+      "sha256:2b2c74d5a666eb2d19210d7e9e5a02e1b59d9b7a65ac38d365cb64b7a4b65e78",
+      "sha256:470a59430251652b72835ba556fec03d84bb31d20edaae12053b6e4a8c5d2e78",
+      "sha256:48127d8420f61c32c465675dc99923877fbe97b75d7924ed6d24291284a25b5f",
+      "sha256:4eefbe544318fcd7ea563cc79903c6e60be23f371b6cb538e6e5571108e3e347",
+      "sha256:532fc0893b2c97414b0b642e13bcb89d0e5e0e55f4bfb6bd542af0b642d39a99",
+      "sha256:7ac186915909b22700eec3d41897536320e5476290b946bde14262e576bf5061",
+      "sha256:7de103aca0e5238f0d1135730103f32f60a7202476da7c97e4b726a2353b07ea",
+      "sha256:8c6e67092ab5c77d07a3bb13387167dbf09a3bc98d14d2193226f96b3fac6a10",
+      "sha256:955631754e29c274801b1e1ae691cb87a01ba5fba505db9d13444c6e123d84a6",
+      "sha256:a4f704ceca097b3de1375df4dfe3cf0fe93fee416e6c55886dd2f5dfe3fd903b",
+      "sha256:b32683d2e65ed27a1a31a5bcbd7b967054c35e03333af75816d413e009a8309f",
+      "sha256:b86d4a3be48ef4744a5c3eaaa2e78f9aa2f057dd28f55f7e7dc11e8f7e16ecad",
+      "sha256:cc784ec97cce87e161d3302060f1cdb8c069a8548188404e634f59c971e36eda"
+    ],
+    ".aidlc/aidlc-common/stages/inception/user-stories.md": [
+      "sha256:2e8fe6f4af331b4f6a52e7815d6836eb007eee3db38eb854297d3f45d1d581a4",
+      "sha256:41f09710f325d96a3ba1821bbf8fd911aa1f5c378325b8d512667dcfe7b27b23",
+      "sha256:509f2d2e65eb0f49be6a7849452656e165b5b215831f13eb260286fdca8c4148",
+      "sha256:676f9d79712fb7f2c5df247991518a3b8480f900b302f67259d5889702aa405c",
+      "sha256:764c39fba30afd3ba8543e5862d8c49acb377e877b0ae1ce9cbd20d048b97647",
+      "sha256:78f9896922e6230ddab4a9353693da2de1c7637f38f627b22db864fffa5fdfd6",
+      "sha256:b3b5c6eb0a7980afbe61a310114ed7b7cc04b4ca390ef782bad86fcfc2a78b95",
+      "sha256:baabddb9c9c2e13400f312506069e94df9567c0648796fdcc7e0dca3725a2535",
+      "sha256:d37bccd2d3c8868a3a1a6c13d82d20f0ee7d462a85c0acf8306c36687f9c5390",
+      "sha256:e0399bdf154a896780a12477338d271469e9bf1cb290b74d5331527ad60be3b0",
+      "sha256:f305ade3a429f3e38ff781728253a6a79c04865736fc8390a5a4485e75d1a1cc",
+      "sha256:fa4a9fdfe0e452d5ef5e27e81cb33bed078b29d884d680f82bd4709fdd92ff96",
+      "sha256:fe093d4101742142812cb5f07c1cc584805fbb2b766668ff0ea9d45af00c4691"
+    ],
+    ".aidlc/aidlc-common/stages/initialization/state-init.md": [
+      "sha256:0c6dfdd198e2935e91b292227bd1b6228fd972e12d3251e1b6e8b1571c6b69ff",
+      "sha256:2876adb894a5fcc2f19687ab729b2f4342ff0519caa434a8bf53c12041a24037",
+      "sha256:5df4e14594afc7dcc4ce89c53e012f950082867084505a3ddc5c68a625244255",
+      "sha256:72a8c76e08c3eb4caca45e7a08144e980a29465aabb5544ec3d8dca7d3783a81",
+      "sha256:7634e9b50529315eecd9f143759e6dca97f0e655fe50617d41c7d2c82485f9de",
+      "sha256:b150616582da41332bae3c40ef79807634bd417b60ec8251d367267d64b8a116",
+      "sha256:f5f050d20f89534e79960f31f6a0354af1a25e0eac8e44fbd40aaba80a6eedd9"
+    ],
+    ".aidlc/aidlc-common/stages/initialization/workspace-detection.md": [
+      "sha256:22b98565f67372b3f230688832dfb67e1594c47f035f35ac22a7baa351ba1630",
+      "sha256:3823fa91d349882795ee9ccdf7eccf6e6d4375d60f0cbeef6ef0894513c558ee",
+      "sha256:5c94d0a12dcde0e7f2efa91625ca4c13591e01229e082c5f127f99e0a4647416",
+      "sha256:7d53523f153ccca825a8d7bfba9dd09f7f25af9fd7c74773bc08d7df29de806a",
+      "sha256:93304e4a168457d56719f477a2f7475278354323d8602e266c274c4d73d446ed",
+      "sha256:b47eed8ee7f79111858783a3df4b3174294f7017f2a203b16dcce12e11310c92",
+      "sha256:c2c53c9dcdf28dcd7086da4153112a9055aa1cb4396bfa1970c49e7905cc0668",
+      "sha256:cef2d3d33536ca56c34ad02d1cc092f70e157817e2f9846bb0e7416097a14140",
+      "sha256:f38a031cdabc6e03b4f8528df08a7d0caa4e1135c471d252a1a2da27213bb418",
+      "sha256:fc50bf72af6435deb21dbd4909f659931c5c65bd1e02ccca2cc8c93ba0d98d5e"
+    ],
+    ".aidlc/aidlc-common/stages/operation/deployment-execution.md": [
+      "sha256:105f8d03cee6805f055e8d60c00a200520d00ba5a1f526fdabe27a63c3e3a020",
+      "sha256:3f70e05de42d7a6b539c4b19a716bb0440c61322d9ccf187a988785da0a56bec",
+      "sha256:509792c0cb07fd92a8e20e120d81c38745faca5133229d219d334ba3d23ab362",
+      "sha256:7e38786c80bf5bd37c738b6f507749cd04fda47c0e2a0a2ab05d23b819271893",
+      "sha256:8adb24a5f1a530635de0aa3cd23bef23905b02f99c3bfc56fc12007e98491f2b",
+      "sha256:d7c9f1b026fef3d1fe036e972a916e5ee1fd61cb3686802b03ada991c577221b",
+      "sha256:ee9e233cc9d3eb90e698b01ebe17bb488bc9c556d01aeab2912cd9be5a8134c3",
+      "sha256:f02bea6fdb147030ac2428c4031dacf1834fe3ec3f88b31d9cc6ddde1bd2772b",
+      "sha256:f987d8017618b8f74627b080073e74512f2ff545686b529db9ad344b14810735",
+      "sha256:fbb162b522d0ebd37e838dde3e6ae684df344a0aea64d11d3f26e27f50b4c821"
+    ],
+    ".aidlc/aidlc-common/stages/operation/deployment-pipeline.md": [
+      "sha256:07d995cd9fff6b6eef7f9c4a36391b32528609cecdb5292f289bcf94d9da080e",
+      "sha256:3ebf352a7e226ed0e9a3c97c3e0c78beeea32cf03b28106d686a3ed40a1ab857",
+      "sha256:59d43c891bd9d63d8538b653e781099fb42b43914739ea9f4cac6d4446c9b662",
+      "sha256:739bb89adb8d0d1428c6a8a3c1236417479975f57b7628ac3e8f840fec6c2209",
+      "sha256:8a2cd644de8bf0f70b7a5c46f472b9fd1c9833eab43f4ba8db34feefed8aa591",
+      "sha256:b202406125c8bc6a3120bd458727b99fa5ca730d7b1a88480c16bc7d481879e0",
+      "sha256:bd83b8a2cd2d2de9c3cffc542becc3552aeb7e0409b028fde2742a72449a3db4",
+      "sha256:d35e01f83bc4206cdfa526b4e534ca3d376b01a732e00bb1960dcde01cfd335e",
+      "sha256:f71688072023b859f7d50563605867ee78e27bdaecf40d891bfbfbd2c3f5eeca",
+      "sha256:fb2e61887ca63b42673dca9751e9cf7b3ec1c4b31045551f3b5eebcb81fa33fc",
+      "sha256:fce7296197ceacb943ff9057b911748526d6a8aaa2f5f26a20f481b958f761a3"
+    ],
+    ".aidlc/aidlc-common/stages/operation/environment-provisioning.md": [
+      "sha256:39d2809d3262c814a8c6b85e2ffc0ae5df744bda9c62b68d1e927c1716f408ad",
+      "sha256:719746d4f2dadc515369cae969f38973843b550a973a836871656d6a720f8151",
+      "sha256:95c98db55b44da3b39f7e2ee73808a7284c3e8b2330a2d90302fb560b4cb3510",
+      "sha256:984d9e85f2129018c846bf5dcc22dfaa8ae350da951afb0fce7fea0b321ad922",
+      "sha256:9d1136df18af4fe576894c05e8e9004c75c59ce894525c356d43bdf5dcf722e9",
+      "sha256:adb32229ea54d2b46988011bc04d7d459eb18bae52a6553853872c6c28542505",
+      "sha256:b1320c8eecf48a47cb5fdb48c79feb043bb6d27af4f4a1634cf9a8b9f91d374b",
+      "sha256:bcfee0f5af86f0d594bed057da1bcdb4ef78107edda74a8bd5021a5aa3e64c2d",
+      "sha256:c6ff4863877090857c16dee3167ca7151d245734fe486c1b8aba9ca296c239bc",
+      "sha256:ed16f5791b8da2792371bc058089aa3af12d3a962df7654ef0b33f896228af0f"
+    ],
+    ".aidlc/aidlc-common/stages/operation/feedback-optimization.md": [
+      "sha256:0843fbbfa1e8f684972625fe7c0c4da27f8642424b95af10df9c7038cbe6fb74",
+      "sha256:1c9a52156342678a72028edd1c33841a9349ae6539ee1b7b65db8d2ca0187369",
+      "sha256:7e7c03fde786e02077d22bfca44de3f70009aebc4f30fb8026d8c6d9364c0ed1",
+      "sha256:9975597d381d066b24163b22d90f951cb5063a297a29915fd2841502e0ca80dc",
+      "sha256:9c1868baf5c7995bd811691d5d21b5c298b80c197b78d17ec14ca1fe6b83d3d2",
+      "sha256:c092bb0c5bee2d57641b7f3c84153912ab7376cc30813e0ad7914b74afef8683",
+      "sha256:cdc17dc389da88c77fd9d91ee2a34112e2c27ccb89e3a570c98bd4b07845298e",
+      "sha256:d4fce2ad42eb7b186dd56f100818fe50fcbba92fa9568d03b8d25338e4b5eb19",
+      "sha256:eec448c2bf2b9c05e078d465f806ac80997dcf177914ba2acbf20b06aaf9ad96"
+    ],
+    ".aidlc/aidlc-common/stages/operation/incident-response.md": [
+      "sha256:02d61e878783d53367a18c5e6d7f13b20c6d24b0c070d9209d433a54e423544d",
+      "sha256:2e32df1bfdd71ac00301bcc7898f3f360ea71e92e1246cb3b562abcf12f9bf89",
+      "sha256:462b17d71bb81b961f4d1ffb4ac0ac3769a4f31b818030f7ff26154b9baa83e4",
+      "sha256:6ffa524a933b1b871d3614a69573c38c16dc9ceaf9c00724dca8fe0e2e05557e",
+      "sha256:78d38594f884a5c312bbf91dadaae005cdd180d4c91696761aec8c3911411fc9",
+      "sha256:7e6e3b122e3fb241cc1e883a1b012b8efdaea8bdb82361aab6d8c6f9d80024ee",
+      "sha256:899455dec5579a26127464d9382912c91f42f9be64ed7785208bfc4d0013ec71",
+      "sha256:ab3da5fbe0b5a6cc2f0687828da5ba1be63d3ba49c725b038ab85389c28b0de2",
+      "sha256:c19786196abe5d363bd8aa187ccef7478eb1b37e723a70a13025b2853f6decb6",
+      "sha256:efeb768385b7ff74184b0e420caa5a6fd146eb3d23adc98c50f41ae38dc41b7c"
+    ],
+    ".aidlc/aidlc-common/stages/operation/observability-setup.md": [
+      "sha256:2ada17cb924db82436475fe7095b41c3ee7c6b1dc79c137f908e35633f028d1a",
+      "sha256:4359a9f6b4c9c914e673b7e858b71e64cdea82733d66a2e437a2034b0f4cc217",
+      "sha256:74c5e51c4bea64ec46500607b53162cead8f4003a556824f84e8eec0c00b3822",
+      "sha256:8a8854f1c17888820f80b36a3cad83272ce5677a67bca6bb16f83d58c675c6b3",
+      "sha256:8d5bfd2ee8884e311c9ab3f8bf75349341f75da3bd91976790965fb7c6755551",
+      "sha256:97dc2df8efe70b6b23bec4396da9d522342944ff8b3018deeae89a0e8a118e67",
+      "sha256:9b9d8ce7c8ef4cf688764fcd386563d07e6ec2188b48ca371edc8d7ee2b470d9",
+      "sha256:f4cc479b0b43ffa8647c05b1423a16cb6d8e0140e57385287a34420d1f012ffd",
+      "sha256:f65773d873db18bf3b0d540c35f965f7686a18fa09b78fe1983fa3103b8e4055",
+      "sha256:f8c07820426cf5db43016a3fbaf5d26da4fecd1dccf9f0477115304e25bc345d"
+    ],
+    ".aidlc/aidlc-common/stages/operation/performance-validation.md": [
+      "sha256:07f2097d2e67e963386597c8f3ddc6ec622bdfe4980111359aa5a49ae9c2596e",
+      "sha256:21ba32cdff51977bc94b570cb55d8563eb8653682c502ed111c1248878b46584",
+      "sha256:287759577d4b4d7bf2e268d9c0ccd4bdfb389dbaa1d679a7fa8b3762e42ddd7d",
+      "sha256:408efd9d90ebb2495c3c39ba96a4afe705faf4105f69fff2ccf58d0873bb8222",
+      "sha256:622ed3aae10ba1f854cff7ba8151dfdb62cd8444c4b54476139d4a44c4907c49",
+      "sha256:bfb45bec9eb3a868f6bf6ace925c2c5fc31f869e2fd6cb0c61e0bdac21adbdaf",
+      "sha256:d287efe833d9d3b7758894b5434d92bc07f279fad9898f6801ef29e9681064aa",
+      "sha256:d2d87bc0520982380407054094a13325ed61b96e1f131a27e7d7fb3fc1498eb2",
+      "sha256:e3ab7421823515ed623170c744b5105f41ccd827c743418f10a43d9f7d1873c2"
+    ],
+    ".aidlc/hooks/aidlc-rebuild-stage-graph.ts": [
+      "sha256:137cd23fb88f7e179d368bb6ef20af227b0453f3dca9e667086aaa6e821c1b9f",
+      "sha256:379395ed89a1ba9e97dbf6b8d8f9f81bae889c2df6f76cb90931bb10e6e12cbd",
+      "sha256:a5c7b8510b7dcd938f6c76bd4a2cfaa1e469063c537021abcae4e82747d542b6",
+      "sha256:ae40aab2b6400140987c8b510b79ce1cb74f0d51a52efbcc95dd6159f7fef6b2",
+      "sha256:eee66fc88d7079abde32add7428f8f9620bfa5fa9769ae4a906bbe7c9d2a5c91",
+      "sha256:f40f9959d000b9ef5771471717192948d64f214871e649ba26121b3be41f2dee"
+    ],
+    ".aidlc/hooks/aidlc-statusline.ts": [
+      "sha256:18a934f26fe354e18e674d6db7de63b24922e1901a7eeabe1b0a510d332582bb",
+      "sha256:3a5bb57cd8a78cea3fc92a445c72ad4d6e470d8ba684ae9a9465673302313934",
+      "sha256:556600fd505f0a3fbfbd8f4d07216bc94d89f3458d155bb4c37b8214ff0806ae",
+      "sha256:8ffc7ad77ce6baf4959a3c360dfa65ca46782f553433d503c06e41db1dad0c8d",
+      "sha256:93e869641b2ba901bcbbd575fae720f37dac89d2335e0b0f65e3e92454c70e83",
+      "sha256:cc865dc7e8ff37ee32db7e324481fedfd93a9f9eb5ec17a9d106f9057765993d"
+    ],
+    ".aidlc/knowledge/aidlc-composer-agent/composing.md": [
+      "sha256:441460b9b633101aa600bfb66d9de8a766dcb2d8851692485c33316d6ae19380",
+      "sha256:7cf2b940c8a43ee9275f4b8768d771cfd7651a791c61979258566ac6c389a33a",
+      "sha256:7d99a0c8e6de0b8e00a0c4f65068f0ad9b2eb043ad4cd49f331aff6a13741809",
+      "sha256:e085e0b3ef7102f507faebc7676dda9a25954b056ee10c5781a0bdc721bce8d5",
+      "sha256:e8581bdb7636c473d7de907071ecc2a29cdda1af42654e8b3cfbc40061d7ff67"
+    ],
+    ".aidlc/knowledge/aidlc-developer-agent/re-artifacts.md": [
+      "sha256:0753ff9ee0916d10bc7ab2ce1b85c5ee0868d41722ada50460188b903facd685",
+      "sha256:126c6b2ef8d8db186e9de45daf41161715abc0f5f439e2ea86538ab9395638b2",
+      "sha256:8c13c63a6a8cc25e15d1cfa39528fb8b518bcd4163fa7f17ae124089ee88e2bc",
+      "sha256:b05807185ae023ed45ef3f15f54d1334fb7064916e32660b23bd025fb355cf64",
+      "sha256:da99d7277d833ef694c7dac022e8214b53a6dd8ef0638efdef083509fba8714d"
+    ],
+    ".aidlc/knowledge/aidlc-pipeline-deploy-agent/branching-strategies.md": [
+      "sha256:422da5b51820c3e9fc5d2098f013698033e4672635804999a50587d53a3d1f41",
+      "sha256:599b0c97a38890b71957ba049cebb2d55e47bfcd2c349268f21cefee4bdf0eed",
+      "sha256:84760ff44fc2ed05c5ef5a02f34562a1999c2d968daa66e68de1e539aa372ab7",
+      "sha256:c0a9181a8a428a325fb92aabb19c73c6acbef66d4b2f13993a4dfe1f72bc4f25",
+      "sha256:ebdd1745b6597408cfbaef90e1cc6f16f831f3f5aa00fca3ce83712d7e3115bf"
+    ],
+    ".aidlc/knowledge/aidlc-shared/adding-a-repo.md": [
+      "sha256:8d6366d39a6e6674d13deabb30f0668883b6bb26ffd54190db250188daf6d106"
+    ],
+    ".aidlc/knowledge/aidlc-shared/audit-format.md": [
+      "sha256:0441ae585475398884540e6649b2f4ecd8a1bfe58801765b67782d4916109f5f",
+      "sha256:0d5b5cf2b912a87ddaa6c2943dda152425e3a9241b6dafeef72bb771505d791c",
+      "sha256:0e7e999f85c6d3fa37145350a453f43430b7e3027197facb36a0a33bbe6b0fa0",
+      "sha256:1198a3605c89f48ccfd68b343e5a0715f96e1ae21c4b74dafd1da2d850d6c465",
+      "sha256:1952c43ee228b8280f14672e2434a6469006edf0d29b5bc615cf52db9ace8b50",
+      "sha256:201a94f361ac626b8fd22e0915fd605b6b0fb5760adb7c9ce69fd1d72914e1ca",
+      "sha256:26cb1bde8fb366cf5ff026fd75163ced5839a0c30b2540c9c92a4accdad94713",
+      "sha256:2b20d15d1f7ebba2a0067f97c0e31ac0df1481fa2a09564f9d2214eacf05815a",
+      "sha256:3ac12afa94f65a2b7e29c53e9e3cd8990878a6f9d9a08fa0ba937036abcd9019",
+      "sha256:41325805497453b275335b2af2b8f24a44e0b0c5bcadbc4c02016f050651afc2",
+      "sha256:4bf0b26a41e468d49b9031abb1e5cab72012834db7f90dd4a9dd3b246c27c8ad",
+      "sha256:4deb7133637dcaed1a56bbe5710515d02d3b409cd8d0602cb15f9ed0784c068b",
+      "sha256:4eeb7a1e8d949e1305b05618a4beec26b0991c6bb938e745f64bf86cedfc848c",
+      "sha256:56526d785dea2663e786c1b0bfcec1907093ba3da64f4f3adfd82cab46821411",
+      "sha256:56a06fecd35ba27cfd838066c5bb2e8e43e5819a4bd49c413c040625e6b81f0a",
+      "sha256:5e2198d4cc64cdfe4913bed05ec77aa11820a02f08aaf35cbf6aa801cb74c8db",
+      "sha256:5e9a8ec61dedaec4f367cd3f19bcdab17d4b831767f8f8595c8304ef4bea9c27",
+      "sha256:707f1f0f98c69f29e4108a7a0e72f46519d0ab314d73b17ec847f57a671d25fb",
+      "sha256:82d2032d1224c01ab254f389f35ed591a4f4f38945e8eeb7ee690350ecade58c",
+      "sha256:848080e653384a2e69dd5c8b1eb84f6152689271b7cd437569241bbf4e50c4f6",
+      "sha256:966179e92d78338d6153945ee622d6aa2f2b4da01e4ac6325975a0f7eef5c8dc",
+      "sha256:99d9304d6c14f49364534d1202880a6e0c89f01b7e3859fda1b6112640c843aa",
+      "sha256:9f986875e0abc18a0b8c6da90f339b40e6e46bbb9a246e7be435422356b48db2",
+      "sha256:bc1e8712c163ef2ad473156291724ca619baf5ba3744e0828eb40517d592c460",
+      "sha256:bcdf25261d1b0147840034b699c2b3500ed553d9b54a88636e81c949e6498e0a",
+      "sha256:d1e8266c3b8ee6a82e1ea26454723d79160cd75af3fa95f4d2248ef4627cd8ab",
+      "sha256:d3d0d0318d021086af0ad1426bbeaf67ab401f99e6ee0240c992fd8ac48ba04c",
+      "sha256:d6d0f06816285df6d9ae4483227027205cbf44552b818cfc12368cb51c27cd15",
+      "sha256:e282821672423515eddd32b0fc1265e61e54d370f7f41bdc0799e3469d7dda04",
+      "sha256:eb94a43f9a093838943b31ef1fb50c428ed8ec1c670ed7e93e0a24d09584269c",
+      "sha256:f2932816e8397fe52d19d2a77c0eff2bc5c8ac560697137c8da19ee25b367686",
+      "sha256:f957feed58caebac12282640a1775ac27adb72b68b7c6ae8d55f0c0d750dd631",
+      "sha256:fef387dcaa76f670e1077837b8ca86723c114506b0887d46d7de2b98e7b444ab"
+    ],
+    ".aidlc/knowledge/aidlc-shared/state-template.md": [
+      "sha256:1e574511215fc15fc9779b3889711a50df6c2f441e5ff5e1868a86a0a0bbc0ad",
+      "sha256:1fb0b8873c094a74bb97c3ed8d9ef5d8d633bb8826914f6190d06ddb41876a28",
+      "sha256:27f6a0afcf663252adaba8f1252b3e030574ceda648aedad3a158b86795fe7d8",
+      "sha256:3b30ed2b12f5c96a1c239b1932009effd57546f473f231d6320140c7326283e0",
+      "sha256:ebbc9822eb275e59e19ceb3f21442f2b158de3d225eef68a2714f8ae90be12ab",
+      "sha256:fe0938108ae8e6643d0cb5b7f1e4078711a5d0b92402f4b3cac9d7c7ed1b0d4d"
+    ],
+    ".aidlc/knowledge/aidlc-shared/worktree-info-schema.md": [
+      "sha256:1518dcc43fc373172263f050c88c9b3a4f36fbe4108fd51f472ecbfb9aea71b0",
+      "sha256:31f7203ed35e2cce760d8d32886cc7ff93e41799f9ba2cdf4ffadc26194b6074",
+      "sha256:ac0d5dc300a327a3e5ba2adf9981ba7a50eab9aeec1a709a1f838e8b356eb714"
+    ],
+    ".aidlc/onboarding.md": [
+      "sha256:601dc711d0a1a4416aec4c8a924bbb0483483cc906bcba0002bd0a3ff4d066eb"
+    ],
+    ".aidlc/sensors/aidlc-claim-sources.md": [
+      "sha256:0e2bc5759146a3cbb45cc29a3b061bfa4b777e098903b34b3b70d91d00312da7",
+      "sha256:49d187b154b7e12359cf0f925a9b4886c7b7d272e3c87fc3954c7b0cdb360800",
+      "sha256:a2ed44b16db7682de8ec6c5afbcb3348084a25fa9846b6c95301e4ecda387627",
+      "sha256:d6bfe505090da6e62d72fad3864e039115053c4bd0bf719c60252295de6ce2c7",
+      "sha256:e40a19923f64d1c082770eaa6721e0c98d8f3c4a4b815bc20aebd3a0dba60873"
+    ],
+    ".aidlc/sensors/aidlc-linter.md": [
+      "sha256:28a235d615bcfca1b55fa67339995103c731247cec216aab2686cb1dc7757e8e",
+      "sha256:5a2d1bc57aca02b86a23416fb09c754aa1ddd898c77634204a1ab93aae349751",
+      "sha256:d4d03c219437493b70fa199682c2d14ee07a9b5273e16721f974bd9cdc982be8"
+    ],
+    ".aidlc/sensors/aidlc-required-sections.md": [
+      "sha256:20d287671cff3fea319b69257c2bd4642f5e9d68335a758c9c5fae808dfe57e1",
+      "sha256:634a2cf30cf0b0c0c8bf54b426fc5066360635cfdce79c737ab9971d1492e3c2",
+      "sha256:e53020db829f0995516bd86345da2a1f5ab1987cb09aa1a131891d4289239b67",
+      "sha256:f15c9bf130dddf6777fc16381af7baa1e474b25e23cc52638a6dbd53495aed0d"
+    ],
+    ".aidlc/sensors/aidlc-traceability.md": [
+      "sha256:aaee924fb0fc07d5df3b50b849c017c9d707ed6f2c0b80e2a216e68492f37b51",
+      "sha256:bdbcad60e25ec142a49316eafeed0387c7d5a76aee62458fdaa75bd72fbd5888",
+      "sha256:cd56ebd6f0b85f05a6a69e40243f45950f31543b902dc79d1add887f4825eaba"
+    ],
+    ".aidlc/sensors/aidlc-type-check.md": [
+      "sha256:403c4f80c5deda5a1261a3288e446517e8e185809e9d0f0e0eb7ef2058eb9c43",
+      "sha256:592adf0e3ff7b1286b80af2415f2c4fe68c20f1d0c74b944516af0e783bd4acc",
+      "sha256:d8bcc3601ffcf6e2e4248a3e6583b856c3fbffe1fc350f9c9797aa187d4c49c8"
+    ],
+    ".aidlc/sensors/aidlc-upstream-coverage.md": [
+      "sha256:2dcb44eecc8445ccc1f1fe6310c0e35ad76a3bccf6523ab9cfe78a9d8966eeae",
+      "sha256:3d58d35d3731c1dcc91e6b5de96d4431768d3004451bd28bb486a78ba14632c7",
+      "sha256:80bc71810773fa3880f15fc957be15d48c4c67d85a3ae7a7d3f12d0d1c4b2834"
+    ],
+    ".aidlc/skills/aidlc/SKILL.md": [
+      "sha256:160319650260e83475c78467ed57a668654dd18a42aa4a7742dfa458d44741a8",
+      "sha256:27615f639b6b185092bafef2052c50d5a3f7339b2490a6350e2d981285c8e63f",
+      "sha256:2cd1d9aebbdf6f08d0c96be1d7441dce7c97df21e95d1d8b73634cf5136c2f4f",
+      "sha256:3472c8ad3e03a1a2213576d84d181fc3a758bbdaa3439782895a82f2e16a4875",
+      "sha256:58c9f9275cfa9682df816f06f26ad0094c93707de1de6091968d4d61090e764e",
+      "sha256:597d72a391861d5e334cecff0dc2ac082a8be6b66c95464c4398c2a7eef9fe3b",
+      "sha256:6ff605aad8270a265525ef3009a033a20873c07aefe280898d49f1ab6340990e",
+      "sha256:7dd4f53f125d727ca9cc976979b787bcd55521a499e9cd1cb3fc2cea9d6a20ff",
+      "sha256:8a99550df7a8c30e9766e64bbdbb76b7dc835d94c47860e3bd22a5927d22ffff",
+      "sha256:8d2dc223239168716d5cbc96cf48ecf0ed04e48804892bce4d265bfc4edaadbc",
+      "sha256:94a261e7f1a35f82c3ad0f8f28187ff2c38fd62d7aac6064625787685074c76f",
+      "sha256:9501bf94cd43a76ac20b0950a230b0205f1de709fbfaf8b7524c91356e161f4f",
+      "sha256:9ac4cc3429f53aad28080c2033dd8b5c77fcf9a012143be950778643d287e07b",
+      "sha256:9c7ab959af4878520a5e1545b200dbe33fb00330c124a7ca231313c272b4cd23",
+      "sha256:9e05e3fa4a31347cf54e4b795a52e999dc96ba2acacdd76234996e6d5b74e637",
+      "sha256:a24f27ccb6da19187720eea5c02d6caf8482e686f81fcc11bbb15d99f1885b6e",
+      "sha256:a55426171ed4c5e0e527b6f0b1db2ee7878eb3b5b18190272e0814450706fac1",
+      "sha256:a7f6e3ab7055ae445829485730318092216d620cac3d7f9bcd72745557b43eed",
+      "sha256:ae93f321baf6c6feea7cbffcf564078c177972894bfde8c3eed7a28f3610ae61",
+      "sha256:af6cebbafce5f1bfc054a8645413908348b5edc07ae9b53fe8cee87741980964",
+      "sha256:c52d317f2a818997f87071ad5183b74dcdb7a2c4942b12b1ccc989c35201e0a6",
+      "sha256:c57b69a433a95e367ad02f488e2b558a5c3472a125c7dc6bd1990031b47d2fb1",
+      "sha256:caca759ebb503b087218e23e2532c134a23c8278034c711bb8fd7be4e3b3b596",
+      "sha256:d6bbd34bcd1c384c7c7f76020740026b24dc1065c11f793e42ec03a23ca9c104",
+      "sha256:e8a99c17cc0d61a9fbdffcaad6a75e5ddc1a497be6a4c5a9f4833ab5fcaed2f7",
+      "sha256:ea2da539dcc14297522804f25a732229df1f7c241f135e966cd33a133b952e85",
+      "sha256:ea9f3e17f81c1dcf2adf80af65fd6f32ce57fe8943d4972842cf15280471204b",
+      "sha256:ecd6e179be5bc344301d39f4f60260bba6d38591bface8475c3bdde92a299d33",
+      "sha256:f3ecd8ac14c42bd49c22bbbcec7a5e7ce64350cef59510fa1f62ef6f31fe4780",
+      "sha256:fc4f17b732e54d389609377f67dc0712f75827014e681a2fb7ae82d0f6fdacf0",
+      "sha256:fdfc7caaa8bbb135deb2c82ac5d489d2359c9f0c6d6e48c6aeee742b81d44d2b"
+    ],
+    ".aidlc/skills/aidlc/composer.md": [
+      "sha256:1cc44badf2426a9256c588120730e4634255e954db8d041a767c65823a0c5408"
+    ],
+    ".aidlc/skills/aidlc/tables.md": [
+      "sha256:19573a2dafad819ad5c99f54fbdccee3a9f1d11849882b7b3951f370aeee3273"
+    ],
+    ".aidlc/skills/aidlc-approval-handoff/SKILL.md": [
+      "sha256:d1ba22eba047d6c8e9f3815640d77e1e613697f55995625d096454324b178970",
+      "sha256:da7548601bba855f1431c04c29ddcdcd1824cebe92b054afdacf34e206f1f0e7",
+      "sha256:e5b9f7397498e36a38cc44407a626efd491ec1e168c4e327f43c741e1a94591d"
+    ],
+    ".aidlc/skills/aidlc-bugfix/SKILL.md": [
+      "sha256:24822306c59166c284523e4ec6287f133549ea264465c2e71d02fe7914e80e17",
+      "sha256:2e2d1eb612fdb04cc92c64ec355b6592a5139fa1dba49d398879d9a26714a438",
+      "sha256:8de8c1eae57e0062fc42aca0bad6566a2a277bedd85f2c9e148cec38a38c1654",
+      "sha256:98ec35ffa7b348ecba6ab8b5ffd00f2048b0b762dc4a7c45b679b48ff760b545",
+      "sha256:f901f1d8bcbb77d5215d0bc5ca409fec1527fc6decce71e95bb2d744e09219f7"
+    ],
+    ".aidlc/skills/aidlc-build-and-test/SKILL.md": [
+      "sha256:99bda024d7ba1a03e45f49f58bf8e54b9165e4e7855ced015a01ac66cccf443c",
+      "sha256:b77f8dd4b6e9a1e2b0d9b2a6b7e596e99759b30518c016867cbcac7ef1da02e1",
+      "sha256:ce8b7fa8f1b88de5882cbd851e3fb44e6bf4bf24e85c565a28bdc47d30e9c8dc"
+    ],
+    ".aidlc/skills/aidlc-ci-pipeline/SKILL.md": [
+      "sha256:e813d888f23d37ebec97ee42221fef10b32e3345b2edb07f942a42d8147e7a2c",
+      "sha256:f6aeceed8b76114f7977f89a344f4a003dcbbe5da71ea070ab086aaff7a61760",
+      "sha256:fc583b46676e168ce7167a7eb59ea0aaa1755d1adaa5d2f3d56b903b450b42cd"
+    ],
+    ".aidlc/skills/aidlc-code-generation/SKILL.md": [
+      "sha256:14a914a11f135fc8f8df5f6169412817a90a7eef97c4d3547545ed6549f7864c",
+      "sha256:2f44ad2e3683107b3d2808a2e9c117a2ccc442fbd55eff18b65f6c223092c4d2",
+      "sha256:9bf07a9b609069de5364435515af3de89f0e9af82d19ccff13dfc25d1a217ca0"
+    ],
+    ".aidlc/skills/aidlc-compose/SKILL.md": [
+      "sha256:be5215d23ed4b0bcfb5886ddde534c39eca435855436e17dae2a98e511cb2c51",
+      "sha256:c79f48aaeba14c01762f6412c05d7e0d746f06cbc4928d08dc365caf71bbc3d3"
+    ],
+    ".aidlc/skills/aidlc-contract-design/SKILL.md": [
+      "sha256:bdef677a3505f812217a30d03bce0d56721747952adda19a71d51b77ea6f8d32",
+      "sha256:be971d66cade9e36606cffdad178058d8c26e645a76f0b6d4ae980e025ef558f",
+      "sha256:dce9f019f9e898ef503bfff61be5f57b114552f7060b7bd9df46de04207a3872"
+    ],
+    ".aidlc/skills/aidlc-delivery-planning/SKILL.md": [
+      "sha256:a5be3d45dfed21c75d71e9c75b2d05af17f91bb13b0c4ba3cf9f95e9e1a163b0",
+      "sha256:c37e9ebbf9824024ce98ad4b379d09f2248355148d7a84a9f70fc032602a293b",
+      "sha256:d51eeb5e42c117c65c1c477d4f17414616687ccb2fb4da73d977516a28880b21"
+    ],
+    ".aidlc/skills/aidlc-deployment-execution/SKILL.md": [
+      "sha256:50946768a86102e5228cd6fbbb025bc0f049eea5369f84420ef4c928b5500751",
+      "sha256:895c7ad2fffb990b93485ec2e41a2046f169ab05220d51f7545b0ee2d67305f5",
+      "sha256:8b94933202d037490be8e4aac342cbd6c3b493750b486a4380eaaf5fec0085cc"
+    ],
+    ".aidlc/skills/aidlc-deployment-pipeline/SKILL.md": [
+      "sha256:08821a3d1255afef5b41540e8d5db52959edea77d6e5ae48759291a8d5af10bf",
+      "sha256:8ea7d5ac5dd1b08d6bfe596444aa7947008645abe2f50827d34c3fbd13af4852",
+      "sha256:b25eb8be3a96e3cf3328dc88f1bc297597e5b28a180a1cd433fad83acbc62457"
+    ],
+    ".aidlc/skills/aidlc-domain-design/SKILL.md": [
+      "sha256:539ab19f3930846d485706ad8278e2c200f40ff0d376c84c7b0314e962b4f0cb",
+      "sha256:a40a07e76cc04cd162120a15f34046c5ffbde95cb5d800c7b17f96bacbcd4192",
+      "sha256:aa63ddb25b5d86efa36ff2bac8ce9856dd9bb1dd2752914645cf93fb9b6cc83b"
+    ],
+    ".aidlc/skills/aidlc-environment-provisioning/SKILL.md": [
+      "sha256:31ef30888d7e1e96b2cef5416606f90ac3f7cb388ee382a2f9d779fb05959708",
+      "sha256:8bd555159fbe4393240a27a75935819b4e12a6178d82b217d1782a993bf47be5",
+      "sha256:9d6fd15c0eb807e84bbd39b5a0fe6fb739416ef2047cb55fbc9b029e9e72d387"
+    ],
+    ".aidlc/skills/aidlc-express/SKILL.md": [
+      "sha256:7b61c19269fa49e2edf935b1fca0d388bc1e8a15d8904ecf2dfc18a24ffdb0a7",
+      "sha256:8b1da74b8ff6dbbe28e9c14b32418abcb4e27f5c4f4581f3669799759bfaad52",
+      "sha256:9be297c5847eb8167ed752da4b53043d60ae646b4b5b9a1ce1e4c8d50d3a214d"
+    ],
+    ".aidlc/skills/aidlc-feasibility/SKILL.md": [
+      "sha256:30ad62ea696ffedfa3734695be736fc9e92a0747023e9e249b29e42066635e1c",
+      "sha256:401db169cc851a2c0634f1e91db68afd7d7d6caaa1ecf224fc216f2445173712",
+      "sha256:72f04cd81a65ec4d0b1fe06bea51a6a73cc3dd2eebeea8815ab0c65be2044d93"
+    ],
+    ".aidlc/skills/aidlc-feature/SKILL.md": [
+      "sha256:7a358bdb480167cd3b93853d5fc8d44b2db2b1b7d71e7397771c4a8af407a00e",
+      "sha256:7b6f36e1de915b319bc8afb83f9ce1316d09c149945d9091988607a33315805f",
+      "sha256:a1a459e006279f62dd7e60c3fa260d2e7e9843750bd02785881b580f32ffec1b",
+      "sha256:b27d43a5073feb41e04288cf6d7f1346d71d3fabcdf37017b4bb0147e3032c1a",
+      "sha256:daa244e798ccf2b8b00558ea34c74a9877c31c3082bd9be5599d5227bf44f6ff"
+    ],
+    ".aidlc/skills/aidlc-feedback-optimization/SKILL.md": [
+      "sha256:72914fe57aaf3152d788389a6e386d30974401ec338d67d54c018177b4bcf382",
+      "sha256:8d90cf67a4d19e2c38641da66e8336ed7d18c3a782b0d6ce6e5a27f53a90a771",
+      "sha256:e9e4934263b7eb55510823659527b237c6f29e614355d013d8f6065bc24b55aa"
+    ],
+    ".aidlc/skills/aidlc-functional-design/SKILL.md": [
+      "sha256:182b15dbc82893d63d78c564a4db4d2bd4ea05f0b6c1f090c5dd7695a96137bf",
+      "sha256:76267b0595fa566226e72013d822cf14da48962a7480596192905889ffd25bb2",
+      "sha256:807e90f6cb8d9def752a8b7fdb8c993ffecc6020ca33e4c06735a6fcb82f8e20"
+    ],
+    ".aidlc/skills/aidlc-incident-response/SKILL.md": [
+      "sha256:4702fa378e9c7326c9be365ff7ef6ad183b0bdda2e16f69e683e87186b69e220",
+      "sha256:d8d6b5445122951e441fe7410832be5e5f7165b80cf0c12800b90edec2ab3424",
+      "sha256:f14100429715a9f803ffef461e3eebdcbdec33804acc4875405ac751c0942b34"
+    ],
+    ".aidlc/skills/aidlc-infrastructure-design/SKILL.md": [
+      "sha256:bd3cdc6aa9e67977e843518afefb9a621f13de5ce7b6952b2bc16d6ec7831bda",
+      "sha256:f3df712683da2d9c9e5448e60d5fb31603b1bbf60a12f50a0c6dc1ab65cbefe2",
+      "sha256:f5a397e93727c628903b97559694f4c790a22953726e83a72237b361a871548a"
+    ],
+    ".aidlc/skills/aidlc-init/SKILL.md": [
+      "sha256:2fd42f616f405b81aca0898264b981175f56366fb983e16de743447a6c90ccff",
+      "sha256:56e444f6d4530425db967e0c8c298bfac28884dd3a4a90f0eb1d7f10ab985d78",
+      "sha256:56f5445ab60a796d027e1f5c5c597009a46bec2582455e95f400bdade2c6aeaf",
+      "sha256:7c9d78e2278bd1ef991822cb39dee000cbc0bf0170129c3560455463231d5390",
+      "sha256:b826d1f7d935cad996b1baf593d1d0d90f9be82f9f93d355b2b05a834cb1aaad",
+      "sha256:e07c93e1b82999e0fdf11d8ad4d842cdb6f7a1fa38bdb14a06c1cb318e5264cd",
+      "sha256:e71c7506ad6ccecfc8cf136ab643e6aa3334768ba3bf0ff9fd3d0e20253c7d74"
+    ],
+    ".aidlc/skills/aidlc-intent-capture/SKILL.md": [
+      "sha256:019f6dcddf8a5216cdc14546db31c67984b9aabd29f11b2cfa9ed2452e14ab70",
+      "sha256:2bbef3626125af823c5d0032b79933aa777ee8ba66e75a851728c14194c36f17",
+      "sha256:85f47f61e6a15e40ed0938caa45c281daa13e2119af82a6f101684c4fcfe8b77"
+    ],
+    ".aidlc/skills/aidlc-issue-report/SKILL.md": [
+      "sha256:985ea72746cbc1fc3addc5afd199e6a78bfb3bc485573f45992783fcecf1d4af"
+    ],
+    ".aidlc/skills/aidlc-knowledge/SKILL.md": [
+      "sha256:2983fc322463075fa6d452bfd009b9188bfcddbfc78c4751e811a3efb5a4728e",
+      "sha256:2c1f20582188071a56ddf24eda70069bd22ff937d5c52c70b3edcc3d8c95739f",
+      "sha256:5aac72f293ef458a9cbfdbe5342bef7d99706af57469670c5537d093b5da41b7"
+    ],
+    ".aidlc/skills/aidlc-market-research/SKILL.md": [
+      "sha256:1e41678f25676a5cdc64a2596d1d95be2380a693fd0bfd44b0ab62167dab438f",
+      "sha256:a0365830e833e3f006b6ecdd460ab30123df39cb85b44011ac8508669066f97e",
+      "sha256:dcf18e5b2c774f643b33b76e7c6e599f5afc860bbde27278cb1905a2e9741afe"
+    ],
+    ".aidlc/skills/aidlc-mvp/SKILL.md": [
+      "sha256:060ffc979d6c878eaf861afca6b877248a5581f8d29a090194b18a847700ff4c",
+      "sha256:0d7d312af04b3018a35d226e2fb4f3d61ff49bfdb4256e7077691a6731954686",
+      "sha256:1422e794617c57a5a55e9510881bf9a434908fb744597e0d3610bd040c197175",
+      "sha256:32b6f1ef7db0c65405cb8b0e167d03b90836c62392fe409aa2d42dc07bd2b433",
+      "sha256:cbaf1c296e59dfc4b5e2a8df9ddda80e41a1543266b0c0074f1466ebfda101ef"
+    ],
+    ".aidlc/skills/aidlc-nfr-design/SKILL.md": [
+      "sha256:0bf1a077bf7998c301f160c21d34d0a3d95c365e5514634c8bc612a94135491c",
+      "sha256:53cc642410bdb8e8a98dd38b68aa309a7398b607e295ac2e549783df10157ba9",
+      "sha256:724e275c4b5ea7291ace9c1c7ce0d6cffd94aa61a082d33a27886b726c1d4a90"
+    ],
+    ".aidlc/skills/aidlc-nfr-requirements/SKILL.md": [
+      "sha256:4467839bfd8be5d9dfc88c913878501775c4e36fbee4748b7731f59583f12935",
+      "sha256:58bcb9485a962566c9ae8dd35b9c287efa3e57d363b4101fa097e6825cb25fc8",
+      "sha256:6f7b4b3e31bf4962c442f1216cb11015df70faed440108092b08b2189ae3876d"
+    ],
+    ".aidlc/skills/aidlc-observability-setup/SKILL.md": [
+      "sha256:2b4765e0ceab7e6cc61b7a0fc34ddfe249746feb8dd2e4b051a422179e9d62f8",
+      "sha256:6fc87afddb7e2651819203c86352b64eb0e7c92db063e81af1c95bf33e41136c",
+      "sha256:82386aa174c1823fa75c5d6bf0f816acb8b78b15210223d69006e406cfab5185"
+    ],
+    ".aidlc/skills/aidlc-outcomes-pack/SKILL.md": [
+      "sha256:00a3fbdbcdcee260844fd571ce968177041c9b325e5639e1ee9d19afbcbdd2bd",
+      "sha256:4b123f63a4e3084d7ae036b24313781d1573b3b57365b808321101442052cc06",
+      "sha256:e46a16e6633775ce774c1ad86a263f8031d6e53baf40f4045f9324f7e8472559"
+    ],
+    ".aidlc/skills/aidlc-performance-validation/SKILL.md": [
+      "sha256:4e8e4ab9af2da210314ffd0d9ed5982e5cd0af79ddf21277f31778974f71d295",
+      "sha256:6c61a5012740f94d8f9b9fd75ede324f1e5e612e84b171f245cd3882a40380d9",
+      "sha256:aed5deb48107d6de8d285564ebb90bc591b62e9c722d76ba8831a9d1f98dbd21"
+    ],
+    ".aidlc/skills/aidlc-practices-discovery/SKILL.md": [
+      "sha256:16c38d0679ef6c0254c2d97b788390b01a478f091a7f20f1e2b7adc9aae77d5d",
+      "sha256:6083c8d8159d3120bae829aa642b1f2029e112f5fb07839604e92f4882cf4163",
+      "sha256:b789f408719df7d9baa5a6d7712870eb74e4e8963f8096987b3b47f5a36ce1fd"
+    ],
+    ".aidlc/skills/aidlc-refined-mockups/SKILL.md": [
+      "sha256:50561d61dbb4d359cb59552f3ef327e23a015f54027472c7e4b01e221d8b3d94",
+      "sha256:9fde75d576756515c90981f7164b7029d92d0d264b63c5f09c455182bc2fa05b",
+      "sha256:a2dc2e79993f1ad42b67e3b68aaa3a1f0f3414d4bf6da99e44b7e2203d5a07b4"
+    ],
+    ".aidlc/skills/aidlc-replay/SKILL.md": [
+      "sha256:a89a2dfc6d524f2b75498a12e5cf1b7ded5dfa80c8a8a0e28b7cc55c80f03b63",
+      "sha256:e6055cd7ecb6194d5a6d2cf9e176cca99cf3fac43cd81b1b6db1c825aef21c6f",
+      "sha256:f7eed090fe4096e9cddd524d2a7fc88faacec673ca1a0d83b3e1d9fad053dbf3"
+    ],
+    ".aidlc/skills/aidlc-requirements-analysis/SKILL.md": [
+      "sha256:288c76d8b488d551548377c54db916c3e38aab7808803c9f3772efcafd7b2cfd",
+      "sha256:4f98f3c4e19db5ee02c67e93cc8516b3064bfe39e79858f5bf27616f687f0445",
+      "sha256:ef59cb47fbb33424047c5af7883823f688c34a3a1165ab4964a229abe930e75e"
+    ],
+    ".aidlc/skills/aidlc-reverse-engineering/SKILL.md": [
+      "sha256:64f65a0ba56115e96223bed72bb23353855aed6e7369592cc01ff1ce42dc69e6",
+      "sha256:cbc4bab0e162bd65d8132a328f3548ec434380158cb9b9d378ca1383c8803fea",
+      "sha256:db3054bc349b9354e90b3bb470c6a1f293de89f304db8cfd7fe3d748181c0f99"
+    ],
+    ".aidlc/skills/aidlc-rough-mockups/SKILL.md": [
+      "sha256:0a1e3d7c206924b2e1d1e9c1bd1a6d0b5a3ec88edef18bec4f74f44bbc54ae07",
+      "sha256:799bb237584672057d59931d5d2aaf551be3bd5209ab0cbb06967a2e81a3e523",
+      "sha256:985e9e0de3ec1d457dd885a094598169bfa536e8a5313cd2827c6a61d21da187"
+    ],
+    ".aidlc/skills/aidlc-scope-definition/SKILL.md": [
+      "sha256:02fc3db8bab21f0ed06887afbcb711b572ffdd0cf8ef18b5ecc3d3481ca31f29",
+      "sha256:7958051a6e3d80915e99d4dd8de7789f370793fe2eab9f597ae05aad1dde6f59",
+      "sha256:86ec669391877539471646542f6d8c3c0ee51ccad16da49aa13fee2f9b552d56"
+    ],
+    ".aidlc/skills/aidlc-security-patch/SKILL.md": [
+      "sha256:5f8c34d20301f5b835a37238878fdf416b540fd2e9e48de2aaffa3c6d4cd4d06",
+      "sha256:95d89b13f027744b292961b6a8579cdc1c229e9289d9b48115667d7dbcb2582b",
+      "sha256:c1b4060ebb3569e84c22172716e5b23feb33bf97298b5099319d585c665d7f33",
+      "sha256:ce8c459987f3d11b85b624ce0693f8d13a49192671aa235ac550b0f22a1510a6",
+      "sha256:f92e18f5c567f41a93d229710e3e817561c74d087a178e7918609145bb7c0328"
+    ],
+    ".aidlc/skills/aidlc-session-cost/SKILL.md": [
+      "sha256:835072a193fd979646f5a7de3d1c2e1040fca79515159f7a9f3becdfd500e7df",
+      "sha256:b37660687f2743b99decfaa02ec9c0fd1944c6f9527683cd84363b8d6ac873e8"
+    ],
+    ".aidlc/skills/aidlc-team-formation/SKILL.md": [
+      "sha256:371caf007f6d0100e301b7799571a2b0e67ea5e161199563228c67d85d250121",
+      "sha256:f1def12b3d9b0dd959b94d68d24fe47353b472636a003d9287336f464a37a44d",
+      "sha256:fcc4aa4fd3435a5093e822587a27a7cc0ad1077829d1196724e723319375febc"
+    ],
+    ".aidlc/skills/aidlc-units-generation/SKILL.md": [
+      "sha256:453f63a0513f3dae533321fdcff14f7ad326468eabccf4727e521c0f3c87e721",
+      "sha256:76c18e7bb6bd8d200d3ca15b9a3a2b57a2f431babec1eac980a791f9d633ffa1",
+      "sha256:88f8ad4bd41c63c3b2bc974aa7778d07f90fe6ac7b51cc9c726b35d9aa0ca0ec"
+    ],
+    ".aidlc/skills/aidlc-user-stories/SKILL.md": [
+      "sha256:3099b0d49a1351477c49c636178d48d3a754151d3aab57fbb4b80608dcacd7a0",
+      "sha256:4a9bdeec2792023cd4444bcc7739d4e6a2aa799768766ee7ce2915ca2a5582a9",
+      "sha256:7ff31b3568332ca4edc23db93de57fcccb46bd77c7d71ff29d6a7ff5e8069314"
+    ],
+    ".aidlc/tools/aidlc-command.ts": [
+      "sha256:60a21ef169d0b42dcc50cf9790c742bb5bb49145332692ec91d8ef1352937501"
+    ],
+    ".aidlc/tools/aidlc-runtime-paths.ts": [
+      "sha256:7c0c04a16b75cd83a39cdc9704c1086f316f8ed5300bf271340cf35bc7a8ffa6",
+      "sha256:8337c3b01d37b237ac56113e3a1da9708cade93b8e313c76831375bde5f5050f",
+      "sha256:a7c8c46befdf389d98adbef9f4bb535fa004dc17e6b8ff7429d6d6bf1eb37b46",
+      "sha256:cd2bd0f3254466e067fadd19f6c1463720480c42a86802a15bf952b43f8a6894",
+      "sha256:d3b3d6d9bb18fbe738f9798f54d30904120febd8da65a97345d4fab3d39f79b7"
+    ],
+    ".aidlc/tools/data/root-blocks/opencode.json": [
+      "sha256:ee744a51830a05b62647f3b8d2815b4363a40479cfe1d6c1c2f643023a4a1941"
+    ],
+    ".opencode/agents/aidlc-composer-agent.md": [
+      "sha256:112bccd83bbf298e9022b3c44e7d909a6776af65e35c0e1ba78ceffadc91314a",
+      "sha256:138f92c4b770501bdf78a1b895679cac4063bedf36e8b303664f6e0dfca9c618",
+      "sha256:258606faffec879c04c9ae71a2f9dff57d557411fa19f9608f8ecfd1b0ee982d",
+      "sha256:4e58a41ab5bf7303751746e506b464bb21845084d60b66db7a0a6d24756718e9",
+      "sha256:6bcb9fb96828ae06379ca7f192d015b1ba343817fc86fc74371a4d88855c8329",
+      "sha256:7f6621c1b3e7243c10e96f3c09da2411f136a07f7a425949a0b1d9ff982b247b",
+      "sha256:80df61042a514909f5bfc025e6c0378c8598fb8100ce4ad7259c89685e008c39",
+      "sha256:b5748ed9c77ccc675471a82d109819a659c037e57cf8b75d621167bc3d16bd9d",
+      "sha256:d07bab9f04f3262897a198dfe8d5aed3ee16762dda0860a3f54d5bd319967dfc",
+      "sha256:d41c33aae32741459b32700bfb18228a74c1609ec42eb733e23f10d812ddd2c8",
+      "sha256:dc75f3c63fa62a4deed024c24c9ad5e3a2f2c2e5c53a1edfeceec992fe0a6bb7"
+    ],
+    ".opencode/agents/aidlc-pipeline-deploy-agent.md": [
+      "sha256:285af9d09253267ddfb8045da1cd324c0a5320dee84541147c97798440911a61",
+      "sha256:2b1517b0f93d6e548567d139a6fa1397d5f724b5aed0ce5f2219a7405042101c",
+      "sha256:2cce8916eb40a6c4e56c8a908ee0ce45eee1b81fab0371a0e2b5fc0b6bd092d2",
+      "sha256:abaa92ba034bd7a102abbea30bbdd3983ed8e70993f437792717e9b2acff3aad",
+      "sha256:e9712802aab2386a199e8ba134b31925d529d34432ba688e90c6f682d93f6539"
+    ],
+    ".opencode/command/aidlc.md": [
+      "sha256:902bf9c3570a67a9a86c65e409f73e222866a6dd23aacc490d4de13c8963a983",
+      "sha256:ed1e047db62b5b68eaaf37ea9ffecd720398760309072e93309ad5857f5e69af"
+    ],
+    ".opencode/plugin/aidlc-opencode-adapter.ts": [
+      "sha256:010dc7a233e028134c40fa5125ea52dbd1e72e85ea19de7a4053e934d8a745d4",
+      "sha256:04cce4bf503fd96bf4de64bd81183df16086e5a66940dbc709e0d9085065586c",
+      "sha256:1491cdb601c966a6c6a237548cd758f4e904e0f08f8cfe5763dfec7167b506ab",
+      "sha256:1de13a4b8d6f895122f366b580fd7d27ddcfdbf6d2ef4481092036a8c218212a",
+      "sha256:21997cf56b59b11c4b35ccb96345fa6aa51f804cd751a69647bf31923804f5ac",
+      "sha256:23b2125f4fa8ba1f89cd36226fb887a3501f915eee2ab038b5340820109cc2b5",
+      "sha256:258ada1051dee16a5b887835f11103cc19fb12ddd9ad71477de4200fe769bf8b",
+      "sha256:2cac90b2cf108680d61d38917e8c536c1cf3d56aa80a81798a87ae9d6100156c",
+      "sha256:3551c826676c5900c0ad400ad368acafc575038ddf29b3e72283b75e947fd4c7",
+      "sha256:52ba3ba4a0bb89405a3d3508c2cebb4737d1e9e4b8670bf64e034e6a3bf33dc0",
+      "sha256:55939e088adeda5a079e7f98d041dd733b912a3bfdf0f38c021be9bb694d8a74",
+      "sha256:5d8c3419c8c8a0c4f481c6b416e967165f0c6f31df0092116ca89ede1f6af8ea",
+      "sha256:6bcc10a14ff3e7bd8849629ab012effd5a0bfa8a4d576519e8d45858f9b4d2b5",
+      "sha256:6f2884d804de6149f224440fe994cbaf06bd588d24a755a580cb294d63c81ac3",
+      "sha256:8d3d913ae0c6f31beb9d994d74860b9978c7c07fa8cc7636ab476a2c706a6d28",
+      "sha256:8dbc1e8d1639b7ed85904ad125be5c5a1275ee90ed3be90885c8e6ecb324b6f7",
+      "sha256:8eaecf60f373843e669b983ae7e5af48768a4c755f053cd7063eada4793ee6c5",
+      "sha256:9bcd043fb3fbdb3df1cbfd270197470cd13d8236163e7a62c47f138ec318c31c",
+      "sha256:b1e4044f455319f01ea0079770c64a1cdf1d164b8472f5e88af16d82e065118c",
+      "sha256:ba14e8e30fdbec15919a923af35008685aed256dcbec8a018c77a723e261d40e",
+      "sha256:bbe66f9f93eb46882d07c6e9456bd03009c27de0b64a0e45c954759f0e64edd0",
+      "sha256:cd7cd53a259929dd161d63a5334cb8fe3f672f952b5a2d8b00662743da6c42bf",
+      "sha256:d7a9baa554093b5167607b0c4f5ffc784679d3c83282acbdce57302dc1ecb039",
+      "sha256:fc0834ce1d921f09f84365bdc7456750aa10419a9aad06122b69a827db047aee",
+      "sha256:ff5627677c6ca0bd122e77bb400b7004747db983aeaff01715a30fc596b4df7b"
+    ],
+    ".aidlc/agents/aidlc-architect-agent.md": [
+      "sha256:00ca6824a9632bfa99400a90547a15c1f4863c2550fcac25c1597a77e33dda47",
+      "sha256:319cf6f530532a9e85556cf0d31fb2217ea9f6c1a12383a9fefb07845909f264",
+      "sha256:39e1099c779966f9a61652a932b35c43818ff843fcfb004e44e3f22acfb1452b",
+      "sha256:9a4bb1e8672a93d3fd26b8056d1bf3c5dd114d386f57e89cd683d9a1cbfcf845",
+      "sha256:b8138e37b8d547f20ea3d9c826ab996d83ad4c5b7ec46a42e8ef69e7f0c8eb90"
+    ],
+    ".aidlc/agents/aidlc-architecture-reviewer-agent.md": [
+      "sha256:2d5a5851d7479894c7e0d44960a6fe1047a57369c83a6102fc4a76aa8ae3447e",
+      "sha256:3018c98627d7622dea67a1a65102dbfe79de130544193b0b5a15327d24a8d3e5",
+      "sha256:70291a613a0f9a6fbe5f307321baf05ba49947ccd619047e087399647ffa7d23",
+      "sha256:8719df632d145efa0d3d6ad64c6041750f9ac6bca30f82ee81c7332e6a9ca1d3",
+      "sha256:9605bd389e82f25f68d5e6379343fbf70d8f629fedd21c1190f53c69be7d67ea",
+      "sha256:9fec6b3c9aa48cee3cd986552a2574cfc9b71e4bfdd2d3caa196011e4a771946",
+      "sha256:c42058d49d24d502350a6231a03c32747bb173ee05e9d7370c499bf8994bd42d",
+      "sha256:da3340cebee84763fdf9d7f1097bb50469ccac96ce09e675467491c874e14af5",
+      "sha256:f96541308c60db9cf42f0765e7ee527167fc5d177333b2adb539ca98cd4b259e"
+    ],
+    ".aidlc/agents/aidlc-aws-platform-agent.md": [
+      "sha256:69ef473b741ed3cae40cf7e13d9c2ff192105a8cf2dfbbebf78a405f6bb587b7",
+      "sha256:788c671b9e666a7ffae31b5960b5fd83224c88b8e5ac4af51d462cf42bd7a291",
+      "sha256:790eb914075c333d4dd709df3b3ed3644bf879317141332f64815f8c9c51ed8c",
+      "sha256:a872cff557116e389bbff72c019032fa44ae38460ddbbfe7b09742f9c924f82c",
+      "sha256:b4a855a074d9525fb348d7a7a4e2b156f107d987f62109cfc57b8572f764581e"
+    ],
+    ".aidlc/agents/aidlc-compliance-agent.md": [
+      "sha256:06916f73772ef4a8356ce7747bdfe85e4169f654bff5ed0ba11b7d428e9d2615",
+      "sha256:47481714b8314434e87845322f4ec6385dec5eb8201f792e3f688343902c9bb2",
+      "sha256:9a636a16a046231a666a9cfda4c14a32bd35cf3efc96021b3ac34976639baa72",
+      "sha256:b67d3965242e8a4cbfdf9f24f41a6ecee1a29508e537891d8db7228e13bbb568"
+    ],
+    ".aidlc/agents/aidlc-delivery-agent.md": [
+      "sha256:4e96c0dd2ff3ac85d7ace7ab571245c843d384192a532c66d0ea08df7e45d051",
+      "sha256:5c7f0732dc23fd70738d6e7b6b8e9ce521d938bfa9530941a1190e281aa43964",
+      "sha256:797a0e0f3ae662d670f058959409bd6b057eb89f3786af4c0941f3dea7f3616b",
+      "sha256:a484d56aff9c42e0f4b0651d422d0eddd47daa66694c28131704547919e2974e"
+    ],
+    ".aidlc/agents/aidlc-design-agent.md": [
+      "sha256:2a84abb573a21d5e0d9734bd5e6ad46e04d0ad3aa33e3c98521ad165a8829aac",
+      "sha256:49b91db69b3f95d7aa33c1b3e88c44dcdb4de045b938994ecd246d1c5bccbac8",
+      "sha256:9c9b80ef4c0730c2098a88405ed048125fec727702a359f940e7719f822f4fde",
+      "sha256:a1299cd35495694f83ddb637b5c92528f63a893becdadd17d532f99d2c805096",
+      "sha256:c97c33eed2602a54186edee58c0b1c0da9d0c33dbd0d2f6b05f6b30543487e04"
+    ],
+    ".aidlc/agents/aidlc-developer-agent.md": [
+      "sha256:30c970f7ab9b34ea5f2975d6fa3787ab98037a28320a457d5396678eb6375fe1",
+      "sha256:4dba187738a9a2932f3911f30b0f5edc89ccc00e320e1ecb12ffe388ca133448",
+      "sha256:73f4e43ac55801e2a107420a98a3f6098dec82d4e7f87ed18ba8971372f4431d",
+      "sha256:b1b72ea370e5e0ac44ef549897d7c78d25254dc81be4b4cb610fc0e5c3eecf25",
+      "sha256:df545564627d2fd8aae8ec06fb68cf0ff33223334f44c798d08304fc0aa969c3"
+    ],
+    ".aidlc/agents/aidlc-devsecops-agent.md": [
+      "sha256:9108e3958f88b6395be327279a20eb4654f796678efb51869884161605e08b31",
+      "sha256:9ea3a0a0b4c7320a19c2bb54059a4beedbf053c8a47424f74e350b698382468a",
+      "sha256:a0f716419902221ca0423a16d21d58a46860874b118470a97a1e726537909b79",
+      "sha256:b6ed8a434d23339f83c1d85748bfa94324df2ff8bae16d71dde913a01721f312"
+    ],
+    ".aidlc/agents/aidlc-operations-agent.md": [
+      "sha256:5dcfc9ec9375fa1d3b3f12e0cbbadd9f22b75c40a1efa3c55614114cb7930be2",
+      "sha256:63da48e385ad52ebef513cc92067c2c528884ce8c8a0f613531cc959a2a26d4f",
+      "sha256:b625ff9c2b574d515a172fb8fb017a5f335ab4b94a8e2546d98f2ca06b2f9b35",
+      "sha256:fea8bb7eb200350acbd57516050a4bad956368ee73b901b1bdbf14cfbb2f55b1"
+    ],
+    ".aidlc/agents/aidlc-product-agent.md": [
+      "sha256:c3359fab21ec6eb29f76f56bafe9f3b0ea8da6e2d424a35516e9ada94f2bab03",
+      "sha256:ed34e9e30c3942945cea833c25617f09c6059c800fc4ebec366400a12b6aa370",
+      "sha256:f776521179dadeeb5201bb1486f8c6d5e1095e335a4e1f74feca350492402a53",
+      "sha256:ff658285ffea5afc3ea93950c7d406dd46d8687b17fe0dc381db3cba3127d45c"
+    ],
+    ".aidlc/agents/aidlc-product-lead-agent.md": [
+      "sha256:061cc74c2c732bc400db7fb301b445d6982c2cddcadbcb43658599682d51dacc",
+      "sha256:4956662e0bd0ad9589ebd5bac676ab53f0aaee6be276da152c49ca17300323a3",
+      "sha256:70d4dfce0b6e3ed068961d8c7dcef3df19d8a3e42334bd4fbfc023df1a7603be",
+      "sha256:73f3d7557a7a6f6928ce090a9376ec431fce320c4affe97e760328e6a2b85289",
+      "sha256:82993226c98b1e4510665d4ca9513b8f2e89980fda91592dd5985c839afdf8e8",
+      "sha256:c57fcb9260ccacea84dcb3b5e34e30793d4375463fca635b5775da2600ffe73a",
+      "sha256:c60ba6b8c0a3cae14c29985e55447b9f5c2a2b8617743d34757d62332a1a4bd1",
+      "sha256:db2d95748b562ff9441b8e2bcbeff5f41f0a273129dd9d423210ef4546895ebf",
+      "sha256:e932c5672eb049017bac2042e9fa5ff1e7d6a248a1d33c69608fe2ca3fd52625"
+    ],
+    ".aidlc/agents/aidlc-quality-agent.md": [
+      "sha256:4a7104bc07e271b0bb457e42809fceee9851e443ab1a484b0a82f3ecc48fbe38",
+      "sha256:85ba318f6105c423628b0c71551abf7ecdb696f7c6091ec5e55ff2ee1d42bf13",
+      "sha256:b28da565ac734e7ae56e7eb8d30d5dc5c759dee16264bc5ef8160c3c455747ea",
+      "sha256:d47c06791231200738f2ee48a43ccad8bfd33dd5c4c7685cd51c51ca0cbb3235"
+    ],
+    ".aidlc/aidlc-common/protocols/stage-protocol-governance.md": [
+      "sha256:db3f0e49d15600c911fb12d6312f7238d37798cc1c3d118c76b22f98d19b0c3e"
+    ],
+    ".aidlc/aidlc-common/stages/initialization/workspace-scaffold.md": [
+      "sha256:8457f48274004611b09532188b92a0f57e6426ab5dc16fcf9e64bf449ec99a0a",
+      "sha256:8b98fd2a74a71120b8e75c73a1cb797c88423e112b100f894a632fcbf491a640",
+      "sha256:a967b9c109b5ce11b94136f58dcabc67c43bc498f39439b8983fd150e70023d7",
+      "sha256:b194bfd91e7977aef94c6d4b3d80f533e3dc67191d75261d0e4ffdd445b7d00e",
+      "sha256:b4221d3be1e58340b1c69241d05d7258d18ece14f1f7a8c58b51a716c2d7b815",
+      "sha256:d0b73facfcb1a74dc933c6f2b8c4e714eab9fdcbcca41d23968372e2aadb641a",
+      "sha256:d5633354c740ab21d6805acb7ba3059c69d6302692623e69857203ebd1d07445",
+      "sha256:d5baa44abdc8327e6683484c399c31bb333e3c665c64df992265761cf1aacec2",
+      "sha256:f377241427a4a68d3eefcd9dad775a55e4ba2d1bae8801c25cb1de716584bebe"
+    ],
+    ".aidlc/hooks/aidlc-continue-workflow.ts": [
+      "sha256:12c23a9586ece69b24d67d7f2f8631c003387170849249619260ff13d40fdffc",
+      "sha256:2bd2ea9727a878385c91a0215fc279a8db37088eab32a04136056d96707c108b",
+      "sha256:36c888de1ff02ab28072a9f2f3a784a430b90079233c41000ed7b16c0dcbc78d",
+      "sha256:404afb6bcf02fdeb6ce819a62fa0511087d4ae80979aeebcdb8d7de8940ff095",
+      "sha256:43e7d83a3f441705c9b6a196975f22f99aa77eeb53d22b691dfca195a991bd36",
+      "sha256:690cef095212f870a40109a5fa3260d21bf3516ae58b00b02b5c6685ae3cc252",
+      "sha256:74c61bb966f091481459fe6c65152fda26ab29117f9f1b89822b7f4c25a90bbc",
+      "sha256:80e31662d248fe7b9090151fa51ea6391e721ccde6098a247e8ddfc309aaf02a",
+      "sha256:bc1d67e265068bb07d15369ca82e5951f935c4fd1a17c348d796d2f51170b4ea",
+      "sha256:e670b3949d0462505e0c9734b2084ec30c4c7de29b16a9a54ee3295116450886",
+      "sha256:ef33bd51e202beee787005305d423f683228547be05b087cf4d97e36796d4ffc"
+    ],
+    ".aidlc/hooks/aidlc-deliver-stage-rules.ts": [
+      "sha256:008a1bad8843539c71e9ccad52255ea2d1111509132fc3774f2e71435c3610bf",
+      "sha256:1da072d06040a5f34505d9065a336414ce79dedb79c551c7edc98a853b972809",
+      "sha256:3e1d3756d93a17dba76d00286a928c8b1498ebad4f07bcc47eca88d6ef68af33",
+      "sha256:61e532cf1d0e9392c8078e90ba9c978f4f5c060758a97a914290bc920003c303"
+    ],
+    ".aidlc/hooks/aidlc-fold-usage.ts": [
+      "sha256:4dbcbac5ce9ce4add41f5d09d1ce6c6f75552cee0f593fb1bc4ba99d529bee93",
+      "sha256:7777a270c2ec1d1683e0200b2f577f1d62a7b424bad5139cf69027e6a524fa38",
+      "sha256:d19c78f3662dd3cdccf462e156cd00b7f1ff42c1be69c04d867331d1a5ae1f54",
+      "sha256:fbbf2954aabbec80741b8d09e1ddf44e150864311bc116b4128e87a18e34eb8e"
+    ],
+    ".aidlc/hooks/aidlc-log-subagent.ts": [
+      "sha256:48c601f989bf047c44a1254634759aca5cc894711df293460ae7e9dea5569b0c",
+      "sha256:efec352a0eeb2e67f70a5e86f0ce93c62da39181a5648a55b8fe2f9c3ed525f9",
+      "sha256:f6ec8d889ff148e180580354fd107926d4c0671f0666a03092f4cbff7fd79313"
+    ],
+    ".aidlc/hooks/aidlc-plan-approval-guard.ts": [
+      "sha256:68a5d611a391139f9fed5c73921f69cec20a70657ded92917d7e92ee3adafd8c",
+      "sha256:7aa90cc151884d39e2b09fccc024998641f6855f70eeb4942f90cc91f7dc904a",
+      "sha256:809d2e6ccb77f72afddc78a70d83ff6e73f29f6acb941fc50f5c05e1d60836e6",
+      "sha256:9687b5291ffcf933f2e16e2dd4cadb0db98637e1294cf2f7110f5d3fccfc7e6e",
+      "sha256:a3a5a7e1d113bff47c14e93a346250977adb53303d1890d117cb5fd32ec683d1"
+    ],
+    ".aidlc/hooks/aidlc-record-human-turn.ts": [
+      "sha256:126596639b31383be93b951cc5da2f7d2441d867d1e4154009c6a249d6fb7046",
+      "sha256:1863cd19d2e10031fafd5d6a322863e46a4697b54f59f46fd4f7d343ec6056c7",
+      "sha256:3615033b37181ae24647943f09c07f80f35034e9627165b27ad792bf06faf9bd",
+      "sha256:f8f452332e7e0029744e8157f8ec7c33d982ae48e493cb449cc12e8643a01c36"
+    ],
+    ".aidlc/hooks/aidlc-review-freeze.ts": [
+      "sha256:1b05b40dbd7dbb47dd5cb8826f5a8aa2fb851d6d49c8b74913542719d79609de",
+      "sha256:1f0ceb5b556d879437697e63806afc8d27938a48193a69b38248abb686c0b296",
+      "sha256:49bdb43e5ce4270ad83367d7dbf8160c9149a4f987cf3ddebae15f21c43ec36b",
+      "sha256:55ae63852bc2b75b0b4c3d8c6fc727d32fe97366d4a5fa825b6283423fb480c9",
+      "sha256:cd89adbf11cfc15bb9137fcf00f45079ae063ab05fb9712ef422b0e04818a9ed",
+      "sha256:d172e04d4b06b37a7c688f886ad2fcf625b409b964b6dcf96e1a8ae0bb50bb5e",
+      "sha256:e3cd31ffcd9cabe3927999a6618ad0b00b97f39b36639255e7fa28758676dc63",
+      "sha256:e3fb3f61d5c5e23ed4d1b94f5365b3515224cb8ae39098b4a296d8e36167faf0"
+    ],
+    ".aidlc/hooks/aidlc-reviewer-scope.ts": [
+      "sha256:053b29bf76c5226f65445249f1455580db129b483cfa52e8f0966ecba6b32e28",
+      "sha256:3dab9d7bbf68ecbf72e91ff67812497205a72bd429bcf8ca59cc591d77f993b4",
+      "sha256:4f79c5e13bfef3a2bb2a4fbab12bb6a55331dc901d323b9ad6fea98a1a67d0fc",
+      "sha256:7159c1e3ce3b4e64e61cbd7c8c758e22a1c8ccc11474b8513307924e425d2277",
+      "sha256:b4ef0550761ce6c946941153b98d50c825ef6a4640820db2d69dcf5b25b548af",
+      "sha256:c0457941e0c72f577a29dba2cb6b51584e06930c9d76736c50a3c663853ecdac",
+      "sha256:d7d0e771365de47f4a5f2fcfa01f98c8deefaee1d0edd4d4ddc33304dff9f65e",
+      "sha256:eecb146049ba380d3542363b81e6af3c6a3842c0707749ff190375db6b6dc8e7"
+    ],
+    ".aidlc/hooks/aidlc-run-sensors.ts": [
+      "sha256:13ff56b00bea552772a0469f7f1d1718d2d7b3cb8ce1edd5962b02cb9f1d96f2",
+      "sha256:40d529efceee4e49d7d5d49953279c05c3aea91a5ff590175d5b7622f6410010",
+      "sha256:7c2e349886dacf0ba634d5ca077779d130db3b6e015e3604d205385e8123e184"
+    ],
+    ".aidlc/hooks/aidlc-session-end.ts": [
+      "sha256:3627f42c32e106fb5aa7743dc08669207e0c12f9348a1dd337fdc0ae30c65307",
+      "sha256:594d8a0d66623b4a995492e72ffd97a62f3676fd785a741bb2716f79aaf59bcc",
+      "sha256:6010393be62d12f99f349f9a8783ff44993a9e5f418f5c884b1e1bc7b8fbe83c",
+      "sha256:ee06d19ac35b0940a1f28d6f88340dc70266c1b859298b6a0f3750fc2f769fe8"
+    ],
+    ".aidlc/hooks/aidlc-session-start.ts": [
+      "sha256:2a282dcf6199857e9ed769c4ed415c99f917e789ff04b222539fbb8ac8b2f88b",
+      "sha256:2d5baa7e46c99d08ac899158a2a5084abe1bae3b22425c2a19a5f3acda3e356a",
+      "sha256:561997537c80b0cf9e2a870848cfc644970dabdd2a32f7450cee17d7fcf1b782",
+      "sha256:6bd5174a8782f49a02758404702f248223f04c3541c9f8d6334983b60208e373",
+      "sha256:73762d8ea859aaeaf311687905fc286b41b08ca04862473137295e6a68ee966b",
+      "sha256:980ce7d23923b49262883e6d2f1849a695591b91d390deb17d074034abce84ba",
+      "sha256:a924b519dfaf892dc5ab5a1af551d404015d250f8b09bffb06950b2df2fef72b",
+      "sha256:badcf0480c7d42d2c7f6a7a1c7b8f6afd5faa57062a373eeb6ad5878f7e65842",
+      "sha256:cb0cdbec4e67222f000bdf20b34130aac9548802d7e53ac65b0a95f22271b9d7",
+      "sha256:f916db841a5399b07ac6ebeb2f924aa1c51bdbb3da880ff20af5067c405b2c6e"
+    ],
+    ".aidlc/hooks/aidlc-state-transition-guard.ts": [
+      "sha256:15db2bf3cdc7b0bf4ccfa64ab73b169a5aa0cf840a9eade314163f28151566ae",
+      "sha256:371c6001f9be91ed4331d6b7e75068e5d1cf1185ae52ec7eb44987f0ffc9702e",
+      "sha256:4bb1f891a97eb017af8c67a70932ab7eefc5f1684bc8b295f1b496e7cc9b16c4",
+      "sha256:8cc76400f4a95562c2ec48f56a4c82224fc4ea4495a31d09fea0c7a816237e0c",
+      "sha256:92055d8721644290a65dc6cdd52fcf09390feb27f7daea831b3053b21a8b7304",
+      "sha256:c0bddd782a12cb4aab7d6a9f4140607e872f1ba08bba03d323734dd478e24c9c"
+    ],
+    ".aidlc/hooks/aidlc-sync-workflow-state.ts": [
+      "sha256:127e43d23bd8ff28d3e6db9d6e516749de65ca0d17d92fe52c713fdd747c948b"
+    ],
+    ".aidlc/hooks/aidlc-validate-state.ts": [
+      "sha256:0a3614632a286c4bcae7e3eebff2cb06f751607222e5980979c52fe31c05d125",
+      "sha256:10e3b701c6e00615733097dfd16469fe5dc5d6e43210ce09269a03de041e7a95",
+      "sha256:79f5a9d08cc99afd13ff236ffc96ee4381e19cae0b113a7a77d77de9da7a7b26"
+    ],
+    ".aidlc/hooks/aidlc-write-audit-log.ts": [
+      "sha256:07535390198f476efb744e0e76781f40cbca9826c57147286224104ab2d1523f",
+      "sha256:a86a53ee7bc8921c3cb39acb3d7babcbe47c1f8e4e39720c3bed0ca3343a16cc",
+      "sha256:b6b6df63a154f6a0c7b7bd2473212d419955bf14adfd32a7989368440520eed7"
+    ],
+    ".aidlc/hooks/review-freeze-command.ts": [
+      "sha256:9c82f05ec41a72f7e182f79d381d2320a01b5b22df24e0b1d1ff8669be793f1d",
+      "sha256:ef85d009280c2dde17ea61b9cd8fc1cc9d44a44eff15e08b0048c19877ba2cdf"
+    ],
+    ".aidlc/knowledge/aidlc-architecture-reviewer-agent/reviewing.md": [
+      "sha256:162d384962ab8724c9c05479d70f5e525fe93cf27154ba4d56602701f4fe2e25",
+      "sha256:62bf1a5ddbcff9b059bbde4631dc540a527dbc727812eabc51e1d749ad341a24",
+      "sha256:802a519d3a153c3fac994f4b01d68f659f1dbbe75656a1d9d6d5ffefef5bf480",
+      "sha256:b41f68aa5cf60dfc9a5b9c3a1560af12d16fb96a6526b23bb609912760d5d018"
+    ],
+    ".aidlc/knowledge/aidlc-delivery-agent/workflow-planning-guide.md": [
+      "sha256:3ebc912b41d7ea41d443cf2879c8cadbdcbccda777e80ffb8ff70b1d946fdcc9",
+      "sha256:4cf9e5dd824ff818a66a6832b84a7c380ffbd6c19bc5d26fc951b26b4916af1b",
+      "sha256:efe950589fa349e135b3cfdde3e65cedf5927bec92d185466c7b68e939f80462"
+    ],
+    ".aidlc/knowledge/aidlc-developer-agent/code-analysis-guide.md": [
+      "sha256:9a277562315b9cd01e8f1bd99c432ffcae1a0467c6914cdcb7bca74f0a39e56f"
+    ],
+    ".aidlc/knowledge/aidlc-developer-agent/code-generation-guide.md": [
+      "sha256:d893013765635c374eeffd3d901a380048a61c0be9538a1411a7173bdf28125c"
+    ],
+    ".aidlc/knowledge/aidlc-devsecops-agent/nfr-requirements-guide.md": [
+      "sha256:16d99282fa44c965192d26ca3b8639c448e4a08bacec9f13a9eb86344c58c193"
+    ],
+    ".aidlc/knowledge/aidlc-operations-agent/nfr-performance-guide.md": [
+      "sha256:bad8292569ef5f2a4f8165d13c363ea4bdbf0293718515b7b9d030b5074ba9a1"
+    ],
+    ".aidlc/knowledge/aidlc-product-agent/functional-design-guide.md": [
+      "sha256:5dded65b9023fa835a399fabb5587133abe2286421366fb72f09ee8c33e8b1ff",
+      "sha256:a71ba14528c4095f866425c807bcffec4fe285aeff312c40722c1922a1d5d591"
+    ],
+    ".aidlc/knowledge/aidlc-product-agent/product-guide.md": [
+      "sha256:d7466ca5d5dc23684b56b7c966256392dab3a73563d7c82396f7944f3e45384f"
+    ],
+    ".aidlc/knowledge/aidlc-product-agent/requirements-guide.md": [
+      "sha256:cda16cdaac57be8d2303062cacafce846fbb0e19d66273c683af0a70e9ec2173"
+    ],
+    ".aidlc/knowledge/aidlc-product-lead-agent/reviewing.md": [
+      "sha256:06547a2717b140abc0c5e5b13c33dbb9b1f12b93c9ba503d57a418ddf2e38dbb",
+      "sha256:d8524c5046ecb6140908fc5acde049abee1fc991b91f0bcec0580ae8a890c2a6",
+      "sha256:f7576a27f1bcc462ec2a09c9ad6a6945a1ea05f39d11f0c39c30016c9e034c85"
+    ],
+    ".aidlc/knowledge/aidlc-quality-agent/test-strategy-patterns.md": [
+      "sha256:e840aeb913f8f9e45a87a7246c9bf697314c940c6fdb0c1af3cb59c0b7166f7e"
+    ],
+    ".aidlc/knowledge/aidlc-quality-agent/testing-guide.md": [
+      "sha256:af45291ed21f530cd42469104ee85c0920305288a6f222c03e65582c631baecc"
+    ],
+    ".aidlc/knowledge/aidlc-shared/ai-dlc-principles.md": [
+      "sha256:170f6f2d3d0a295235d329f36424ccc283732072581bfa4fae42cbc439a0ca45",
+      "sha256:544cb9977f47aaea11c4d838293646f8171bc1a442c33e73180daa5904c67816"
+    ],
+    ".aidlc/knowledge/aidlc-shared/brownfield.md": [
+      "sha256:9fe4d24392a39f5edad08bf5b17d3aec4c9ae03304edf418a4e7d1716d91dcab"
+    ],
+    ".aidlc/knowledge/aidlc-shared/memory-template.md": [
+      "sha256:10d9559bb7a90c4d4746b96938361772b693ca16673f02ce7b6c1be69624fc66",
+      "sha256:a9c770481f2660b3efa92538df41f75f66150bf55d571f150bf0ce6fe2f624a4"
+    ],
+    ".aidlc/knowledge/aidlc-shared/rules-reading.md": [
+      "sha256:1c932063a0108e44e70b7290ceb9c8f5eb16f5176e22f49af73dd1d49715e062",
+      "sha256:2456dcebb07d3fbcfcfc17f8db777bbe13daa99fcbfb6db04e0f7d3009a56a7d",
+      "sha256:b6b9bc02f7b4706102650330a9aa78076337a0ed65700a788d7000a90a7c0e39",
+      "sha256:e89364d9b82c48d297d9364481387731d500780585795b922e5635cc412a4bc1"
+    ],
+    ".aidlc/knowledge/aidlc-shared/verification.md": [
+      "sha256:33533a6e0d1e53320d9430bbd5b61b23b3120aa3b65af0f8d53fc292ec245eda",
+      "sha256:394f50345a8ba04b17e2183669843b5baa687ff2992289bdd353f04b5d0bb849",
+      "sha256:d51ab589c5d687f93dc41db73e658cd68f3084c889a95150b2f3d54e1a75a698"
+    ],
+    ".aidlc/scopes/aidlc-bugfix.md": [
+      "sha256:4da8a68eceaa7baab5565307b5e157d7deab2f7de86196414396971e5a0843dc",
+      "sha256:9e4f674a7081ee10a2eba6164a644ec9952c33ca65675bd647d846cbde5ecd8f",
+      "sha256:c70d097c4a13483b0b04921a7f1d260762aa7657b2b6df86d95432fd01d32def",
+      "sha256:dc4bf0c364eec76cdfff95dfa8d871158778c44349a132d7a4d052a61745c94d"
+    ],
+    ".aidlc/scopes/aidlc-classic.md": [
+      "sha256:26137b9f8043639753f036055727afd8b6891f395d20505a4d6affb78450bdae"
+    ],
+    ".aidlc/scopes/aidlc-enterprise.md": [
+      "sha256:38ee0c9c6808549b31f7f90683077fd219effd8a69fe150c2ae103bf553059f9",
+      "sha256:dd7b8d1f055b886dfe123f20824528414a8ce188ca40bda92ef56d64a62d3351"
+    ],
+    ".aidlc/scopes/aidlc-express.md": [
+      "sha256:de1857e9e62061d7c4c75564644c45fa950266d3472f4f88c318e07091f411c6"
+    ],
+    ".aidlc/scopes/aidlc-feature.md": [
+      "sha256:7a6e7e6759dd522d4c65900393ff6307e54de4056983181a22fd251ef8b5c0c3",
+      "sha256:887068925b48090c81f87ec3b7fd427f7ded7441a200bd812008c0fa10950c1a",
+      "sha256:de390ee4950657195e3399429c922135cc757c227aca325815e46bf5e8861e11"
+    ],
+    ".aidlc/scopes/aidlc-infra.md": [
+      "sha256:46bfe366de36102a84dd5fe4e8862bad2a53e5fcbfc38b0cb4202a6c25d6d3aa",
+      "sha256:67d3b3bc494218eaef78eed6aef1b68d428705087108f329d28bd2811e17e409"
+    ],
+    ".aidlc/scopes/aidlc-mvp.md": [
+      "sha256:82cb88b7a099ce62b1d79111f0df95f13ae2dfe41c55f71e2ea9e7615e61e78f"
+    ],
+    ".aidlc/scopes/aidlc-poc.md": [
+      "sha256:2692501b02931eeec031f9c4ecf0b48093551cc8773771794d9b3b4e18de36b8",
+      "sha256:38f779e8395824a71531a086c36d0539cdfbf7e88fe41f6f776a2ab7ed5de8e8",
+      "sha256:bda1abc2b8127cdd05de4c8b85f29729165ede54adbb67e873a4ab3115a2c917"
+    ],
+    ".aidlc/scopes/aidlc-refactor.md": [
+      "sha256:46b334d28f93c8cbff890d5eca6eba8aad9327209f1c1e79cae4adb6a42dbee4",
+      "sha256:7e3961c3077b5c6d4d1047932487b48a1df1c2309d6a0d736cbb4293d1a2b16c"
+    ],
+    ".aidlc/scopes/aidlc-security-patch.md": [
+      "sha256:afa2ae45df6d3bb98e12c4e1218dc8b303978fa6b4598bf5002d71b1534ef293",
+      "sha256:b25a8f694c32e3ce64dd73d65f0acd5017863f788551d62b73e75ae6278dd7d6",
+      "sha256:b95368d1285d5f97de584fba3d8803595937cd99917b411850836d33bfc3277b"
+    ],
+    ".aidlc/scopes/aidlc-workshop.md": [
+      "sha256:1d5b17aba492bba2291983e5d2835fa2ba849d08f134e9e6559e479c3e8c3134",
+      "sha256:699418103741d845ed7533aeb6ef46ebb06f1e36f2764174199280587cdadd67",
+      "sha256:72ae1dad67370c076b8ddac4fa09d8f8953b90c82a5fc050f57011fc7b5c288c"
+    ],
+    ".aidlc/skills/aidlc/question-rendering.md": [
+      "sha256:18a0ce1d7a0087f83dcf223e19c84c534f50625a6b7085412394a0dbb808d48e",
+      "sha256:5b626d7d2d24397657183793bdd6e0a237fb517dfa3fe14b2c485d4f57e5cd07",
+      "sha256:c82b6d2f318e7a13f3d86d5f4f28c39ce94a7e60a1cb5368941e5d415fce50d4",
+      "sha256:e477eef04a7d80b3d876ccdf1a8b5d0185d5109c91a57000080a222501f80b1c"
+    ],
+    ".aidlc/tools/aidlc-artifact-resolution.ts": [
+      "sha256:a2bdcb1fe49544e7892222a33c223476ddd290060a8be3dce9c9ce4c00b4ad45",
+      "sha256:c46d53aef12ca436dd3a423ce74bcaeadac1cb02c17fa8628cc60d28833f9cb1"
+    ],
+    ".aidlc/tools/aidlc-artifact-vocabulary.ts": [
+      "sha256:15934fa250d33bce29e8de773b60d683da651f2c6010a4d7d623f245d3b50d50"
+    ],
+    ".aidlc/tools/aidlc-audit.ts": [
+      "sha256:0540471e22075fdb9640b0d9772f54cef7597a3024f6fe1f7b7a21839e2aa948",
+      "sha256:2b6d01d02f688192fe9defebd1b4b568b5988b700e9611b6286bd80ab8fa50d0",
+      "sha256:2e741a0c0df06db42368b06322c8adb1a0179ea5e5be18c8e5f758dab1a2a7c8",
+      "sha256:420ab8899bc155113ef2409de46ebe0a0c9bee25b50e50050d48a4e625eb79fa",
+      "sha256:488377c7f4b68599fee31549f399b2ac8e95bc65640747c9c8eef8c978523894",
+      "sha256:77f18d992ecd2bbe154e8842b1bb2c84b48b83c532175123fdcd3e869b537e6b",
+      "sha256:80487fa51480d6d8c6cdf7377f8e9e0257e00ac2fe6b803c3815730d18cb8972",
+      "sha256:9483965dda464f6c7535da36b24300af47b3effffc08ba63605e944ab5c63868",
+      "sha256:96c9823746d7d765cec2dac60b6d41818cf03d8c9a1e86ef2c8f224e40ff6b94",
+      "sha256:ace7327885c08eebb4f2dd91cf015af5eded9cd0855633d72e27f24db6d19e70",
+      "sha256:b12822ebb2a8c415b09de82b7a4c1ae5da749e76c4a5b72a574aa3dad045d8f9",
+      "sha256:b94edab24adb28671177756aa770fa3017ba41667166ee27e2272a7d039c1988",
+      "sha256:c7f2702900db4e87c4379b89d1caa9dbd590be1921d2fccac721e85ac48db129",
+      "sha256:eabc5c1cfd3a0e28f78edbad0b2bf2d34fb9b84d14031bc0d98d747559f9eb3f",
+      "sha256:ed41a6938038b7b7bdcc67d48860d75a57ec62b9e3e78b974486544b09fb18be",
+      "sha256:f6fb76d92d89e663db3a45971d263df755ca41bb8db541235d135a1c16cafcec",
+      "sha256:fbe9a01c961b80c7d2b73d0fe21879c9565b5919850096e46f8c8aff0963852c"
+    ],
+    ".aidlc/tools/aidlc-bolt.ts": [
+      "sha256:286226b24edafda3e2b7d1db563a9dc46a7aab03b7e930a4703aaba0cea3e5b8",
+      "sha256:877d2440c11f151178b70ff91efa4cb573e3e037a352aba4418215f740916525",
+      "sha256:b5a6929c520e9373117a648691dfe07d2fd92e02fa670f8294e2d7efaad07f24",
+      "sha256:ca88170318e2d11e4ac86ccb8ea9c070a2dc12076a3d86789cbaecff9d082c48",
+      "sha256:e3d9f52f4d6600c7b435167470506bff0ee85cbad9376e474046db6007e84913"
+    ],
+    ".aidlc/tools/aidlc-directive.ts": [
+      "sha256:07af95f77733e167153b5f9fa92ed2daf8cee4c94d821e92caec7b0f2b03ee82",
+      "sha256:0a560854f96c9d6755a50a1b69a0310ac592e1ab353c0704ad17043b56d7b925",
+      "sha256:2650e25b62a447917fca836ffceaa1fe48175aff6f595d87d7d359d6f27d24ad",
+      "sha256:367e2c705c83a131a30b3e1d2f39156169d72ef443b7e6c6f6d89b5a78952ebd",
+      "sha256:38e93acd6de74da85dc4ad6d74a78c02e98f9a2391fcb26cce1babee5ad8dd65",
+      "sha256:3da51ea17be5d54c1d271f1075cb931608f8f0169065150186dd2727c1a6bd5a",
+      "sha256:4672ae881704b9b160d4b4a848dd18d5712a20d622ed4b72862057f927b4da80",
+      "sha256:4c534b5396cbd04b9402bfa7009b71940ec7a042d2165177b093994ba8f284d5",
+      "sha256:7184e7885e0286f9065665e87a160b08877b6fe609dbc768b9ab0b62d7b32daa",
+      "sha256:740ffcebfa6c4c91879ace0325712a1d2901efe5bc963e38abd8ac920b9d9774",
+      "sha256:82026bd0df1753df027371deced7d9b5a04d4c160026d6cf7445d9964a226b93",
+      "sha256:a2f0a6c58edf726773c318552ba536da943e5aef9cd3e0255ec71be15e531a32",
+      "sha256:bf1f45281dfdaac94de1758bdc7e66c38f769c9dd7b38027695deac59054f8bf",
+      "sha256:c331de5406beff208bbe4479149ae11a2b0fe1d7904917fe0716e7c7272eb679",
+      "sha256:c9386225a75012684526efded327f7a4c1d632818c3915189c458c111432d7dc",
+      "sha256:c9ff604a7c72e7d2160095cbbc1760e715d92f5afb6277feb017fbc72086bca2",
+      "sha256:dc2f5829d1a0815ebacf7d2b76f6a2bc563ff0f9a1c3d7d9729940bf0c630d1a",
+      "sha256:e80201951ec6004f024af247e4983c0c9b21638318280f25194fcf507a94f693",
+      "sha256:eb5e1b36b8376a0c52e4d4cea842eb6f45d87327b280b77c70e49e60e7ccbe6d",
+      "sha256:fa88393f00b0c2fcd3988f65a66abfeb216e02e2184e7812593d5940e034dbdc"
+    ],
+    ".aidlc/tools/aidlc-doctor-bundle.ts": [
+      "sha256:024ad764a8de186787428a819b2444a68b0e79ff55cd1b64870e684e35e6364a",
+      "sha256:0be98678a168bba365b0e302d8257049e8513035eaaf9cdd1e9344a3324ffdcf",
+      "sha256:54f6cbac2356cd7a25ead74edcadd2ab4e6029329d20876b4c0d9a7b4c37d317",
+      "sha256:743ddae190f0c4e6f031a1f2b8c67839028caffab03db23f1e62740d92162c78",
+      "sha256:764ff4602779cc8d746592fe7ed14e81549be050f0e8636c8130d54b4c8cc74c",
+      "sha256:8a3c2d8ecc134806b1fa996ffa6d567fde028aa45f5a55874fc8f25054371883",
+      "sha256:a0d204612536b693f448e7b1ff4a651afc8f040f6e112b876c2415b893fa4a56",
+      "sha256:f0ae4efe1f1ff1e68cc02b3272d8f28d08718f59d1e7db69bd8fa2951bc69002",
+      "sha256:fd9eb0ea6b384eb1d7a50e79b8e21b6d097e50d79edcd1be923098f87e93dd70"
+    ],
+    ".aidlc/tools/aidlc-documentkb-schema.ts": [
+      "sha256:49183f8f24e4c30031fe32e58aedb0f373ea120faa568fb15e2c702b95e32858",
+      "sha256:bd820dc546aaa0a78dd02d48b459046b871672820d8603781749b93a675ef8b7"
+    ],
+    ".aidlc/tools/aidlc-graph.ts": [
+      "sha256:1ffb7f305ec57f9bfda85fabfc24ad7c94375b8fee67faadf533f1de595af5e6",
+      "sha256:24192624ec65621217a5b561e0f8a2aaa179a7a554842c7f46f58ba5c4ae76be",
+      "sha256:2646d4e63f2b2f7495beedd117c552c26fb9688bff01457ae3e1aa16b7df9f03",
+      "sha256:3081623491531f989228bcaca41f369c2381f7802d33af684622334fff42bfa0",
+      "sha256:3bd2fb13ac02f3a75d7f096036aaca61311d5e51c40fa3f14891605645318ff8",
+      "sha256:3fd3d0135281dbff6aa69a0c1d195cb73cbfd27ffa5534c76dac08ab82f3b283",
+      "sha256:5d5ae048d5952a39e6b48b0575a01983269c88da812a1d9bdb448fe1eddd1056",
+      "sha256:859746e63222afceac1e901d72ab09a4fcd346d22dcbe3e78388cb54a8c89e61",
+      "sha256:9b090b33dfc9296782a1b91570f6a82aa1d1a5216dbc4ba3da8b72a9c856a483",
+      "sha256:bd1e8f50b741705a036a6567a07849a602cb57edd635f4bda80c312706699d8d",
+      "sha256:c486f3488169a88f375cc82e9a608df0504e7c52e7095b2f199b373433d1d416",
+      "sha256:d0d9a375530dc6c015b43cd08ba296808d4c1c293fa5588e71867ec7ec23ee55",
+      "sha256:d95b63f4657df14cbe3d2c5926e671f3ccdf4e798c72b4f8a69125b6e46e2d8e",
+      "sha256:e6e318768c58feb4c590128b47202814e406870ea233c09841b99285de60670b",
+      "sha256:e73929fc67c8e2a3934b222a74c99a84021c002007e3b14793789931828eeed7"
+    ],
+    ".aidlc/tools/aidlc-includes.ts": [
+      "sha256:26367dbfc58be439e06f071abcce66f70f069aad8af2540b508db73f1e0a8bb2",
+      "sha256:b6293f71343b99bd58dedb7e8850fdeb6fa930a1d877c6115d857f39ff07afca",
+      "sha256:d6d0a43d562de0d5b3dfb956058800112852157341a9befe200c83238998c46c",
+      "sha256:fc75e85eb3221a37a97cc62f4b6d2a867a69e1b433f0a8f9f6a0d9d9fa348449"
+    ],
+    ".aidlc/tools/aidlc-jump.ts": [
+      "sha256:3e30bf5b3e687aafca5c89403b155f50fa10ea1296e6e1ceb13373700de918f6",
+      "sha256:6a389854ac545129c4482d27afea1a25a4e1b2f6a045977fcb951a6ff0b46724",
+      "sha256:6b75e875fdcfc5409f765c4c5f870670f062d60e1ffaddc7e94e3af161a3bf5c",
+      "sha256:a451bf6639478078fb1c7095c08fff5a3c5354745779f0bdb17433fd7283c338",
+      "sha256:bd1c34a26f374026a535ba3fe309a2ab6c321ca86976046a3404c036a28e95e7",
+      "sha256:f4a68c48b77c0c3d6a8545abf0dd2c5e9bfabf1f6c1c23471f14594a8b4382b8"
+    ],
+    ".aidlc/tools/aidlc-knowledge.ts": [
+      "sha256:1a9e08c43505fdf224fe6c6b75947937e0a668de34bf08695e651597a55f96fb",
+      "sha256:2483d278f66909d7fd2f8ae760359748b308097ba7fefc3be19970526ce53f02",
+      "sha256:3b9b803de0aaf1291e58d05cf46bfd865bd88143fc18c7f2c55265d52cd2ffc9",
+      "sha256:74c97a2895a2684ef48bcc6405ff394690e9a95dadc2af775602d22bec996c7b",
+      "sha256:7cd4d72933c4bbf77fddf50a28e4ef2a901605c09bcc78ae8b82257a96588293",
+      "sha256:86317d501f957f1639907c3b09063c44d6ea109b1265fdb08885190b92751e80",
+      "sha256:a270b664641c382782c4a137672f12e5d3ce189ff9fa435c24200748b1b8c6bc",
+      "sha256:b94976db6fb17c1bad64c889f414939264f104bc3020901bf63b916e6650e8d3"
+    ],
+    ".aidlc/tools/aidlc-learnings.ts": [
+      "sha256:3ffa44a9b22b277cb26fd4e26a3a576a107392a23dc475169f1090c7046217da",
+      "sha256:620e45853c17fc5c47f72bfd1fbc51b66f7f24327fd23043d73c28deb7816b3e",
+      "sha256:677d4eaa17b71aeed284788a16494e3db535048df5e2c56b02f8a96d0a7db6f8",
+      "sha256:d100ab93c5122f046fb74d0eb56e5a8fc0c1dcac73bd7b116e46ef91e5e01089",
+      "sha256:e99cbbd9349360cc5ce04a308fc0153eafe15d835ca3089cc3ce50f1b9697556"
+    ],
+    ".aidlc/tools/aidlc-lib.ts": [
+      "sha256:0824ecdf25977e9aaf9271fab20775ca58fa0c43d323689bfea0c5cd75e619ed",
+      "sha256:0a571a76a9dea9331df1b1c741f5b8aed3a153f6fc34b915b819c93a60dadfa1",
+      "sha256:128e9792a6fe4d9d9fef234fe7aa750ec6c9fd218508710a7967a574f2c1c614",
+      "sha256:12c10861cbc5701cf399d422a63e3be28a2fdf823589e16858bd0aaa48899932",
+      "sha256:168bdaf39493dab444925ad7070c4914d2b8aa8ad280d5179ee191ad86535999",
+      "sha256:171988cb73e657031d17e9e2d4a4e8bcfd4322e0f85aea8df9244837b80fe7ba",
+      "sha256:2027a580382e5b403ff0288de5334211d98c074c41370007039f6c6e5c094e7b",
+      "sha256:20f1ec0c4b297940cf2255d45f4c676ea9cbb7452ed2e458f7fd873f2a1221f9",
+      "sha256:22f942602e7a54cca57f98eb50edfb582a7778fd0547d5f8f3dd6565e1a13991",
+      "sha256:253f1f5787db622f98a7240227169dd64c628de1ab7a19429531b54bbd48e376",
+      "sha256:2561c234df27fd3d7ec21f8496a48ca68a1ff45702c647842fd69c21cbe10705",
+      "sha256:2b2959efc4fe98cc0b54eebd1184d3410ab035272829dc0124e85acaef8cafaf",
+      "sha256:2c3a8e78d73b427c58434460ee851c96e6576daab67e9f9bca37afdf457f9084",
+      "sha256:2e3f868be01e0182aa0d0a43922ac3a37908101b105161eb7f0dc0109aa14666",
+      "sha256:2e9eb09c5ed98ba052d379d916126386176ac7d8dbe7a0ab97c4fe5fdbcabf60",
+      "sha256:3b0ff3dda8abfbead8ff7e4a61b2ce334d1d3e78977995d1bd249668fc99db09",
+      "sha256:3dc21c79b3138c2f3073981e197b4ea66e65b3bcc2947dddbaaad6fc35af9c76",
+      "sha256:41122fee16834534fc15c71ffab2d3d327193640ba7dba76c2dbe686e9013c52",
+      "sha256:4120a87088c8346d3ee93da5112d173abdf69cab4663e58842238bb18c127bf5",
+      "sha256:49f8068495afed16008ee134c1870d81d3f814afd7a08b6051c2d33efbcc0464",
+      "sha256:4d57bf707a128a9ff4851c79aae114426121330c6d60a196f5b277082d061bea",
+      "sha256:4e03a90ae96123d4d69b74e12722136803951425033aacab967bb4d43b88e905",
+      "sha256:4ee322e60a2d0b57ed412e8c209c90571db1547f37fdeab592e1e42398277002",
+      "sha256:4f93d3661f01bfc4db5737422bb70f9f2850eb49e5276599488b0d26250cf52f",
+      "sha256:5657e22dea7f4cd5c8b82574dc6ad92c3726765c98f6e9cc66af62e775b1dd09",
+      "sha256:639b4542cdd88c93f2f509d1740d961ad28ad7abc2d530f47c4dc926745382e1",
+      "sha256:66a8addddf295d481221641d872308b2f51bf98149b613c7d3ddeeb48c2ef085",
+      "sha256:67566d20ed2a7a9a654ba86ac915341b1dadcf32476dfeee04d6fed2c08b8dcd",
+      "sha256:6773864ad58748af3447cb40d3e7ce09b74f973aa377250cf6ad6392f4ba3b10",
+      "sha256:690dfa4869b76c88c6c8bcd1134c8180614f1e380871249dc5318c56970d72f6",
+      "sha256:6d880240b0ee6d09b13b2c054d34d29077d71ea6f5f188920f1ab54c687a4f1a",
+      "sha256:71d37800efd76c6a421459cdcad5773dadbae6acc8068b37056f17c0da79a0fe",
+      "sha256:720599cfa888a74be1d6ef3e43995551819aadd2b7e1272c7f5eae788f5455e5",
+      "sha256:760d1bd93272f3ec3ffcd100d8bd286e010e978d4d6964c3298e674bf02c1509",
+      "sha256:7b4b3e99118a308af1c5ecb9feefa942aee1c524e90630d1418920549ef3cb87",
+      "sha256:7e4bc863d0e31a91ce374b3efbb76e5bc0ea1d1399f3d3c9b20901cf18ea6279",
+      "sha256:835ff15b4553fd3f22ed0a3659e8c34c8bb509a2ca3681051de9873be443334d",
+      "sha256:8736ebba2ee04c2282dcff7eeb131c88b8c5a17a25f9aa5d2c8be19cf465199b",
+      "sha256:885455cae48c7ad1f1f6c36d7accd3eb8f8003b36b47f0ebf0c6a561bee0226f",
+      "sha256:895c04733894e92a80551fe3b7bb755e18eb458e38b0394c87052c5243b9b9f7",
+      "sha256:89edc0f4356e0cc642fd47d679197d89b8bd6c6453ab452e27f97faa1c9b1be9",
+      "sha256:8dc1b9418701e572e380211b594c122d090caf5f832d9095b70a42e82c282c9a",
+      "sha256:8e6285aa04134baf61b634837ec78c4c077ee42a4ee675af70c2d6c41341c627",
+      "sha256:8e6ce67e9d049439a2ffe20875f7ac8b6cfa2c196531b4390696bc0839ef9af6",
+      "sha256:8f0359c9245483be97b867251b85b4247f31b7cdb9b7b83f1dcfdd3cff286615",
+      "sha256:952ffd4e2bbd54c1aee4ed346f7f3e07b6722559a5d1dc9175eea9f751b347f0",
+      "sha256:9c0ce66ccfd179fa0b0499a4bf07e8f889085278bfe097f007c62b49139e0978",
+      "sha256:a156df498cb8c96446cdb6d821c9928a179e7b1a6e274e3046f22f8ae506903d",
+      "sha256:b06b2dd5873abef0ab27fdacd4623db2fd6740aef3c80b67fdaee492dedd467c",
+      "sha256:b1c199850c54084d873b561c5c2ea29abd3aa3f1d03f86d29ad29fdf7f7f23c5",
+      "sha256:b25440f678915d8bb7f1ec3f94ce95043586176ee46aaf0d9c1dce73183081a5",
+      "sha256:ba4e2259cab97393279cf9c1c63da24d8fbf035cb153e009b41d3e0c8a78d97f",
+      "sha256:bbe7266c6e668cbb9365823775b5d772e151cc75342dd7297a9618678bd63842",
+      "sha256:bda7260e671c92d6a2ea0b997ec79d9a4dad778179bbe46a78e6ced0174e67aa",
+      "sha256:c05912969de5be11388874f8fcb8a0c5a28e12fe14e483672e16b42c04760888",
+      "sha256:c05bd70ca88dab4f1ece94e7659ba520038fef3aae6f5a2eab056890114dfc36",
+      "sha256:c1ba9bafd687b35a87502ae2396b8a3fa74ec7c497ce0a83815e3244456d26e9",
+      "sha256:c455b5e3aff3dc7c891fadb760fa5b276a53208b885a972f1f9204857a5d0fd9",
+      "sha256:c60c3245b970df76f313c87eb56feac038ae694774189ca7bc3646848bb8d74f",
+      "sha256:ceca4b3adef0aead33096f813b7c88d6f723d85dc41d6056b3fb8a73df5cae6e",
+      "sha256:d078f383800983433f0a288c77ca083f204904098a6296a42af57d31be8157ef",
+      "sha256:dc7536df1836bf7786281f7c2617b39c18f10042f07e48ad3764aabb9a57d2a7",
+      "sha256:def2b95fb0fc73b09a29e743452021996959ec5e0bbfe290900326403cb051b7",
+      "sha256:e0f6ad7872b2aba1ba4a888903aa8b80fa3fd1a7a18c9b0984988eccd37674c7",
+      "sha256:e4f273e6ce3a6a1b0e2c893776b8cdb8e5413c2530fa4e96289edb541c703d2b",
+      "sha256:f35f49fd5e2f2a28b2db595566379f2f7133a29ada5319e6a35a28d3b735ae13",
+      "sha256:f37db9b60639832ef324b7d0334d17db863c4f247daf8c63fc864ac37698dbba",
+      "sha256:f59225a9d5817934f05e2498116bd5e3dd1379b3049a1b4923c5aff93d827073",
+      "sha256:f5f65177aec6386a30be7de9937be7e9c00dd349bcc54877d907d4ca546e3810",
+      "sha256:fbc149b5c87599ba4cfc90ae0b7a9e7db3c29d1c97421aa63cf8c340c962ad91"
+    ],
+    ".aidlc/tools/aidlc-log.ts": [
+      "sha256:00e9ff7d4acb0671a69aa42f9a95a2c65107015f76949e7981394c0abc30350a",
+      "sha256:1678370c8d631a74b6b348cbd895ba7aec1d292cdc18cde15864c3d7e11b004a",
+      "sha256:216c5aab5272c4dd73d15e5e742a0b0c123ff29d91d2631265aa10280d062728",
+      "sha256:24ffdac0fb154351ca4647ea23902b3beac05c44f9264b8e2b50e5f245026ec4",
+      "sha256:259abc0eb32de871728ff7d0ffdcb9cd2f7dc803542ae9a970487d38a70d5bd5",
+      "sha256:35b6df8b7d65c21bf8271e2d76f098a753d5f0c044c202c2d752a6b8935dee35",
+      "sha256:57a8059df2a2080f67566aea19af9f5909e91215a098bb6314fe4addb1e70dad",
+      "sha256:57ec0760e593df8ddfba268d44a18fd3576b647c18f21cbca8959f194fbd9fa7",
+      "sha256:68c5bf63764bd3ea876cef828cb93a4c67b5053c06f417d43a872308715eee3b",
+      "sha256:6b2fc47cc42a988f7729e235564e7f5244552f645b4ca11c124365bdbaf9bfbe",
+      "sha256:6dac4dec145cb555dda0ce0dd0f53e3c595a9d910df51e3a9dac908a1c58bd11",
+      "sha256:6fc943f50570d74bd2792a3ebca2ad1d4f4e934b25650d64e6b9bfcc089b63de",
+      "sha256:7bbee59b3de2292c5705b2735bc68a3f4d193fb89ac8af498e1b39b09ffa09e0",
+      "sha256:80eb33f12fa7fb2569fb24078972ff48ca25813af89132bb85fb74639a47b944",
+      "sha256:85a57136ca4135924579ef20d7039240360f070e97063208542f7cd71f285eb3",
+      "sha256:9ad5ac2ff255f8059ba8b3b17b2a6d401fe9a686bfe66bd8248d32d76a645882",
+      "sha256:ac774c2979505afd296a01d8a916af20e9355453177e98b3fb976286c79e889c",
+      "sha256:aef4351aec9b79a6d1c7803eb2cd1755ca5defb69697843a77375e9b50cebd76",
+      "sha256:b4c7d539b6dcc9f79bced5e449e7bd8cb11d233fe53380fddd3aa14ae5e29999",
+      "sha256:b7dc3eca21153c75cc33dbb326181e80b32fd442cafc741db47ec312b6dcdad6",
+      "sha256:bd7d0d068662e293c50ec3e06b62a891ccbc7da56becb9ffbb19770355962376",
+      "sha256:c1260005a2a9a2b8531ad8f9b41c02b070a6e82ebf00b43f853a7fece8231e95",
+      "sha256:d7762e7aff8f412dc8c0c8d45779f0a4ac493f65deb7d165ba4c1515a8905cfc",
+      "sha256:e6bec265059bc246bf164ea14fd41e73ecaf59bec1a51b433764f7c4652a5fc8",
+      "sha256:ee1e7ce7bb1228004ea9aab012e251956c180268ce0f14ad680c89761c918437"
+    ],
+    ".aidlc/tools/aidlc-metrics.ts": [
+      "sha256:02c8281ebfbeae361f065f6380ba30b14e0d271be88c3d887aab10d293f8abd7",
+      "sha256:687a61cf87d742a1e5bb12da905bacfa55600ac98a47a9f1c635f9a95f319eff"
+    ],
+    ".aidlc/tools/aidlc-orchestrate.ts": [
+      "sha256:165ef9f3a31b91849ed37b846a80a2a7d822afbc2f3cdb298a56f8be9a15cf1b",
+      "sha256:1bbf5a66b9e3250a858e59ad4d4bf140c6cdb6f6e8033648c1cf9642b2325bc7",
+      "sha256:1c5b1ee742957a2f54c5832b20272e9c5b893c50ab4408e27cc73fc345445a7b",
+      "sha256:22e692a624598966fbf8520fe66a5717dcc639b3a146a0bf9194c0fdb825d83c",
+      "sha256:23976664f2827ef8a976f55412dea8f2b1e2dc228b203582dec89559f2fb1806",
+      "sha256:331c5994a69893d5b0d5622334fb2f3163b19214f0b72a55a739042b3a275c4b",
+      "sha256:3f28399925f9bd24e0ca0fa110c88037df03685847cbb947960f7e890cfd029c",
+      "sha256:40aeaed4434d7dbc060dc3c9c808aabda2d4ad4efd1c2b14d5f05cef7fd2f000",
+      "sha256:421ce904f75d60209ac24083bf6fca23c34e446a306aa2093721dc51a6b14656",
+      "sha256:47073e88fdaa9f33f51775d01ba01b043cfee08fb3aea10377e91fbf60fcbd63",
+      "sha256:4af73bdf77659c1e1e5f81faf3936b70a65f5a0f25af56612dc18f62086b73fb",
+      "sha256:4cc82356d8f8c68ba501ca3d860a2dd90a3a42852c1af3666a345cbef8a0a880",
+      "sha256:4ce95f65857327b42301ccac16c46b35156229b3425023e46206bd98b8bf1bc1",
+      "sha256:4fa05092d68bb5fc37374fa8960e1f04d16530faa1047362c716084ac3d788a5",
+      "sha256:53ee65fd6b2bfe643966fb95a44464c0c15e30fec1d29e27b34eb2577b4ee77e",
+      "sha256:57ab99e63d071b60c0e39f6b57817f2235e622963b0fdac8fd775cf1b2b739f6",
+      "sha256:581519ed4a1d58254b0ffbafd3520e446dde741cae21c4f3539ff8f2db765a22",
+      "sha256:59d8072a081d81e0394ed0a47f35c00c53a305e5de1f2692bb7ba71846fe641f",
+      "sha256:5a88ab6d6dc3cdd6005a99a4e6b3fa4b2fc3ffeb1ef2503827d17c79742e2270",
+      "sha256:5c2b43699879284eb7470d34f78bba4f37b9c37eb0e319dcef78814175651532",
+      "sha256:5d6a61d1988ed391521d4d95238a7be4966c7c77fa4dd1bd49451c4eb464c583",
+      "sha256:620ced3025c4f29deeec7e9f80d8a58ac10451dfef7201324fc641cebcd096b4",
+      "sha256:6d3f354caf5148dfbeab808bf626390974a08a43c13cc9d09f0dc55a63c55503",
+      "sha256:76d8245fe18c72b57d3ce7fb47d2527b1f0f4f637bead71cdee4155fa27b0e16",
+      "sha256:79c8ba5c38f9bbd118db20bbae2e9cf2ad5e14decf5afd6e01e64ef36c8aa2b4",
+      "sha256:7f6b56d23dbbddbb2aa170410721fb8e8b59c88bad0115ecb770ddf793517f39",
+      "sha256:899a879a99ad4d88d97055f35a48a1ecf57155ff40e2ded4be210ee9a026975f",
+      "sha256:8a9ff0eb7d1a4116ed8a7b9e99e2550189c5f240e359f5d9ae95c71317eedabc",
+      "sha256:8b974a460a3f78e13224f902812e153f5d113e1c5a6dc4a10de7a7b87aa76917",
+      "sha256:9d13c891c7be0a4b3ff5550bc47b6d68fbae6cb21770066c89e421ff73455f41",
+      "sha256:9ff294d782902919d8f46c25aeb29d1536c53da84e209b5913cc9ece0402d75a",
+      "sha256:a24af11eae9ab3f3a31c043794407fb9ccabfc6ffb502d005c9732acd9e2305e",
+      "sha256:a7aaf8ce0cbf3a9f79cf78188a97263481fefb8ab899340b834e65131d4bbe54",
+      "sha256:a95b152ff2ac0b35776211c4f35531de7fe3ccdfea360a6459f75349ae920c96",
+      "sha256:aa698ffcfc9b60a7270bd1ec1d50d6372f5655174766cb1aa1eb17d84243ddfe",
+      "sha256:af84c5da6b40cf5ddc277c8e5f067e1832f8ee453175b23c4caf0ffef4663582",
+      "sha256:afc00e502c1a59e95a48f43b469f7c10dce5e38dc20a036912f22fac30c10d93",
+      "sha256:b14b7328c021950775b0199694ef1318d62644effd7be25b819d3fd122a1fd4c",
+      "sha256:b1dfe9132418cda69afc3b9ab2309442a64a8edfaa6d7c24a6425af45526a0e8",
+      "sha256:b2479a121d56d3a80c41abedb46ba1d5be32b25c3c24a83eb877b083cb6a7bf0",
+      "sha256:b741e77690b6fbfd48022b354478d9ab699b2540abecade23cbdf21dcc45eba5",
+      "sha256:be0108773d2b14b16611cb1d77aa33659554610e4a64c20aa713bc9991794518",
+      "sha256:cbf8ad4ac2dec02ef14e2eb92a5855a03372e3c5c57ca87fab5016a80af49528",
+      "sha256:ccc817e66bfc4f911b26b1296bf453d96ac64ca4820cb27bd8eda96d7b483d01",
+      "sha256:cdcf347418cbec2c441ca611e1f2214fc64abc6f2d912de316cdfa4422c3068e",
+      "sha256:d2a1266e72b1aa85178214977dacd98e0b178a07dc34edf405e404489a626630",
+      "sha256:d4fc23d3161b4a675d92ecc36c18ddb191a66814dcc3b122b644071ebc89ca6d",
+      "sha256:dfb2aa25fc634bbc5973e21b58970687400b812079365e4766aba03939374a64",
+      "sha256:edb5f9e037fc7a8738630cba047c3ac36cd39179b92436e1dd0b756302123b3d",
+      "sha256:f10d340a403c898315bcc63d8b84b94b0adda597503cdb2d53b8ea3c722c530c",
+      "sha256:f2217b9abc9df7a33368aa7efccbd917622cd7298a042bdf8b4954298ab2c10c",
+      "sha256:f4b08a08701a75534bf124eb6c5bb4593f36c7d3f939f4c09186f226bc986b0b",
+      "sha256:fd84d36e34d375aee26757d48a42d5b002d6f0a8fb05a94e96d3a0ce4ef282c0",
+      "sha256:fef985a19a3c79d348f6058b87bf5c113d406150ee453b2a9f902b203b0bb54d"
+    ],
+    ".aidlc/tools/aidlc-plugin-build.ts": [
+      "sha256:61eb300da9dbd7963766051367536ca3c8daccc168738a01bc7642fa315628cc"
+    ],
+    ".aidlc/tools/aidlc-plugin-emit.ts": [
+      "sha256:1059beaa3ee60d39d62c9ad58b6d59c15117cfd12ca0eb15594c57ab7126e09d"
+    ],
+    ".aidlc/tools/aidlc-plugin-test.ts": [
+      "sha256:06d3e944d2d0f83caabed415c10d381fe00a054a981f31999c47d84fc0aa4fc3"
+    ],
+    ".aidlc/tools/aidlc-plugin-validate.ts": [
+      "sha256:8f24c1fc2d778bce76fbc5ff0234c4c43f5c50f9547a3b33b29b0a247513f03c"
+    ],
+    ".aidlc/tools/aidlc-review-brief.ts": [
+      "sha256:9e5829592cc05493299d25f956d8ce25ee9db9a69ace8fb27b4f210c545ce23d",
+      "sha256:a163f5616fdb9c6a7bf45a8ee748531f79b956515e733dfd0a7988070d16f7b2"
+    ],
+    ".aidlc/tools/aidlc-rule-schema.ts": [
+      "sha256:0ceb6ed00675fa990b5663d202c2943946b5538067c242479e5719889a457646",
+      "sha256:c5cfd6032933cfb976f57ed3c81ec57b0e764ea29f8eaaf5ed00388a3f8d6de1"
+    ],
+    ".aidlc/tools/aidlc-runner-gen.ts": [
+      "sha256:5dc239c696ec7f2fc128797f0639d3c05f841082f8566790fc07d703354b3fe1",
+      "sha256:6bf6262ba335fab8532378a9063219506303ced5ee0a516e32eca63725ea32b1",
+      "sha256:8215c8483e5eb4b7ec98f466b65cb9f98c157af9928ae61ad44173d989cb0a61",
+      "sha256:8d9966f2d6271faba1c0ee48b15506677f3bddb56ca631a1093e5565e9750d2c",
+      "sha256:928aa323460c4bfffcd5923743de8c8e4edadc593aff017822ccba83c2ec4dbe",
+      "sha256:933047c48f46a66036fd0504b90222329923f23d8d19dc0a249d06eeaa958fb4",
+      "sha256:d03790bd0071750420719e9d1eee6a25a2c0a2d498e5b0600ff292d2490e8be4",
+      "sha256:e0615916129c62b6b1e1cbc91724a303b4a064413d5e698c4d5abcbdd2a47565"
+    ],
+    ".aidlc/tools/aidlc-runtime.ts": [
+      "sha256:083eb9b69a34dbd85a4dfe0e1e931356d2ca3309edb725284428e84b29f7a5ea",
+      "sha256:3fbcb5942982d1f95d3f4eafc1717f254ddd3d474a3f11d7b6579a4b33a26621",
+      "sha256:683ade420f43cb12f7b0794dee4507e1faa1c513c96af427f5283430c9063029",
+      "sha256:7feb1b907dd6e8edaa1dbb6a424052a72bb9d9096947b3cb8941c5593f2b2240",
+      "sha256:931b184103f9aed804ac07a9c21b278ff9561387a5cf5e2b4a96ccb0f188f36f",
+      "sha256:e4a602ee935d10b01384222eb340d265441ef094fd3d51773ed8ef40bf0bba83"
+    ],
+    ".aidlc/tools/aidlc-sensor-claim-sources.ts": [
+      "sha256:229baba277490cec5f3f17a675b0eca772d9b1614aaa1a8270fbeb13860f14b4",
+      "sha256:4af3e04777d8605f97e45f3a28c26a603fe6ed1806c66d6f0f1c924c806b814b",
+      "sha256:5d2e5d670bf023e8b6ec1bad14a6a68521184f6a1f630c83b670346aa1ae1118",
+      "sha256:d120117fd758e5048d01e04eedc9a2cad8500302582ece1bcc0ab7f32d351621"
+    ],
+    ".aidlc/tools/aidlc-sensor-linter.ts": [
+      "sha256:63d4305fe00d88fa09962c59bde7a772c50bd862e3fc16bd294fb25afb1163f6",
+      "sha256:c2209125fb6aeeb127b8724152eb5db6cdef7167bba06ef04efdbcdbcf64d3c1",
+      "sha256:e8f8dbd4b6020c99fa41c736e4744d1b63f985f5fb7c80aa6772f1d75994041b"
+    ],
+    ".aidlc/tools/aidlc-sensor-required-sections.ts": [
+      "sha256:623bd29555957f7ffdd9ebc3ae5b4fe96dd808b44cdb129d8a3dac93d73a729e",
+      "sha256:c8fbc79db2900fb057b2dc9c15a9cea69edf0e470e6ef2d4de1b3da34c3321c0"
+    ],
+    ".aidlc/tools/aidlc-sensor-schema.ts": [
+      "sha256:019b1cc67f7a5a1e7b20fa8ddb212fe476ec56fda09c35662c9cd9a8500ac77e",
+      "sha256:972a42f459abcf2804c36ae7ee75e76553415b89ac4454f254aed37324071f7e"
+    ],
+    ".aidlc/tools/aidlc-sensor-traceability.ts": [
+      "sha256:0c46165c9d42a3eaa038ecae508408202f1ff8968ffc772461e90d8340bc71f4",
+      "sha256:90db9c179699bf5b43935f842aab3ad8b498822f372302e6572eb01eba57fb85"
+    ],
+    ".aidlc/tools/aidlc-sensor-type-check.ts": [
+      "sha256:41de75ab3645aac509676164a7b4adc0302f524fc5a05d573b48d577a59aafbc",
+      "sha256:96ad899c9c282a03c6a296d83d8a69988955329f6ac692ba2fc52a648c094e6b",
+      "sha256:9a6d97b327d23ad383e6875c4a5025700d04678ff7e837c317ca7a7e5ae3ebb0",
+      "sha256:ded8cbe0fb80b8c57290f1543d60eca1053af56e2b876cf8bdbad4323af03a3f"
+    ],
+    ".aidlc/tools/aidlc-sensor-upstream-coverage.ts": [
+      "sha256:788a7e28532f88053cccc6ca1efd1f9f0682b10f6e3d74f84930d4c2cf2fa939",
+      "sha256:e4c44675c42a97d2fb45a641feb936bffd8471e39ba737b24a673924f2155669"
+    ],
+    ".aidlc/tools/aidlc-sensor.ts": [
+      "sha256:0d040db045f580b416323d4acea8416d4849be66503b72e80a6bc61835e85581",
+      "sha256:a300a2c7340f998b2e09796050b67f255c6e0fc7890cba6c427d08cdcc5b813c",
+      "sha256:aa626361fb4d22f9607fd6f23ee29d62dd28adb38d5f75d31cba3f3fe2edae46",
+      "sha256:d848f5c607e4ab3b613d108d3a0a14d58db38abf0e309ad57e69a37d4189825a",
+      "sha256:d976d1eae9a61facdd9984c0330f26913ade7bc4b9dc6b2d8d8910ff51b8429e",
+      "sha256:dafe8142023a4a83a2c3090ac5c6218d0c0bac4c506f1a8ca37542624d4e5c39",
+      "sha256:e331988682aab7a5fea17495fcc3b32e1c463d0eada2d019acde277ce08e4335",
+      "sha256:e50dd7609a2068e72c2de4dcc80665a2b00be14bda2ff92651a486dd2010a744",
+      "sha256:f710875a0355e0443e562056ecc4c47241c49eaa2238c3b75c84af4717cb6eb8"
+    ],
+    ".aidlc/tools/aidlc-stage-schema.ts": [
+      "sha256:2ad7c55aabd1eb6005cc9bdbb10819bb50717037e140714b03df9bb3fd122f71",
+      "sha256:493def43e0d0f8f9158730e33321c6b1364d93b2b40c2693794994fa3eec5ba8",
+      "sha256:55ac579b6c386cb270a73a1888e1ade1029cd586cef409543f1fc3118d18cb9d",
+      "sha256:567a622a34b89660b25c5be81b59471f4bb0e5c366ab69d67dcbd0cf6fc9dc6d",
+      "sha256:764e81ec2c67cc04ffac55fdfda1dda043ddc42e6d659b7c245707d3ff05b155",
+      "sha256:94de9a80381b2e4e6325069e8c0dc607406332642a5877b461eb6c99803e06ed",
+      "sha256:b259a72af2d5dbc494ec6221d76ab92a590046b89b0b48f32962796dd0d7771f",
+      "sha256:bfe6125bb173bbe7020a6b4b0f65553bebd2d274383ea8bb5305a7fd1039e85e"
+    ],
+    ".aidlc/tools/aidlc-state.ts": [
+      "sha256:09b9562ed5cfb3e1008861753ff3011e27c81b56b1102f3cdcfb4c591fa02f0d",
+      "sha256:14067db24eef2d8f3ae32a7e99b908629da549c1faf2682243d3da1b6896314d",
+      "sha256:1444add17bf5458c1287222f044a3b5c5ddaf50a272592411d9e944ca58af236",
+      "sha256:16ba444a4d2d3f29d7a5c1682a9a5752322770c9d5ba0454d40bc9dba5120d02",
+      "sha256:1981b82d937bc379027a1515407ff1df4ed1357abb0228b1f9a93b6ea5eca2dc",
+      "sha256:23e51279b86106a6f95f6055e3827f9ada0ae9b06da4842c3b7a17c8def8acba",
+      "sha256:2465035ec4aa3d208431d2457d48db5e09a7229c8410b7fda4c175a45dce18be",
+      "sha256:2f956b0f7c54bc77f5ab6babff2f90b127f561069d2ef09a586b69db95236bb5",
+      "sha256:3587e1ff22ac3c2f6814fc2affa18ddb0dd723eb691e36a35699ba4c96778a21",
+      "sha256:38bc51413af24b955852bcfa8dd69b5153c893f828eaac3e9eb795562f553bfc",
+      "sha256:3b0500fbd719bee0c34cb8b2e11d51e587e86e5ac4821f577ec46073d316716a",
+      "sha256:449216b7fd66099b95e6e9eacf580721695e16eea8189ddae9ddb26c50de5f33",
+      "sha256:488ed6d14985a7f8be1d85913a47dabeaa63e9e193bc5fba0ea6fc91dc998a9c",
+      "sha256:68181b57f4399c8f254ad0b49d6f72fef4b7206d63ae77064a932b50cce15303",
+      "sha256:6d4488b95f26813f23a2c7051fd631f4ff88689af9801562805be8bf25d45fd1",
+      "sha256:818a31527dd27fd424fe5490f47b8cf51abb6a803d63decc4d016e6bac64f56d",
+      "sha256:82613c8bb0a305cd656e1dcc28bc25ee8fb4876fc4120dccb1db843b0c7712ee",
+      "sha256:8b7f3269e550635ac3d50423f6fb6e278d6edaae8c21e2358b9b9e8a8b8a7601",
+      "sha256:8c4e926fab08a2f731a32fca7d6548ba2077a92cd6fca667304fa076229c8ca3",
+      "sha256:8cf30c151adfb136b2659caca9afffe89d14a633ba1818c4bb214d6cce9e8966",
+      "sha256:8fe34f834632665eab37a06d77a59320b9083f52b7ec9c5e0fb0ed54027a70ac",
+      "sha256:90f9538dfb01c213a452ca3d87e21adf4b22135552685973ea2b43c694f9cc29",
+      "sha256:9fe60a12981f722eccddd32b231f316ea80c4144043823ade1e8b1063f30f3e9",
+      "sha256:a2043515f7afb2a8bcd18dae7609fb32585f4f76a7650a511c8be50701942e1d",
+      "sha256:a4fc2ea2fb132a86ca3c8d76c15c67f27057787d7604f69f26584bf4ff80e508",
+      "sha256:a8e7157cefb8859fd0650f8e141001a87079ca970668e86f0d24119049e43e4a",
+      "sha256:a9e27db4407e2531fd9ec279c90e8024fadc394e949ac2f590621cbc35a41a8d",
+      "sha256:ab61f9817726153ed69cb4c9cdf5e6d4ae0f72eddd0898eccaf52873b9e47ae3",
+      "sha256:b1f3533b45c783756e6d4ccee45f58ec9ed96e3178eb2c7825205bda70c8c16b",
+      "sha256:bb3f69aac59877826f329b9d74da4cf833402fd666c9236a5dec1859d60cf751",
+      "sha256:c279678f953291147339454eda2d0dc8d386a492357d0c8ad3be9978fa1d0482",
+      "sha256:c3da9be1bd28d5ebd29fcc96210ceb51fab803eda41bd04999da08bacb2f370f",
+      "sha256:c722c97700ae99c7859d14c9a5618242cc51f805772ebbb0bc65e9927e4db495",
+      "sha256:c7ef7cab6818446f256c31e124ff906816699448d87ec5cc11ae9e39cdd4d00e",
+      "sha256:d35ca40976005f16edc29ddaa20e36274fe78ddae3358c60aa31d1ba303a0835",
+      "sha256:e4029af2bd369f261cc4d0a855416596bf2cd661c645f2d040d435f64e79fa26",
+      "sha256:e4b58a56c154741ba7fadc83bb40858d9e0be1570337bf6f323c5c5587b1b474",
+      "sha256:f15f4986a8bae4ae3cd0de09835146c599d0895bc8123f8fa215d7bafef22ce6",
+      "sha256:f8be4b0d23eb742dfe34bc95e8a6f0d646ec3e25143792c017f11129f240f2bd"
+    ],
+    ".aidlc/tools/aidlc-steering.ts": [
+      "sha256:4362ccc0b4891082bb7e45059aa55944610cf978ba495bc31ec296eb67e52ba6",
+      "sha256:919087833f0fd50aeefb58f114579351f9cc54273b7c02570104e37a0b5441b5"
+    ],
+    ".aidlc/tools/aidlc-swarm.ts": [
+      "sha256:059239e0250d26f8ae7bdabb8af0fc522cdd7e71151cc7c68712296118e8c611",
+      "sha256:0a38b5cedb5d5c9d8061da80d0bb5aced5c9d1b82618c29f2a913173097fee89",
+      "sha256:1be40a19cb0f70af4e79e0d5012fc2b67925b70e1807f190aa78026e63a2aabf",
+      "sha256:2c2c0d18ebad2645c388d21c6fd060ddbacc1a5a35e3ed8aadff1772c71cc86e",
+      "sha256:2fbf6ee33cc6227ad1c67649ce135072a76ad8b16cef8928ac526912ec71da52",
+      "sha256:3e8a930b417b5da73cbe2f6a3249245c45f0d8fab142df1ea6ece8fc3d39faa9",
+      "sha256:4345024e7f8af7f2aad3409c0c86dbd559ce4a8006e1cdc69255513dcffd9670",
+      "sha256:4d8a90db45bee55a44d16cc7c8bc1714ba4b077479a92e589051a2d317ba9612",
+      "sha256:6ed4721709d97a3cc47748ce3b0b172be1b76dfaf531c3a829a1f0f2cc887fe9",
+      "sha256:93fa0034d8bd15b45c05b13e389698ba3438b794c50503f076c5b7fdac9007cc",
+      "sha256:a4bdfeb6fd1e85801030a8e608c8cae14ca1161bee05bd52ff24d288f08fc6fe",
+      "sha256:b63bcae0f8a7356c943e459729fca54cf48502518e8ae9c8a3b3ceb7b813e114",
+      "sha256:bc53ad2ee128afc3247a63032a439b87a8b5b0e056ed1fa0ce09827f37489a0a",
+      "sha256:cf300ef1a05abaebdd437f60e5eba697109b8596a8e52e56bfd5965d13964c84",
+      "sha256:dc336bc7808670e84ba6ea7160dd6801a8eb989aaaf16bf8a87e52debebcb17a"
+    ],
+    ".aidlc/tools/aidlc-testing-posture.ts": [
+      "sha256:06c7e642e146bf77b3c1081f2c735ce5c1296bc4c47c22c488a894d2789a3db8",
+      "sha256:4d2588151f2e612db40b9321b8a88057a6c8a4bd63af9ab082de52baaca17409",
+      "sha256:624c10859991727e09b78a0d0875d348736eb383a3a01cc3180a4085d24d008c",
+      "sha256:934c680505493b4466cbb1c1111f7d8c6bdce564ea9f2f463081197c6ad9c4a7",
+      "sha256:99528925754da70e42106a35b52e5769001539042d07d0eecb5e0aa256196cb9",
+      "sha256:c06fb41743d9c10c5d50f88530096db8a1a5e5c8f61468855cfbdab39ee2c4f0"
+    ],
+    ".aidlc/tools/aidlc-tiers.ts": [
+      "sha256:0934990f9bdfd207632fd8c73e95923cb776d6c78cc3d939240cb8f71ec055c9",
+      "sha256:37e391e7768a52b1f010b4906794ab9b8873ac4b13eb71e198c7978bce07a09b",
+      "sha256:6cec2c63d851858933c2e379324d5aeec6320fb595870f4cd398a170d2e7fb6c",
+      "sha256:7ce9782779d93b8be11f974d193e973b5753c32def80547d8896537e6e5dee0b",
+      "sha256:864651352f3983a6c39351a455b6409a03518e1d521a5886d71157811c725813",
+      "sha256:9b1c5060bff8a911f9cc10dcd2018fd97cac6dff3d150ddc5be7700a96024ee1",
+      "sha256:afbf1f8c7a97ed1fc4df648828c3c44ecc3acd1fcb1aad6aa086281d86ede864",
+      "sha256:be979c33370ab83c8292a0537accf8a3b095b768c055f596c29a855e7ae9c4a2"
+    ],
+    ".aidlc/tools/aidlc-unit.ts": [
+      "sha256:191e818668fbf9c467691faeb21b9f640c5c136a95ba705d32c114c48305b778",
+      "sha256:b3135d58a4c251d5cde906d2c228e9a136a4d6596eee4d7f138172b5784bf141"
+    ],
+    ".aidlc/tools/aidlc-usage.ts": [
+      "sha256:3ac96c8790edab3a4de0a25dac2709cf3ab9906da8acd3b66507c2ffda364563",
+      "sha256:b036db00c9c6fed8c448c614f6f09a1e4f6846e3fce4d18e2b7d13769e97b582",
+      "sha256:b62f14db958cfe26927f7823f17db36cd7378d0b12df4a97a17b6fc71304ef61"
+    ],
+    ".aidlc/tools/aidlc-utility.ts": [
+      "sha256:005a1097dddeb620a0edc0ee7620ddbac0e8dc1e90178fd5228b62677cddf965",
+      "sha256:0f1c8ac0ba696dc3acc41f50dc06c698bb1cd6d5be545413cb295b425fa1c869",
+      "sha256:103c053101bd7ae44c047a970f4de28b0827bfc7084951580d0e7eb547cfdf78",
+      "sha256:166e7bf182107cd82e827a02ce9cf00b5b9262a09c52b190bd9bf8f8ca439d05",
+      "sha256:170cd3e29b6aff40489f47f4cb7a93b0d8889e178898a7c79f11eb318a44b222",
+      "sha256:1db329ac3d536a5fb921f767000327fd2999eac4ec1592a071d6e1f703791b1b",
+      "sha256:2121f266f57569d9a26c894c9230396f2857b929765ecdcc4bf5746d31394457",
+      "sha256:22cf23f638483b3b8bca6cc1aafc0c8cafb647b3deff8304b4cc2a93ded47910",
+      "sha256:28730cdc71f46824fd324f03778178821266e552d11dfc998d77c847032a8488",
+      "sha256:2cc4d949ea0031b2922091eaea378a150b87febed8f2af48611cc6933db63d0e",
+      "sha256:2d8593fca42d61409aaa055833cf153e6d178bb3e7873a40277394deac0ca94a",
+      "sha256:3038b879bda50a6b12dfb8d0db316b077b880614a8826c0ed141b3998444b25d",
+      "sha256:37610bc7d6d11326c87c60c1b6cabe00b25474b147f3a903781b2b33e1ca2477",
+      "sha256:3d93b65f9af602e54f21180a79e72cedec0f0b9be0cd7e2e1399e0acbdb6a5e3",
+      "sha256:559891847ab053c74359e3b065efe3b3b2efe769250af4b7869951a09992ba5c",
+      "sha256:5b7a231dac9b21e2ee108122ef3a00cce5a543dc2b08808d66ca029180d21109",
+      "sha256:5d38f83661c9457d38f41f4c9f3221190ccc4977d6e99a9a68e0304167d12a47",
+      "sha256:7bd55dc3a5b0bad2bcb7d252fd203077bcea618c1ee11d38bbf0b2781ed13787",
+      "sha256:8b8f727662ab1a8f5b59ff6f01b75b87b8fd8f86b3c77b0f9de247b76e1b8efe",
+      "sha256:8ec928ef50b5b7e4fdf6b9b1369d61f25ee4706fe05fc46992cae487e27d3bfc",
+      "sha256:9154bd343199c7a0a65edd9e7d7dbc69b45ee08f027bb9c95d54138207f1aeda",
+      "sha256:95381b7d38376325579a81e3051627b50af64fed3e4e4ab5365ad073b1f1ee11",
+      "sha256:9bc690b25daa9f0479468ae888cabce3fd80b362b23ec08e7cb4b6996b84e77d",
+      "sha256:9c4c83887aeaa675d1212caf053b20c1e3b21f03b13b43552b1790954e808088",
+      "sha256:9cb2d6e3370310fe61953c132506e200fb5c8330bcfc4adedac92fd01d38803f",
+      "sha256:a02142510252df7e850ab7ab2a95dccd4f8cdb5557ae97ac1862c06217655cd5",
+      "sha256:a28027b9c3a39c854c581dd630ab2ce8c46f9d44ebcb9fabe1ed67b5e1f172f2",
+      "sha256:a583068dbff343eac3ed9130f064b058c8f521b3a55b3b4bedd2629e28c8c42a",
+      "sha256:a8e02566b43e457cc461a0e01eb625c16844ca8aff6d86d7dc7c3448ab6d0d00",
+      "sha256:ac352fc7c888d87167c99c726f94da26905c5d2334f91d68b6ea6e6c3b6cbf32",
+      "sha256:b0eed00cdcbda10660c7d3160af85d432553d4638b0dd24d55308e8b5a1809c6",
+      "sha256:b47dba6cec1bb74e8a601649dd42aca1ea133920321d987ea10f86db0829ff28",
+      "sha256:b946c22f44e13aff92dfdf4fc8bacc83dd659a3d1e0b2e9d7fbca2e42cc1c0a6",
+      "sha256:bd594ddcd08ce238f0312b541e17da83e68d3e7b4f227263b5d4a0d529cd32d1",
+      "sha256:c0a27b957f121d45c47f104eed1f7648406fc4756679e2edb71679fc046d4458",
+      "sha256:d4101cc935ad81915f458c25045937df96ea38d7a8bafc3963596995ae57909a",
+      "sha256:d807a48a24a1b8506cf9fcc147f97cadcd20c27e0dc96e3e6d8b78d5b300f2ae",
+      "sha256:db69417390f56678644778ea7558beec5d5a81d95a869c1c2528ea4751f93fde",
+      "sha256:e606cee51a33594f4c08dda8d5a05e64f7271ad1e01ab488ea34065654c94003",
+      "sha256:e9545978053568764bf402f100b5cc8cc05f506b54e18ae9953f626e92cbee58",
+      "sha256:f54cd024c7bfa16e00118450964e1241c2a1a345d7c19a2cbeca4e54817d2aa7",
+      "sha256:f5700311a047908e56207d502a7cececfa1419ade12a24b0aa123dabd6dbcaca",
+      "sha256:fcd6bb56459dc04fb1873237774a7fcec12fc7b848a1835d60ea27ea09b8a483",
+      "sha256:fcf1276714212e9fad529c0d6a94e0909959dcc815384c6c70d63a7ea53d5cbb",
+      "sha256:fe2a07d6798193a6c184c4ddc2fb76340a7dcb5000bb793e76da5bce9ab0a389"
+    ],
+    ".aidlc/tools/aidlc-validate.ts": [
+      "sha256:941a9af97419354dcd4db08e17c6cc1a43337e0e69d00b09141c388bb70e944a"
+    ],
+    ".aidlc/tools/aidlc-validity.ts": [
+      "sha256:81d6941311e57a17621e6b4fe09953223334978edf12d67bb3319e84bb35c5ba",
+      "sha256:9e30b9ad40b2744314b05622acbb0aeb069f5d94fb956a74630e4ee3ec74c055"
+    ],
+    ".aidlc/tools/aidlc-version.ts": [
+      "sha256:053398564cb1272b29966c03f36d9969b855101ff68128bc76add918fe1370f5",
+      "sha256:05b1d0a49f74a8e767cd1beea1d9d6b461d1ea3b5a738a06bc3d2ef8e0682990",
+      "sha256:0635e6340a93424b28d180ebf6fa2f598924649bd2eb8c1fb4810a655155f307",
+      "sha256:06c45a8ef626bff84c45ebd3c280502eeafcb3ab4119f6c67f89f95574af9ddd",
+      "sha256:070f28ff06c3371514a0a457d29d271c7352782bd44ef15194c6a1c8c8122624",
+      "sha256:071c6ce604b47d029ffec49ed4368949e7aeabdf5796495883b1446ea5057548",
+      "sha256:0721d00222ec63c9ac56da4291cf4339092a8cdc940f3af0536ec33b68bc290b",
+      "sha256:07972abb42ec7498de7b8a275c2826e643c807c9cc27728f98a4e33e449afa49",
+      "sha256:0bffd227d47e0ddf2e48a27ed8c499dd22940d3493a1631c1ce06005b2e8801d",
+      "sha256:0c69b6027becbb7ca96a1fb8c5dccabf7bd7d95f5a50012b6705881c7d477685",
+      "sha256:0f281d2c788f8df6bb012c228e731c09322fe7c432e369e021c19958cce78c14",
+      "sha256:0f9fb9036235f115d7b1f32e06d403b50f48f1d542845d74eefc4ac7cf9d9a75",
+      "sha256:0fc40a98b915adadc900cd7cd09eb0e67491fa6d7a47b43c0a106bca545abda1",
+      "sha256:16abd962e34e234d02e1d30cb84e2f126e400040bcdf97bbfc79c67775679603",
+      "sha256:17d6896ad527d12738321fd88b940b510ce0f550363301131f107185d75af3c1",
+      "sha256:185ab24edbb18b5bace2e6167b96af607d2e365abad31aa509e148407e7135e5",
+      "sha256:19e7283703479e7541059fddd3ab2d9de0b5463277a3312f7470e74a7b9cefbd",
+      "sha256:1c2d70930fb52e80eb5c2e039e1411b54b3c5fa1665d0ea8c7547970591d1bc5",
+      "sha256:1e23fd90879c8f9f3ad1b619896df526328147c4daa883b3fd46c660da4a2e3d",
+      "sha256:21fd4ef5327bfe6f4e04f51b697db69459c1cb249ff6610b7ce24bd06f3503be",
+      "sha256:224254e2acadae639374c9f3e51e62296e3e44b69fa0c832801d2dc48af95d16",
+      "sha256:22c2c7af224babc0fed5a3f66faaffc1b3e4ef758ba9e13f86ca6644b3675245",
+      "sha256:23318c56e490a39e9c5a9de9a59af735c790403d3cce6aef67dfdd55aca4e068",
+      "sha256:253edde215fad9bff99fcf52b7b4adfb74215d00070388fc4f037adf5f875f94",
+      "sha256:2571d33e7fd636fab6198facc6e26930f943cabc909a415eff458f406df0fe82",
+      "sha256:26a80c102e86fb89746dd395949f4e76ad7c4badd8997b1db075637003587139",
+      "sha256:26ad9a5fb58609f5c448b5dc927e74672a4368f8d81f279e2f01806ff0140d1a",
+      "sha256:2823a6196d33505f41cb25da0c3a681c9c13bf29fdd6ee7a0110d0a0ee622f61",
+      "sha256:2862834d0686e738fb95cb6e6ee2976c7f49a287ac7ec341a3619ed81e913053",
+      "sha256:290cda24373dd94dedc973dd61862dad60cbfe69b065f5eea56917e5cc91dc90",
+      "sha256:298b21ceff4c47da0487f1700fdbd5a6d19f3aa69a034bca1408c06622abfa7b",
+      "sha256:2a495c5d8d982b9a121cf5a79e5cf404b1263012ef4ce3732eceff8d5f7d9be4",
+      "sha256:2b5b708ab242bda3b704db622c1e5c2cbe310021c3abda26925601f307ecc390",
+      "sha256:2bf0ef9aef100d5b95679bbf066187c24da52a5e28a26795a7db4864505e797c",
+      "sha256:2d6501a2f6a7fbe62e61e50028485b952d6f330c30def0ec1ab145bdaedcc11c",
+      "sha256:312c578819ba0c8074d1e5a40d1573d19192e2d08ffe1a3479f49ed64cc50837",
+      "sha256:336ef5c5f7293af80f027949f4d0a0cdfaf9348732d7827685d994ba7c199db5",
+      "sha256:34f6312212392c74a601351c4f746569201f493aa7729d6beb087ee3f4d332b6",
+      "sha256:3524d0433df995ebfc51d0ccd2c91b5bc33742e1cdc3b7ca83464f3cb95d7cfd",
+      "sha256:35fa313484b6c212aa77a763d890d052bef45c1d669226a25118055bbecdd7e3",
+      "sha256:37ac1b71f7e1c69dcbf243620eb1d1626f97a86de78b7effa4629b0094b83365",
+      "sha256:38bbc537b9244c8e10d4ba5444da158ab291df66c630ec10aa0966e9a3f58cac",
+      "sha256:3abf85ccd0b2b41691a90d6e7925fb72344a57b21e740bdced8c9855ee07df0e",
+      "sha256:3b253f10c0fafb7133abfaa42bcf1413a13ee951a99fc79e06980155dd35cf69",
+      "sha256:3c90f0824883cd71099e0381eb0bdf41419d4ec1b7d2e813d715d95a2e89eb6b",
+      "sha256:3cf734a480307df7c2acc8b963ca27c7d3063c4fe71caf86b310d91d6e33dba2",
+      "sha256:3d69323f679e23ec3d621d492afd9fdd5ea32aa51bc3522e4f780ab16df91c5b",
+      "sha256:3f9fd5b8c0d05bc6bb5277b826cc0f988a5e271a0c34d159925023590a7d9f9a",
+      "sha256:4004a91e33753c956263792355459afd334b4e31077b2f32140c8a32edbba7c4",
+      "sha256:407b95fd606fc577573952776ac3529966808fa84864cf7b798b8c4a9cfcf273",
+      "sha256:4171bbabdb577788b4265369f00204aa58580a8ef5dc5f648104b486cfff5282",
+      "sha256:43eb223d4e39adad078c8cf0f413b0dd5701d1f757eb6b173bbacfbb2a50b358",
+      "sha256:44c225f0ccb1b9d2a836e8f4d2422f2942e01d31005ff138a7f0ba16d9f6c6b3",
+      "sha256:4f816768064857652b50efaa1513992ce8ba6fe4c74264c853b45d0921b195d7",
+      "sha256:513148a9de1976dfe57dc410b92f8e99a869bf1211bb29deb5381d9ed3c1da10",
+      "sha256:52eac9a4c202df7a432377002d1462298902c68a3d7892d234a748932f0c5f7e",
+      "sha256:598abea1204e69c2a44927293b9e1573c588062b53373871fece9caf314b832f",
+      "sha256:59e03c16452df9a233de6be26e45fe78a83beb0e10172f9b93d359bc15082bee",
+      "sha256:5a396d22925aa16766b186565b10285e61b8928ec65b849ce5a0e78de7d0c5ca",
+      "sha256:5a55e8b10210f4fc470737a8c086aa7832f50dcb247da52a3cd11d60f668abd7",
+      "sha256:5aabd4824c4805e9361ed03c5bed3aab2a9dbbf1545d9865d7e20fef46517995",
+      "sha256:5b10bc7bf883406027be297e07c96d55c0ae467df710d94b152f5dd4345bbf15",
+      "sha256:5b3b51807b8a250d3c43b4db3fbc5f8f8786fe2bbb7c727f1791f349f3ac7122",
+      "sha256:5b8a609e3cef084c47fc391378a94735197a579209488f604285ad05ff23ffd3",
+      "sha256:5bd8dd990eb32e9f5b7924ebc082e5c4f5553a00ca270a5d84d3bb3a3c795e8f",
+      "sha256:5c3c3c37286fd1485f070c0e234580f2cf79d338095656a5407e3ed2690ed1f0",
+      "sha256:5d5bfcc62d2611614c35b0158aaa8fdb2608778d74f690cfabf8ec0d8fa60526",
+      "sha256:5fcfdfce122869e64316a91015d006725ce1407d9c2ceaec876943674fda01fc",
+      "sha256:60922b0c931264c6ad524a66dac257842076cd54ccfaf6e3bf209a7d337cb413",
+      "sha256:617410146c980b37d24986b3ca93862bd810a8a6e3c42efa2284b012b3a452d8",
+      "sha256:6221ce79321785f8234f8f78947d07123eaa386b1e8107de0c0035a2c9ee82cc",
+      "sha256:678bb3ebdbca674232f4c85a825524abb89473c6fe3f4a7585b69f375cd3df19",
+      "sha256:67b82c102d597030c3c6073c36f39c6933ab30e1ccc77c4a8110fa6bd24f543f",
+      "sha256:6f27d79fffa262799d8db43230af5fac6579c37c00b730262145beb0d66c5686",
+      "sha256:6f494500e402a8862f88cefef2ea840b555bbe2bc664cb35436aea14678231f0",
+      "sha256:70587614da9ab1bf0fcc6a54acdc1590fdd44f64dc136cb3d785b8cb52215132",
+      "sha256:70adc5c1ba5284226959b4db5748ab2e747cd1ec3f0516c9325f787fc3e97c66",
+      "sha256:71db2fb6b66698c18700665221f648850bc26d7b89cd1cf49964ad4e02b9dc72",
+      "sha256:71dd4b1629ca4bf11d2d867a3a6d0037ee2cd1c7ec1f0d08a3c5cab138115969",
+      "sha256:727dac17e34762758ff9b796896305f5a61aa4acb23276fd0496b7d21fe890c4",
+      "sha256:72d0ef7a2535579448de9fbfc95dddbf3ae4c9866c23eedf4c78239e2f5787b4",
+      "sha256:7452c99a983de18d33f0d96e3b826d3836d69114d72523079f02c0b7d6c6f6ad",
+      "sha256:753ed577e5c6d4e48bf612c61f7eff1db4974cff8eac5962d46a1bce990b1969",
+      "sha256:75430baede78aca98d9e385998b8b870b409fbd5fc056361dbd61bd9e8728054",
+      "sha256:7880a3b9d6936e76139ca5f72f8b388fb03784cf8a244520ee01eed4e92ad5e3",
+      "sha256:78d9402062b8dd26263aafbeb2aadf138cc620ac24401a1693040b03de6eb6fd",
+      "sha256:7c7a7c0423684b8192f362e8606701db3dfec650edf9791e839f4dca0581549e",
+      "sha256:7d447a66ed17839b89d47b3f6a7785b222a4800d26782881b1c3b91b4fa70db2",
+      "sha256:7e2952040ea191a76f8575cd5d9f0749a4686ad6e41307dab90ea96af9d4e408",
+      "sha256:7fd938d13ab27c549c33e28c8f6e7aca2ac2d495275551f0bb2016ca85c43b92",
+      "sha256:803caa619eb9f891f6a5d700ebe64ee76cbb43c4cc12e93ec755157e4ca644af",
+      "sha256:80898ad8a30142caa2da2e64d8796a9bf62da56a95591f8a80f34d6706b3d107",
+      "sha256:81022d236ebd6703fb1d6bc8d23b829370a8d7073bf94145931e0a55d475df10",
+      "sha256:81f4942067170893476380fcd05245bd38c3e8cffe8c26237abd7d85506b7ce6",
+      "sha256:8553017890c227582880caeeb0443e90144539d8e4701b3299937113b90f85d3",
+      "sha256:8573a38fa0ad7386880ec5873301cde46c22826deab40eb88c9476889b81e698",
+      "sha256:8769dcaf31536a04b63cc2849cd1dadbf25e3be37229870d3d2352eed398f8a1",
+      "sha256:8a64d2b25f7d187bbb5adad328da62f417054eabe5d21a230dd46fb55324d74c",
+      "sha256:8c00c1a0333b58b4fbeed215a029da0e495f77e99ba888422d145bf077e0ff9b",
+      "sha256:8c2a6bfcc8ac6891f41be6a855670349d49485eb7716e61d4a5bfd69587d8296",
+      "sha256:8cf0b97d7e91478095c49f6e6f94cd058b8af0f9eb060252d6d5ffccb6097466",
+      "sha256:8e96f239b233412ae70b586a69c0086290645c9e6299a23785a3a6473e2fe577",
+      "sha256:92678fae2fdfe13c765234b087db909fced5f1925ce9e0c158bd2deee33e96c3",
+      "sha256:9619c6ce1cef95203a103d80627c9cd891685972dc8ed76069279deb0a348527",
+      "sha256:99d8ec99698f66f9cf4b6b115f08a9533fdec3bee9566ce5a4646ea69823a4a3",
+      "sha256:9a749f2e5965e55bb2943b838bdfff5d4762625eb2eba862f63ac43e957a6815",
+      "sha256:9ba164ddd8d3ccb6e3539684408b8f6ea50f566739e10392c281cef995d9172b",
+      "sha256:9f134bb357fea1c187f8a0779c224be247c0ae6377b6c0d5b2240647be3a034e",
+      "sha256:a0afd793b5cb3238d7c030b9195746a3d176a82865b6ff88e287234d1a547f03",
+      "sha256:a85d4502cd336abb8a2c9dee7e4bf076d63760df354b957d9bcc8c617af1dab2",
+      "sha256:a90747c26d69f45ba4aa7fd889e8238839876379f0271d577cea86c997acb06f",
+      "sha256:b0e90c0c03adc8eaf1602dec7612a52a59ec7b325ff7e5a6e7c3e892b15db405",
+      "sha256:b625af83060bc37642afc683bcbd1fa652582f24cd8480c445d16c1af5947d3b",
+      "sha256:b69e6f49b9dbd2ba8b210260659614f95f0476afd18b7e437e57e29255445df2",
+      "sha256:bb10582771cbfa4da3983a883b6fa7981b6660ca00a07dd3d5c4120ed14a111c",
+      "sha256:bebafb658cd4958b16f9682b1799954c4c750df41648d1b05f7323c02581d52f",
+      "sha256:c0e3cd421772caf7773930e95e13b0c7215075eafe515af0b3ffc1fbe27b3b8d",
+      "sha256:c3e6f1b0e7bf278d5d016db4101966e2a887e68f3eba9e22813c4f9b59ed42c8",
+      "sha256:c3fd9786bc573fd6af5532f17270687bb6c33ba348e89cb078d5ad4e54b9866c",
+      "sha256:c57f141b34dc4bf4c1da06601c2d0878da5a8b73d27b36ee33d971762b3ded99",
+      "sha256:c7b08fe3cd239253881218abadd4242f15270da8b9ae38ec1f763cdff5e872ba",
+      "sha256:c9e16cde9a0fe46687044642026c16a5806bcb93540009c136a877b644a5ea8b",
+      "sha256:cb31e06b51936795f2047e8877c5d958ea483eb53589229d0024919ee1295be6",
+      "sha256:cba369dc3e8c4ca2173bc17ed948851485e91800c4627bd771100baa650f976b",
+      "sha256:cff26140b10979521f8848d161070c4da3a22dcb7ca5ffc732c54ff728b37672",
+      "sha256:d35564770205489bae96fcb0d4b2d819b20412380fd585dcf230e29bbad77c99",
+      "sha256:db03ca5fcc0b3355e429bdc537ace3d1609e3fbe40439540278b9226a19cca0e",
+      "sha256:de84553b22f6487815a5b55d5579cdbf0b2a5df70d1b500e14883df8890f2464",
+      "sha256:dfc9602d13d8107771029f774c76445ffc3f2a48420f030f97df0c3e29c16f0e",
+      "sha256:e00954125d9310f0e0ec3d2fcb60c5a5e98c9465ea978f9433046dd5aee5e954",
+      "sha256:e0bb7ff9f46ac77cf5bfebe609912f02be011c9575e73a95a6d86352552b3d7f",
+      "sha256:e274b0adb7590373379b1385c39221e15609523f3fb739489109a58b1992d822",
+      "sha256:e517716c6bcda2d2112c1b011cdfe66554063eb80e74cef2dc82d1f4c0666d54",
+      "sha256:e9b663778293ed4a4267ab41daae58b2df52998234743aa770d199299c89f14e",
+      "sha256:ee6c09e703e0565c5fb5cb0106cc6fb2f751e9d56c149d92779d6b0639204642",
+      "sha256:efb0d0571204e81d9ebf505369dd641699a6d8b8a425be10c6c50aa46a45fe44",
+      "sha256:efc9614b01b251f71bb5d963a5937cad0b6720c07b14a7f59c99b998124887d5",
+      "sha256:f150014ee256c176a678386a7e92fcbf8def5ed6e357c9bfce874ddcedfd6cd4",
+      "sha256:f2b81136a24c3ffb03db66eac7832a51f28d2dcfca71e35834ad1d3427a587c2",
+      "sha256:f4328cbfecfaaca6fbc035939b3b73c5e0c5170bae30fcbfe7958e1dd918b139",
+      "sha256:f4517ac89ff653c0f2955486b43d9e6b3b8eb87b2e0d5cc0299c03e80493b939",
+      "sha256:f5bc629442a7ddd4652546a67ece99e269176854fec335485520a13f46df9816",
+      "sha256:f79383150b7428de3c7abd8c6fec12bb4e91b60e0fc3efdb401e1ba30321fd6a",
+      "sha256:f8123b41b2626ff2012e7a7a6a8726b6dfed6f25591118c0a0ea3e3a9deee663",
+      "sha256:f8ce578b55f1622f33c0f1f0d28d116d66f43817402dd087cc524162003ddca2",
+      "sha256:f92637ca320bed1fd30a9dfb24b8b6e196008fb0d97269a0a1c0985cd9d258a3",
+      "sha256:ff73f1cef5d0abbb1f380c5b5077770530c771bbb20b77d77ce2b87b2f39f13c"
+    ],
+    ".aidlc/tools/aidlc-workspace-doctor.ts": [
+      "sha256:92bbde984e0949ad9bae0c186b2a0cc3f7c6e5e77463fe986698897dced93602",
+      "sha256:a3e437aad20eda22aad8b170ca1fabb0f68deb6cb1e5bd8b526d4ce36dae1e02"
+    ],
+    ".aidlc/tools/aidlc-workspace-manifest.ts": [
+      "sha256:b9f12144f84e71a0f0e0647bf40768eb32f61654d824b4d57b0b20945e095f66"
+    ],
+    ".aidlc/tools/aidlc-workspace-sync.ts": [
+      "sha256:6e5be903e17774d20cf961eb2c993c2cfa2a115d9c10fa9aab4dce40f849f2e1"
+    ],
+    ".aidlc/tools/aidlc-worktree.ts": [
+      "sha256:4b8ef5b1eca02d1bcd605c4f043a71c03138c4302e78ef45521ad5c66b12ffa9",
+      "sha256:669cf7c191330256b5945d2e628f830093e25ea2fff4accc632278abe6012a01",
+      "sha256:ac2c2b2cda78c462502484e091ff92f1ff7cc618b2626d07618d1b4323f1320e",
+      "sha256:b8afe27fe8d16808c904498fd61c47303a8a3ef687837ee68caaee8b4aa07ab7",
+      "sha256:d023a7bd3a30138186206e133a2b527c6bafb4ad4cc09981e929d68cc9eb891c",
+      "sha256:f33b4867518fb508627a122561147476341f76cb5dd768c4bea88d6428757d18"
+    ],
+    ".aidlc/tools/aidlc.ts": [
+      "sha256:0b06cbd059a3384df43af3a219b9f59df546aedc92e4794bb7755ea1495e42ef",
+      "sha256:0b9bc99bba5528ef1532012da3d91e8c480f125ed1419197c67e962d067e321f",
+      "sha256:0be20bf8aa6d6f9a48829fbe53bce6e23e4b29a2c06fba3249ab20811374eedc",
+      "sha256:26315011b5af505057f6b9d0eccb48bb63fca2df00b633c26fed1864b644ee47",
+      "sha256:26545c5cee35a8b7bb245c6f8a8dc1fa25fb2eedbde04cf5d336e53cdfcf1e55",
+      "sha256:2ed3e2c907f5a7d2c0a416639f2dc455939f74d4af0c79804a31d0b55cfd66ab",
+      "sha256:458c2f700acf913b002a640a07b9839eb313539be6e45cd70d6ab1951330efd0",
+      "sha256:4eaa17ffebd7a439e8bc2b35fc84c034b36a98f817fc4c6026ab579c65fc345b",
+      "sha256:5720fa3cb70d4e70686ee1282df36a940a92fdf4e88920f25c4068ad86e5dc86",
+      "sha256:5fba2c82d74fd279f778c3abcafd70c61b5f3220f0b89f66b9ffff547f4d2753",
+      "sha256:61d64179efb10be64f3fdf570e2c80ad90e1efb9ca1ad9f8ced43ddacfa86314",
+      "sha256:885a991cc4f4102bc392f06e2ba1ae7d9885f81f25a1a7d07163829f64dcb44c",
+      "sha256:8b5a45b95485381f52a15cb0c005e3af2793b3515015f1f61098b8b3955780a3",
+      "sha256:9eb2146bbd71c935b1164974d9fb4574c6161fa0ffcb5b53ac006ff34791a693",
+      "sha256:a2ed7936e864e3297c1590e99a085b24ee802eeb6ec8448bcdcda6bf4c54b685",
+      "sha256:a825679fd22f0cffd0d37954925eca4e77ffcecc298c7e19a6acff675cbde9d0",
+      "sha256:ad1b612d2fd4fb0f4817c04616a3f19e7d8b82fd3bcba793eec27d0da9c80187",
+      "sha256:cb841f802bb1679592cbae71e2cffe3d465852f5afa7480766aaa1eeefd4e010",
+      "sha256:cec5ca0c82610b8646482fbcc601449015c4a1fc308a629627bf65ababb43574",
+      "sha256:d634cff11fe3f72579a37c48e0d5662dfb7e56fa38249d902ec09996e3832bbe",
+      "sha256:fd135ab29e57f8524da48631699ac4761a9fbfa8192924086eaca157f36222d7"
+    ],
+    ".aidlc/tools/data/ars-priors.json": [
+      "sha256:b97e8e32f135ebb2133c6f59be14ba7e65bc2cc1f45b03dd77c621bfce9b4efc",
+      "sha256:d1b3c7b759b62588f55c4c4ff389d5501c0b6a5f83fa5f7526e20fea4369e738"
+    ],
+    ".aidlc/tools/data/harness.json": [
+      "sha256:f38428bcd12e4adedb84be21fc48dc6a63792e3e48e5e0fb77d9197dc5366a1c",
+      "sha256:fcec8b8079256502feddd74eb654c534d134f8640ddfc1872146c2e0bc77625a"
+    ],
+    ".aidlc/tools/data/memory-seed/org.md": [
+      "sha256:4b54f78abbfe334c0efff3cb04467f68f34567cd4540782b66e5b7f38a8986c8",
+      "sha256:4db764af9cb7e35305e81513e47eee1d4d5352d135078beb703d5e8435f85bcc",
+      "sha256:58baeaa068350d6b33e4cef19ac1ffce32e9e74c06900756c5b5c1ddb767be45",
+      "sha256:84c1fbd05afe2c4bb3cb2a6fe26c45d7e7da0698b2c5324b0bc126646db3b32e",
+      "sha256:a2865a9e0b8e6d3488359ae75a6e12aa5961f3a250a527aec1407f200e2c6587",
+      "sha256:a939bf457e015b7925619e16788dc72e12ff1b0430b8a12bdce4f073cbcb0232",
+      "sha256:ac073704ca727affef8773fa0086bddfade57789d62d600d6b84b5bfbb2c0d0a",
+      "sha256:b29d9d91a1fee6c0b9783aa3aa6c803f22b7ab8355c745f174479ce6314f878b",
+      "sha256:c9f678ff3dfee9ce806d1a545346d491eb6e221e6225ca6efdf070ac53ba9b73"
+    ],
+    ".aidlc/tools/data/memory-seed/phases/inception.md": [
+      "sha256:a23a5931ec6cb06dd9b49d905f001694babc99089e97da0314fc9920fb3ee64b"
+    ],
+    ".aidlc/tools/data/memory-seed/project.md": [
+      "sha256:48a0686495d791abaad4512f8a33497947138edddf1c6b35914e51f64099b5c3",
+      "sha256:8fdb302740a412b0f79887c84dd5714680f621b2ce3351ae241559880ea2bd66"
+    ],
+    ".aidlc/tools/data/memory-seed/team.md": [
+      "sha256:c065a3f8811764025aa9bdb5a9c51628f2724e57fc5ec0caa0973693e08d2c3e",
+      "sha256:f6b436fce9a309effc6a5c7b43ebaefb7d89aaba83fdf367ea2ba41d09f3e16f"
+    ],
+    ".aidlc/tools/data/memory-seed/templates/.gitkeep": [
+      "sha256:9cf930a165d4d24fd80ff21a9c7df39419a285e035fbe669bf5460ad0921d13c"
+    ],
+    ".aidlc/tools/data/model-rates.json": [
+      "sha256:05b7376b63f583b46e495f1bbb3666d85260c74058555664a05fb2a2ffa35bc5"
+    ],
+    ".aidlc/tools/data/plugin-hooks-template/aidlc-plugin-compose.ts": [
+      "sha256:bd2bd44a5ee776918503ced0ef9729728de7838b578e255aff52168704ef6e9f"
+    ],
+    ".aidlc/tools/data/plugin-hooks-template/compose.ts": [
+      "sha256:33f627ecf519a9faebc200c3c488b672c2e5f2ede68186e473fcdc9d5880ad1b",
+      "sha256:459e243cddbe1da5e260e1f9b47641b4dbeac35bba1e57ca402bf4fc26f73f9f",
+      "sha256:5fcf5284ae4acd8a0024ec5bace9301e2fae57d030e59bcde397abf23d73339b",
+      "sha256:906fcdbb87ed188da14d1a77742b96b8eafabd69329f2ac4ecac331dc5a86132"
+    ],
+    ".aidlc/tools/data/plugin-targets.json": [
+      "sha256:4e76a75a9505440ea3609ce4aabbed7ecc6033a79641a4f2983dffea94d88155"
+    ],
+    ".aidlc/tools/data/scope-grid.json": [
+      "sha256:2b24c6b3b861f9d2c3a3f9fd2e2bb34c3d3c0e37ddc06ff96145f1d40d3d7c16",
+      "sha256:326deb8be9e027f832adf21f37e89c3fa86e531840233852d7be5d9bc5ff67aa",
+      "sha256:83ba258a19838e1a330aba38d55e4421738cc533d04a15a2a4c8c445c5ab29c0",
+      "sha256:86912783da0a9ca46c939881a32921f57779800e4957ab6483ff408a1c65da65"
+    ],
+    ".aidlc/tools/data/stage-graph.json": [
+      "sha256:03e9537a013c416f267d9fdb71a1392776f726a919e4de5b21b08a498028d9b1",
+      "sha256:0711e33a4742040bea50806b10b76fa67b34983c1651410641ab14293e703308",
+      "sha256:0732b226ce46091ab53764c404297627941aee1118e31268b479489b47ed8a64",
+      "sha256:0a5cac0950352d45aa138f11827fb4834f30b9d8691955d10565041a5a50bae6",
+      "sha256:15e4fd08f5d822ad40bfb89aa6a5ce7517e0fbc3d07a011d52d3e049541d1f57",
+      "sha256:35ec21238bcecf2cc97643d9705b77e9c0dc79f4137e5c784faa0953b7d8e377",
+      "sha256:58c3feef7483283c3fdbfb8f6219a3bfec072859a507271c5fb51bb5aaef3194",
+      "sha256:606b9fcbc633ed7237a15c4b7d5d70500c75223cb0aa420f40473d55471c0075",
+      "sha256:7cf1ba9d4bd5b934dee4c5e32eab0f219813317ef79469c67d3e419596796bad",
+      "sha256:803e0c89da4cbac9fe6c6ea959129a139e06f3f4dced9b91af6ba5fde0dc7977",
+      "sha256:cc3a2520913a136666a0d77aa547e7d320baa00c6c6d1a83f38b6d26e6c27ac8",
+      "sha256:ded3e18048f2ea75f5c2f915acdf7dd84745f0a2c231a4193c58b0bd5855b54c",
+      "sha256:e90e52aa8a1a49f545531263ce82f9015a8a009eb7ebba612a3bf0c73f287ccf",
+      "sha256:eafca5e3bd10de125841eed88fedf0f9e3c4548d4a725d7705bda3208cd2e12c",
+      "sha256:eb05329905efa05202c353edbdd5991feafbdecaedad4b1b80dc8671209e7e17",
+      "sha256:f09cb93e2a23323ca8b547e24b644c24a8ff937dfd557b7f31e621614e1df1a0"
+    ],
+    ".aidlc/tools/data/templates/.gitkeep": [
+      "sha256:da10c5820101c36f22cdd2930e09d1ae4d7a8d14871f1e225ca670566afec968"
+    ],
+    ".opencode/agents/aidlc-architect-agent.md": [
+      "sha256:0b13e9e9d2a782486e1ae613609471b906b0d50928725f6381cd1da7af1f05f5",
+      "sha256:17c6b32c6a959f234f6674d31f0e03dc13c448d73013e96f0289383eb064f553",
+      "sha256:4c0e6806f1cd4997deec3230ece4a70ce375af82e64f36904b379aaecec488db",
+      "sha256:a321dd20102f7dc2763b585be43707b39535ce8596edf92a4affeb044dc8c7d5",
+      "sha256:cadfe14a15f1b6636ae0555ab055ec3459edc75090c68c93600a9e8473a39f6b"
+    ],
+    ".opencode/agents/aidlc-architecture-reviewer-agent.md": [
+      "sha256:13cb97bb929bfc4035f79ca05dec82fff6f17bfd25c685cc5381c437fd369a03",
+      "sha256:16dbc2811896bf966d1c247e467bd58498ca027ca62d0982dd713e8d9d8a616a",
+      "sha256:459e5c35be46aec3abeb7d394787769860a6090122ffb9172507f705eb13aacd",
+      "sha256:49bcaa46d10d3385979c7aef9f143fa01bee8a612b65235b0a355275f99eb623",
+      "sha256:61a9877639b8c61345eb6b1cb192cce177d40ce598b98b18bca8f6f2b36c27fd",
+      "sha256:69a7bf8be377fddef4585eece60f7355dcc4203307bdf525cfda8f60466fc440",
+      "sha256:c0158724c771030470735eb484eae9f3aed6c497ec111ce3ca56befe9f246cef",
+      "sha256:ca0d9e3f5744810336fc815847fde80228d20f0fd1575ff7db0bf87f13c22ebe",
+      "sha256:edd6b1c3638859a213674252eec34874164c9431439d41e0c7d4ad69413f3154"
+    ],
+    ".opencode/agents/aidlc-aws-platform-agent.md": [
+      "sha256:4863a754940becffb495b176d356cca134f60f81804fe1847cbc43f79096afc6",
+      "sha256:75803c5a51d766b14438ccc1db40129cc5505dc3fdfe07703e7ec0e1fe78bf45",
+      "sha256:8e4eceddb1925799a57330a30afe7184a2e7294de9f1231e27dee8a1a56e8c51",
+      "sha256:c4e1e2aea26e896182b3188490416b8aaa2e84a7839d964ad77f4351ccfe129f",
+      "sha256:e90d8e4aad32f7af264865b0e0001ea7918134938ca8260e0b51de31ac01bcfa"
+    ],
+    ".opencode/agents/aidlc-compliance-agent.md": [
+      "sha256:446f5ddb1f4b87e9d8ae0fe0c472b875d5507da3b4d83b13e45d3401406dc13f",
+      "sha256:931241449d8c70ad610ae9d7a183103d693096613a9dd08f2e533ddc5870b941",
+      "sha256:9cfe2878b594c3163fde859e0f5c0dc7e5be543554240e8ac3278d3aad2d096b",
+      "sha256:d9c32b042133126c9598ffbbb3539d3a0f3795790e564ba3a2562adb9db77c15"
+    ],
+    ".opencode/agents/aidlc-delivery-agent.md": [
+      "sha256:2890c66ce6b3dffeddcb190abb42eb0de9a4fa1f88193d242cf56326a36017da",
+      "sha256:6697964017a8c63f466d92b234902d97d6376b04288383bd4cd87e81aecfc260",
+      "sha256:9ee5e7de1d4dab799b0dde8e2fa30444d5bf2a18fccf3ebbf82a0ea58af3fe5c",
+      "sha256:de84eb3c0c076ff2838cb94f86dba722e6b64906a7f6503c2d31d739440af2a6"
+    ],
+    ".opencode/agents/aidlc-design-agent.md": [
+      "sha256:1ebcbc32b76a669492a6ce040a99f18e1a4253db1685779d9de9156245bfd251",
+      "sha256:3b33dfbb81ce76762d985f80c1a8be5ca3317bb1d0ecc2b8c99814f6df023557",
+      "sha256:9f018c8cd59d4c346d7298512e6ec19960816b7aff717854b9411b75cdb55ad9",
+      "sha256:d5308ec9fa87230e4971f27a9ca3435075c39520743324b46701efe255e90c6c",
+      "sha256:eeb4f331e0b4fc96678435382ef102556f9067eee8aa6fdf7fbf01947849b1a2"
+    ],
+    ".opencode/agents/aidlc-developer-agent.md": [
+      "sha256:38d084e5309a52df5c92873cadf00f665e48599107a2838a92eeaddafc11ce86",
+      "sha256:8ec48958f91e63dce8d1537a444c87d7bd94a674e607f06b01a65d617b409c42",
+      "sha256:b76c09dc015110a060a157b5765037d5a04056bf78f212a37b5c54984e038dac",
+      "sha256:b84a55441f679a69f9ba93dd45a078d72c202a536aafba2663de07b7a5a37156",
+      "sha256:daac96cccf84e53dcc90d078726dd40665fdc1d98b4b0bc86503d97517e3098c"
+    ],
+    ".opencode/agents/aidlc-devsecops-agent.md": [
+      "sha256:30e414dc0c185eb4a1c2d0e96bf1a2601603b752edd8b3f0312d9a2caeb34cce",
+      "sha256:3e78c935bf9b0866566a970d7b97c6e5130e730348918b4822ac19fe70a572c9",
+      "sha256:888dcdcc9dc27af0a858cb23557be72048b34cc1a26fa2bac6991fd4293d8903",
+      "sha256:8a34a14f5833fcc6da7b9923157a6b5977300922e0c52b4cd61c58d64c976620"
+    ],
+    ".opencode/agents/aidlc-operations-agent.md": [
+      "sha256:322b3e88b9a88e2684e177a1985351b90fbc07a0f5c03fa44636da249ebfee0e",
+      "sha256:4d988478fc0076a43b6d8eea56b33e9155d842742af4ce42833860cbf97b9ca4",
+      "sha256:7bdb6bc9ca5ce1660cd0675a735cf606f25f3a3efe35729c35b6b0b0e452f978",
+      "sha256:b60d7ecaac92e453108f9cf39bef880b77c0735d90957289fbef6b05a0c93498"
+    ],
+    ".opencode/agents/aidlc-product-agent.md": [
+      "sha256:1515e6c44d4016b14c838305246b535359425600c1ca78cbe39560ab155a8a43",
+      "sha256:2643294918fe1889f3e6ac7cf56a7ed5d41f98f82052dddabcbd85ca3b0c8eec",
+      "sha256:7272ac3585b001df72af616b35b37d70ccfbb5ca38d94476bfb86cb7c225af30",
+      "sha256:ada91e4e2b1b75cb1092d3127d488f9ea1d3703285ce3eef0ae5c1dac0f1a824"
+    ],
+    ".opencode/agents/aidlc-product-lead-agent.md": [
+      "sha256:26c057435cf144d062bc7711883dd24bc51c767b8548da70ca1f966e76535b69",
+      "sha256:43e7f02bbf88fea3aea6859cbdc59895d8862e60070c4a1f5b03ac8e7300ddd0",
+      "sha256:59a5ab3cf02c750c8cc68986bb3f2d2e7c0aac337225883efd36fbf499be49bd",
+      "sha256:641de0ad7697ba4c9717b236da1819995ef2491f701f10131a99311ee9089379",
+      "sha256:94f41abbf767ff80b008ba9addb51d8512f09210d32f6eeac890e6d622d6c933",
+      "sha256:b19c51697335547dd83da376cbfc7afb73916739b446bfd24ddf91331764bab5",
+      "sha256:c6b3d6646bf7c43e50a1a53922d5564e9a8cde0510a2b654688964b2839abcaa",
+      "sha256:d50510f880b2c761ccda0af12aaddb9ba6e7fd22da3f2231291cf0ad06a308be",
+      "sha256:f5b2191e90e9d80e0a0386d82d7abd6d0e032e956cb136aa3c5687e958788d29"
+    ],
+    ".opencode/agents/aidlc-quality-agent.md": [
+      "sha256:0788f74d711984ab4a35601fc45c2053091a41af085d449c1ce8400b0b0cd19b",
+      "sha256:47087906f6d7981d638ca849f9eba4f1aac90d4d972b8b4c4fbaff409b761d4c",
+      "sha256:679ea265826ca12bd71388e9fd6f3ab80577411bfe969f8303c76acd536bae25",
+      "sha256:a2694a7fb092255203f8cf1001c4829775fb5e185a05ea638dd1a2dea9900207"
+    ],
+    ".aidlc/tools/data/aidlc-projection.json": [
+      "sha256:6bef28320521be1f95050ec20cc1ef4f2927970c6d144b902f72ac6be0c075e6"
+    ]
+  }
+}

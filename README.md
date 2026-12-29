@@ -68,8 +68,9 @@ It is generated from `homebrew/dotfiles-installer.rb.in` and `dist/checksums.txt
 `.github/workflows/release-installer.yml` when the `HOMEBREW_TAP_TOKEN` secret is configured
 (requires a `aogallo/homebrew-tap` repo with `main` and a token with push access to it).
 
-The binary reads this repo's manifests (`Brewfile`, `nvim/`, `zsh/`, `ghostty/` dependency
-manifests) and only runs allowlisted, confirmation-gated actions — you approve each change.
+The binary reads this repo's manifests (`Brewfile`, `nvim/`, `zsh/`, `ghostty/`, `browsers/`
+dependency manifests) and only runs allowlisted, confirmation-gated actions — you approve each
+change. The `browsers` module installs Google Chrome and Brave Browser on macOS via Homebrew casks.
 
 ### Clean-machine bootstrap (fallback)
 
@@ -182,9 +183,9 @@ For more information about Hombebrew you can visit this [web-site](https://brew.
 
 ## Font
 
-I use the JetBrains Mono font
-
-You can download [here](https://www.jetbrains.com/lp/mono/) the font. To install use the following instructions.
+The shared Ghostty baseline uses `IosevkaTerm NF`, installed automatically by the installer through
+Homebrew (`brew install --cask font-iosevka-term-nerd-font`). If you prefer another font, override
+`font-family` in a local Ghostty config file.
 
 ## iTerm2
 
@@ -202,9 +203,11 @@ Go to Preferences -> Profile -> Text -> Font
 
 Choose the `JetBrainsMono Nerd Font Mono` font and active the `Use ligatures` option.
 
-## Ghosty
+## Ghostty
 
-Other terminal option would be Ghosty, if you wnat to see images in neovim Ghosty is a good option. You can download it [here](https://ghostty.org/docs/install/binary#macos)
+The repo's terminal is Ghostty (`brew install --cask ghostty`), managed together with its config
+and font in `ghostty/dependencies.tsv`. iTerm2 remains an optional alternative; choose
+`JetBrainsMono Nerd Font Mono` with ligatures there if you use it.
 
 ## NVIM
 

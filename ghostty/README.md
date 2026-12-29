@@ -9,6 +9,8 @@ Ghostty's active `config.ghostty` file and leaves generated application state lo
 - `ghostty/local.example.ghostty` documents safe local overrides.
 - `ghostty/dependencies.tsv` lists required and optional dependencies.
 - `setup/validate-ghostty-config.sh` validates the module without changing files.
+- `setup/bootstrap-ghostty-deps.sh` plans or installs the Ghostty app and IosevkaTerm NF cask
+  (dry-run by default; `--install` after confirmation).
 - `setup/link-ghostty-config.sh` previews, applies, backs up, and removes the active config.
 
 ## Current-Machine Baseline
@@ -45,8 +47,8 @@ Review `ghostty/dependencies.tsv` for the source of truth.
 
 - Ghostty.app is required to use the terminal and load the active config.
 - The `ghostty` CLI is optional and only enables richer validation when available on `PATH`.
-- IosevkaTerm NF is an optional visual dependency for matching the baseline font. If it is
-  unavailable, set a local `font-family` override.
+- IosevkaTerm NF is required for the shared `font-family` default. If you intentionally use
+  another font, set a local `font-family` override.
 
 ## Validation
 
@@ -54,6 +56,8 @@ From the repository root:
 
 ```sh
 setup/validate-ghostty-config.sh
+setup/bootstrap-ghostty-deps.sh --dry-run
+setup/bootstrap-ghostty-deps.sh --install   # explicit confirmation
 ```
 
 Expected results:
