@@ -60,6 +60,7 @@ func runWithOptions(stdin, stdout, stderr *os.File, args []string) int {
 		tea.WithInput(stdin),
 		tea.WithOutput(stdout),
 		tea.WithAltScreen(),
+		tea.WithMouseCellMotion(),
 	)
 	finalModel, err := program.Run()
 	if err != nil {

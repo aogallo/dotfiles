@@ -22,7 +22,8 @@ func TestModuleSelectionSupportsMultipleModules(t *testing.T) {
 	model = updated.(Model)
 
 	got := model.selectedModuleIDs()
-	want := []installer.ModuleID{installer.ModuleZsh, installer.ModuleTmux, installer.ModuleKeyboard}
+	// cursor 0 => nvim (deselected), cursor 2 => ghostty (deselected); zsh,browsers,tmux,keyboard remain.
+	want := []installer.ModuleID{installer.ModuleZsh, installer.ModuleBrowsers, installer.ModuleTmux, installer.ModuleKeyboard}
 	if len(got) != len(want) {
 		t.Fatalf("selected modules = %#v, want %#v", got, want)
 	}

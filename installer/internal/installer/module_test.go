@@ -15,6 +15,7 @@ func TestModuleMetadata(t *testing.T) {
 		{ModuleNeovim, "Neovim", AutomationConfirmationRequired, "nvim/dependencies.tsv", "setup/link-nvim-config.sh"},
 		{ModuleZsh, "zsh", AutomationConfirmationRequired, "zsh/dependencies.tsv", "setup/link-zsh-config.sh"},
 		{ModuleGhostty, "Ghostty", AutomationConfirmationRequired, "ghostty/dependencies.tsv", "setup/link-ghostty-config.sh"},
+		{ModuleBrowsers, "Browsers", AutomationConfirmationRequired, "browsers/dependencies.tsv", "setup/validate-browsers.sh"},
 		{ModuleTmux, "tmux", AutomationManualOnly, "", "Tmux/README.md"},
 		{ModuleKeyboard, "keyboard", AutomationManualOnly, "", "keyboard/iris_rev__5.json"},
 	}
@@ -39,6 +40,33 @@ func TestModuleMetadata(t *testing.T) {
 			}
 			if !contains(module.SourcePaths, tt.wantSource) {
 				t.Fatalf("SourcePaths = %v, want to contain %q", module.SourcePaths, tt.wantSource)
+			}
+		})
+	}
+}
+
+func TestDependencyCategoryBuckets(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		source string
+		hint   string
+		want   DependencyCategory
+	}{
+		{"mason", "mason", "MasonInstall gopls", DependencyCategoryMason},
+		{"mason prefixed", "mason/nvim", "Mason package", DependencyCategoryMason},
+		{"homebrew installable", "homebrew", "brew install gh", DependencyCategoryInstallable},
+		{"go installable", "go", "go install gotest.tools/gotestsum@latest", DependencyCategoryInstallable},
+		{"curl manual", "curl", "Use the installer at https://astral.sh/ty", DependencyCategoryManual},
+		{"external manual", "external", "Install manually", DependencyCategoryManual},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dep := Dependency{Source: tt.source, InstallHint: tt.hint}
+			if got := dep.Category(); got != tt.want {
+				t.Fatalf("Category() = %q, want %q", got, tt.want)
 			}
 		})
 	}
