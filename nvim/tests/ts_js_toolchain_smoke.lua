@@ -1,5 +1,5 @@
 -- Public configuration smoke test; no plugins, installs, or disk writes.
--- Run: nvim --headless -u NONE -i NONE -l nvim/lua/tests/ts_js_toolchain_smoke.lua
+-- Run: nvim --headless -u NONE -i NONE -l nvim/tests/ts_js_toolchain_smoke.lua
 vim.opt.runtimepath:prepend(vim.fn.getcwd() .. '/nvim')
 
 local specs = {}

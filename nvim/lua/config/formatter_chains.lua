@@ -53,7 +53,7 @@ end
 
 -- M.markdown(bufnr): the formatter chain for a markdown buffer.
 -- Called by: nvim/plugin/conform.lua (formatters_by_ft.markdown), and by
---   nvim/lua/tests/formatter_chains_smoke.lua
+--   nvim/tests/formatter_chains_smoke.lua
 -- SQL: none
 -- Args: bufnr = buffer number
 -- Returns: table of formatter names plus options, in the shape the formatting
@@ -85,7 +85,7 @@ end
 
 -- M.no_formatter_message(ft): the warning for a save that had no formatter.
 -- Called by: nvim/plugin/conform.lua (the BufWritePre availability check),
---   and by nvim/lua/tests/formatter_chains_smoke.lua
+--   and by nvim/tests/formatter_chains_smoke.lua
 -- SQL: none
 -- Args: ft = filetype that had no formatter, or nil/'' when the buffer has none
 -- Returns: the warning text naming the file type, or nil when there is

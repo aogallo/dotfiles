@@ -2,7 +2,7 @@
 -- <leader>g slots, backed by functions, and that the pre-existing git slots
 -- are neither rebound nor lengthened.
 --
--- nvim --headless -u NONE -i NONE -l nvim/lua/tests/github_smoke.lua
+-- nvim --headless -u NONE -i NONE -l nvim/tests/github_smoke.lua
 
 local function fail(ok, name, got, want)
     if ok then

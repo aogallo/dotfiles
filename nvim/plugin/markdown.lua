@@ -49,7 +49,7 @@ add_on_file_type('markdown', {
     {
         src = 'iamcco/markdown-preview.nvim',
         -- Vimscript-driven plugin: no Lua setup() to call.
-        setup = false,
+        auto_setup = false,
         on_setup = function()
             vim.keymap.set('n', '<leader>up', '<cmd>MarkdownPreviewToggle<cr>', {
                 desc = 'Markdown preview',

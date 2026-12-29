@@ -1,7 +1,7 @@
 -- Exercise the LazyVim-like noice+Snacks notification stack with a real
 -- attached UI (headless alone does not exercise ui_attach rendering paths).
 -- Run from the repository root with:
--- nvim --headless -u NONE -i NONE -l nvim/lua/tests/ui2_attached_smoke.lua
+-- nvim --headless -u NONE -i NONE -l nvim/tests/ui2_attached_smoke.lua
 local responses, next_id = {}, 0
 local unpacker = vim.mpack.Unpacker()
 local child = vim.system({ vim.v.progpath, '--embed', '-u', 'NONE', '-i', 'NONE', '-n' }, {
@@ -77,7 +77,10 @@ local ok, err = xpcall(function()
     local count = lua 'return #Snacks.notifier.get_history()'
     lua [[vim.api.nvim_exec_autocmds('CmdlineLeave', {pattern=':'})]]
     settle()
-    check(lua 'return #Snacks.notifier.get_history()' == count, 'leaving cmdline does not create spurious notifications')
+    check(
+        lua 'return #Snacks.notifier.get_history()' == count,
+        'leaving cmdline does not create spurious notifications'
+    )
 
     -- LazyVim-style keys: <leader>n opens history, <leader>un dismisses.
     local opened = lua [[

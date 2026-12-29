@@ -1,8 +1,8 @@
 -- Plenary is already loaded by editor.lua; Treesitter loads after this file.
 require('vim-pack').add {
-    { src = 'nvim-neotest/nvim-nio', setup = false },
-    { src = 'fredrikaverpil/neotest-golang', setup = false },
-    { src = 'nvim-neotest/neotest', setup = false },
+    { src = 'nvim-neotest/nvim-nio', auto_setup = false },
+    { src = 'fredrikaverpil/neotest-golang', auto_setup = false },
+    { src = 'nvim-neotest/neotest', auto_setup = false },
 }
 
 -- Let treesitter.lua finish adding parser/query runtime paths before discovery.

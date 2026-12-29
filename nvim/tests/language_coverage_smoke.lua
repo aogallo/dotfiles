@@ -1,6 +1,6 @@
 -- Java and Rust language coverage smoke test. No plugins are installed and no
 -- network or UI is touched. Run with:
---   nvim --headless -u NONE -i NONE -l nvim/lua/tests/language_coverage_smoke.lua
+--   nvim --headless -u NONE -i NONE -l nvim/tests/language_coverage_smoke.lua
 --
 -- Covers the gap identified in docs/nvim-lazyvim-analysis.md §2.1 and §2.2:
 --   - jdtls owns Java and rust-analyzer owns Rust

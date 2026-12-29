@@ -30,7 +30,7 @@ local function check_runtime(runtime, accepted)
             commands[#commands + 1] = command
         end,
     }
-    local chunk = assert(loadfile 'nvim/lua/tests/go_testing_integration.lua')
+    local chunk = assert(loadfile 'nvim/tests/go_testing_integration.lua')
     setfenv(chunk, setmetatable({ vim = fake_vim, print = function() end }, { __index = _G }))
     chunk()
     local expected = accepted and 'RUNTIME_ACCEPTED' or 'NEOTEST_RUNTIME must be absolute'

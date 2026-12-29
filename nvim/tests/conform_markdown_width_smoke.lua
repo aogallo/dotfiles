@@ -3,7 +3,7 @@
 -- untouched, and that both branches of the Markdown chain route through the
 -- width-pinned alias.
 --
--- nvim --headless -u NONE -i NONE -l nvim/lua/tests/conform_markdown_width_smoke.lua
+-- nvim --headless -u NONE -i NONE -l nvim/tests/conform_markdown_width_smoke.lua
 
 local function fail(ok, name, got, want)
     if ok then
