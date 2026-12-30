@@ -33,8 +33,9 @@ nvim/db-connections.lua
 .specify
 
 # BEGIN AI-DLC:gitignore
-# Harness-local AI-DLC engine tree; installed per machine, not version-controlled.
+# AI-DLC engine and workspace trees are machine-local for this repo, not version-controlled.
 .aidlc/
+aidlc/
 # AI-DLC: local working files
 aidlc/active-space
 aidlc/spaces/*/intents/active-intent
