@@ -12,6 +12,15 @@ fail() {
   exit 1
 }
 
+# validate-zsh-config.sh runs `zsh -n` and sources .zshrc with zsh, so the
+# validator itself cannot run on a machine without zsh (declared required in
+# zsh/dependencies.tsv). Skip with an actionable message instead of failing on
+# an empty `command -v zsh` symlink.
+if ! command -v zsh >/dev/null 2>&1; then
+  printf 'skip - validate-zsh-config tests require zsh on PATH (brew install zsh / sudo apt-get install zsh)\n'
+  exit 0
+fi
+
 assert_contains() {
   local haystack="$1"
   local needle="$2"

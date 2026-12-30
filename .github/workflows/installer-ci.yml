@@ -74,6 +74,10 @@ jobs:
 
       - name: Test zsh dependency validation and bootstrap
         run: |
+          if ! command -v zsh >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y zsh
+          fi
           bash setup/validate-zsh-config_test.sh
           bash setup/bootstrap-zsh-deps_test.sh
 
