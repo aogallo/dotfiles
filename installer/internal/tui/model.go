@@ -48,6 +48,8 @@ type Model struct {
 	sourceRoot      string
 	plan            installer.Plan
 	report          installer.Report
+	scroll          int
+	failuresOnly    bool
 	exitCode        installer.ExitCode
 	runner          runner.Runner
 	results         map[string]runner.Result

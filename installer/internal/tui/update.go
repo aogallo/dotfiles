@@ -16,6 +16,15 @@ import (
 
 // Update handles Bubble Tea messages for the installer model.
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	updated, cmd := m.update(msg)
+	if model, ok := updated.(Model); ok && model.screen != m.screen {
+		model.scroll = 0
+		return model, cmd
+	}
+	return updated, cmd
+}
+
+func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case StartupError:
 		m.screen = ScreenStartupError
@@ -79,6 +88,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.terminal.Width = msg.Width
 		m.terminal.Height = msg.Height
 		m.terminal.Compact = isCompactTerminal(msg.Width, msg.Height)
+		m.clampScroll()
+	case tea.MouseMsg:
+		switch msg.Button {
+		case tea.MouseButtonWheelUp:
+			m.scrollBy(-3)
+		case tea.MouseButtonWheelDown:
+			m.scrollBy(3)
+		}
+		return m, nil
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "ctrl+c":
@@ -111,10 +129,29 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "j", "down":
 			if m.screen == ScreenMainMenu || m.screen == ScreenModuleList {
 				m.moveCursor(1)
+			} else {
+				m.scrollBy(1)
 			}
 		case "k", "up":
 			if m.screen == ScreenMainMenu || m.screen == ScreenModuleList {
 				m.moveCursor(-1)
+			} else {
+				m.scrollBy(-1)
+			}
+		case "pgdown", "ctrl+d":
+			_, height := contentViewport(m.terminal)
+			m.scrollBy(height)
+		case "pgup", "ctrl+u":
+			_, height := contentViewport(m.terminal)
+			m.scrollBy(-height)
+		case "home":
+			m.scroll = 0
+		case "end":
+			m.scrollToEnd()
+		case "f":
+			if m.screen == ScreenReport {
+				m.failuresOnly = !m.failuresOnly
+				m.scroll = 0
 			}
 		case " ", "space":
 			if m.screen == ScreenModuleList {
@@ -179,6 +216,21 @@ func (m Model) helpReturnScreen() Screen {
 		return ScreenMainMenu
 	}
 	return m.helpReturn
+}
+
+func (m *Model) scrollBy(delta int) {
+	_, height := contentViewport(m.terminal)
+	m.scroll = clampScroll(m.scroll+delta, len(m.contentLines()), height)
+}
+
+func (m *Model) scrollToEnd() {
+	_, height := contentViewport(m.terminal)
+	m.scroll = max(0, len(m.contentLines())-height)
+}
+
+func (m *Model) clampScroll() {
+	_, height := contentViewport(m.terminal)
+	m.scroll = clampScroll(m.scroll, len(m.contentLines()), height)
 }
 
 func (m *Model) moveCursor(delta int) {
@@ -386,6 +438,11 @@ func progressResultFromStep(plan installer.Plan, stepID string, status installer
 	message := stepID
 	if ok {
 		message = step.Description
+	}
+	if ok && status == installer.StatusUnchanged && installer.IsNeovimDependencyStep(step) {
+		item := installer.SummarizeNeovimDependencies(step, runner.Result{Stdout: details})
+		status = item.Status
+		details = item.Details
 	}
 	return ProgressResult{StepID: stepID, Status: status, Message: message, Details: strings.TrimSpace(details)}
 }

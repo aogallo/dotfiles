@@ -1,5 +1,5 @@
 -- Public plugin configuration smoke test; no plugins, installs, or disk state.
--- Run: nvim --headless -u NONE -i NONE -l nvim/lua/tests/go_formatting_smoke.lua
+-- Run: nvim --headless -u NONE -i NONE -l nvim/tests/go_formatting_smoke.lua
 vim.opt.runtimepath:prepend(vim.fn.getcwd() .. '/nvim')
 
 local specs = {}

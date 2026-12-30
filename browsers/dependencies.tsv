@@ -1,0 +1,3 @@
+# name|executable|required|source|install_hint|used_by
+Google Chrome|/Applications/Google Chrome.app|yes|homebrew|brew install --cask google-chrome|Primary browser
+Brave Browser|/Applications/Brave Browser.app|yes|homebrew|brew install --cask brave-browser|Privacy browser

@@ -53,7 +53,7 @@ that every line (for example, an indivisible string literal) can be shortened.
 Validate the configuration offline without installing plugins or tools:
 
 ```sh
-nvim --headless -u NONE -i NONE -l nvim/lua/tests/go_formatting_smoke.lua
+nvim --headless -u NONE -i NONE -l nvim/tests/go_formatting_smoke.lua
 ```
 
 ## Running Go Tests
@@ -107,8 +107,8 @@ this migration does not delete installed plugin directories automatically.
 Validate configuration and mappings without installing plugins:
 
 ```sh
-nvim --headless -u NONE -i NONE -l nvim/lua/tests/go_testing_smoke.lua
-nvim --headless -u NONE -i NONE -l nvim/lua/tests/go_runtime_paths_smoke.lua
+nvim --headless -u NONE -i NONE -l nvim/tests/go_testing_smoke.lua
+nvim --headless -u NONE -i NONE -l nvim/tests/go_runtime_paths_smoke.lua
 ```
 
 The optional integration test uses real plugins and Go tests. Set `NEOTEST_RUNTIME`
@@ -122,7 +122,7 @@ Keep `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HO
 
 ```sh
 NEOTEST_RUNTIME=/absolute/path/to/isolated-runtime \
-  nvim -u NONE -i NONE -c 'lua dofile("nvim/lua/tests/go_testing_integration.lua")'
+  nvim -u NONE -i NONE -c 'lua dofile("nvim/tests/go_testing_integration.lua")'
 ```
 
 This test requires a normal attached Neovim UI. Do not use `--headless` or `-l`:
@@ -208,7 +208,7 @@ Source of truth for this behavior:
 | the guard, the generated-output rules, the opt-out flag | `nvim/lua/config/buffers.lua` |
 | the single wiring point for the guard | `nvim/plugin/editor.lua` |
 | the single wiring point for the plugin's re-listing hook | `nvim/plugin/database.lua` |
-| the regression tests | `nvim/lua/tests/buffer_visibility_smoke.lua` |
+| the regression tests | `nvim/tests/buffer_visibility_smoke.lua` |
 
 Prerequisites: none. No plugin, no dependency and no keymap is involved; the guard uses only core
 Neovim APIs and `bufferline.nvim` reads the result. Manual activation is not required either --
@@ -274,9 +274,9 @@ hard breaks above.
 Validate with:
 
 ```sh
-nvim --headless -u NORC -c 'lua require("tests.formatter_chains_smoke")' -c 'qa!'
-nvim --headless -u nvim/init.lua -c 'lua require("tests.markdown_whitespace_smoke")' -c 'qa!'
-nvim --headless -u nvim/init.lua -c 'lua require("tests.no_formatter_warning_smoke")' -c 'qa!'
+nvim --headless -u NORC -c 'lua dofile("nvim/tests/formatter_chains_smoke.lua")' -c 'qa!'
+nvim --headless -u nvim/init.lua -c 'lua dofile("nvim/tests/markdown_whitespace_smoke.lua")' -c 'qa!'
+nvim --headless -u nvim/init.lua -c 'lua dofile("nvim/tests/no_formatter_warning_smoke.lua")' -c 'qa!'
 ```
 
 ```sh
@@ -388,8 +388,14 @@ Mason-backed entries are reported with instructions instead of being installed b
 script. This keeps the bootstrap non-surprising until Mason installation is promoted to its
 own explicit work unit.
 
-Treesitter parser installation is also explicit and does not block normal startup. After
-installing or updating plugins, use these Neovim commands when parser work is needed:
+`blink.cmp` V2 compiles its Rust fuzzy matcher before `setup()` on the first session after
+installation (and on `PackChanged`), so `cargo` is required; a clear notification is emitted when
+it is missing or the build fails instead of falling back silently to Lua.
+
+On the first interactive startup, `nvim/plugin/treesitter.lua` installs the configured parsers in
+the background and records their list hash in `stdpath('state')/nvim-treesitter-parsers-initialized`
+so the work is not repeated on every startup. Headless startup never installs parsers. Use these
+commands afterwards for repair or updates:
 
 ```vim
 :TSInstallConfigured
@@ -680,8 +686,8 @@ The notification should appear once (no duplicates), `<leader>n` should retain
 full multiline content, and the save should show a visible write message.
 
 ```sh
-nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/ui2_snacks_smoke.lua
-nvim --headless -u NONE -i NONE -l nvim/lua/tests/ui2_attached_smoke.lua
+nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/tests/ui2_snacks_smoke.lua
+nvim --headless -u NONE -i NONE -l nvim/tests/ui2_attached_smoke.lua
 nvim --headless -u nvim/init.lua '+quitall'
 ```
 
@@ -754,12 +760,12 @@ Install — this repository's `vim-pack` wiring in `nvim/plugin/database.lua`:
 
 ```lua
 add {
-    { src = 'tpope/vim-dadbod', setup = false },
-    { src = 'kristijanhusak/vim-dadbod-ui', setup = false, on_setup = function()
+    { src = 'tpope/vim-dadbod', auto_setup = false },
+    { src = 'kristijanhusak/vim-dadbod-ui', auto_setup = false, on_setup = function()
         -- the four dadbod-ui settings kept here: nerd fonts, save location,
         -- vim.notify routing and the sybase "List" table helper
     end },
-    { src = 'kristijanhusak/vim-dadbod-completion', setup = false },
+    { src = 'kristijanhusak/vim-dadbod-completion', auto_setup = false },
     {
         src = 'aogallo/nvim-sybase',
         module_name = 'sybase', -- the module is not the repository name
@@ -845,15 +851,19 @@ analysis of the retired local implementation and the features it asks the plugin
 ```sh
 stylua --check nvim
 nvim --headless -u nvim/init.lua '+quitall'
-nvim --headless -u NORC -c 'lua require("tests.buffer_visibility_smoke")' -c 'qa!'
-nvim --headless -u NORC -c 'lua require("tests.keymap_groups_smoke")' -c 'qa!'
-nvim --headless -u NORC -c 'lua require("tests.db_exec_smoke")' -c 'qa!'
+nvim --headless -u NORC -c 'lua dofile("nvim/tests/buffer_visibility_smoke.lua")' -c 'qa!'
+nvim --headless -u NORC -c 'lua dofile("nvim/tests/keymap_groups_smoke.lua")' -c 'qa!'
+nvim --headless -u NORC -c 'lua dofile("nvim/tests/db_exec_smoke.lua")' -c 'qa!'
 # the picker row builders (issue #125): needs the installed Snacks, installs nothing
-nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/picker_rows_smoke.lua
+nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/tests/picker_rows_smoke.lua
+# first-run bootstrap contracts (vim-pack spec, blink.cmp native matcher, Treesitter parsers)
+nvim --headless -u NONE -i NONE -l nvim/tests/vim_pack_auto_setup_smoke.lua
+nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/tests/blink_native_smoke.lua
+nvim --headless -u NONE -i NONE -l nvim/tests/treesitter_first_run_smoke.lua
 # whitespace feature (spec 009): the first is offline, the last two need the real configuration
-nvim --headless -u NORC -c 'lua require("tests.formatter_chains_smoke")' -c 'qa!'
-nvim --headless -u nvim/init.lua -c 'lua require("tests.markdown_whitespace_smoke")' -c 'qa!'
-nvim --headless -u nvim/init.lua -c 'lua require("tests.no_formatter_warning_smoke")' -c 'qa!'
+nvim --headless -u NORC -c 'lua dofile("nvim/tests/formatter_chains_smoke.lua")' -c 'qa!'
+nvim --headless -u nvim/init.lua -c 'lua dofile("nvim/tests/markdown_whitespace_smoke.lua")' -c 'qa!'
+nvim --headless -u nvim/init.lua -c 'lua dofile("nvim/tests/no_formatter_warning_smoke.lua")' -c 'qa!'
 ```
 
 The last two skip with exit 0 when the formatting toolchain is not loadable, so the block stays
@@ -895,7 +905,7 @@ Rules that make the header useful rather than decorative:
   of all of them when the function is read-only.
 - Note real limits where they exist (`Known limits:`).
 
-Test helpers in `nvim/lua/tests/` are exempt: they document the file's purpose and the harness at the
+Test helpers in `nvim/tests/` are exempt: they document the file's purpose and the harness at the
 top instead of every helper.
 
 ## Local Overrides

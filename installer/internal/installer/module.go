@@ -15,6 +15,7 @@ const (
 	ModuleNeovim   ModuleID = "nvim"
 	ModuleZsh      ModuleID = "zsh"
 	ModuleGhostty  ModuleID = "ghostty"
+	ModuleBrowsers ModuleID = "browsers"
 	ModuleTmux     ModuleID = "tmux"
 	ModuleKeyboard ModuleID = "keyboard"
 )
@@ -51,18 +52,37 @@ type Dependency struct {
 	UsedBy      string
 }
 
-// Category returns a report-oriented dependency category.
-func (d Dependency) Category() ActionStatus {
-	source := strings.ToLower(d.Source)
+// DependencyCategory groups manifest dependencies by how they are provisioned.
+type DependencyCategory string
+
+const (
+	DependencyCategoryMason       DependencyCategory = "mason"
+	DependencyCategoryInstallable DependencyCategory = "installable"
+	DependencyCategoryManual      DependencyCategory = "manual"
+)
+
+// Category classifies a manifest row into one of three buckets: Mason-managed
+// first-startup packages, tools the installer can provision, and manual/external
+// items that are reported as guidance rather than failures.
+func (d Dependency) Category() DependencyCategory {
+	return categoryForDependency(d.Source, d.InstallHint)
+}
+
+// categoryForDependency is the Go counterpart of classify_dependency in the
+// Neovim dependency scripts; source and install_hint decide the bucket.
+func categoryForDependency(source, hint string) DependencyCategory {
+	s := strings.ToLower(source)
+	h := strings.ToLower(hint)
 	switch {
-	case strings.Contains(source, "mason"):
-		return StatusManual
-	case strings.Contains(d.Name, "AWS") || strings.Contains(source, "external"):
-		return StatusOptional
-	case d.Required:
-		return StatusMissing
+	case s == "mason" || strings.HasPrefix(s, "mason/"):
+		return DependencyCategoryMason
+	case strings.Contains(s, "manual") || strings.Contains(s, "external") || strings.Contains(s, "curl") || strings.Contains(s, "plugin"):
+		return DependencyCategoryManual
+	case strings.HasPrefix(h, "brew install") || strings.HasPrefix(h, "apt-get") ||
+		strings.HasPrefix(h, "go install") || strings.HasPrefix(h, "pnpm") || strings.HasPrefix(h, "npm"):
+		return DependencyCategoryInstallable
 	default:
-		return StatusOptional
+		return DependencyCategoryManual
 	}
 }
 
@@ -167,7 +187,7 @@ func Modules() []Module {
 		{
 			ID:                 ModuleZsh,
 			Name:               "zsh",
-			SourcePaths:        []string{"zsh/", "zsh/dependencies.tsv", "zsh/README.md", "setup/validate-zsh-config.sh", "setup/link-zsh-config.sh"},
+			SourcePaths:        []string{"zsh/", "zsh/dependencies.tsv", "zsh/README.md", "setup/validate-zsh-config.sh", "setup/bootstrap-zsh-deps.sh", "setup/link-zsh-config.sh"},
 			DependencyManifest: "zsh/dependencies.tsv",
 			Validator:          []string{"setup/validate-zsh-config.sh"},
 			Linker:             []string{"setup/link-zsh-config.sh"},
@@ -177,12 +197,21 @@ func Modules() []Module {
 		{
 			ID:                 ModuleGhostty,
 			Name:               "Ghostty",
-			SourcePaths:        []string{"ghostty/", "ghostty/dependencies.tsv", "ghostty/README.md", "setup/validate-ghostty-config.sh", "setup/link-ghostty-config.sh"},
+			SourcePaths:        []string{"ghostty/", "ghostty/dependencies.tsv", "ghostty/README.md", "setup/validate-ghostty-config.sh", "setup/bootstrap-ghostty-deps.sh", "setup/link-ghostty-config.sh"},
 			DependencyManifest: "ghostty/dependencies.tsv",
 			Validator:          []string{"setup/validate-ghostty-config.sh"},
 			Linker:             []string{"setup/link-ghostty-config.sh"},
 			AutomationLevel:    AutomationConfirmationRequired,
 			SupportedFlows:     []Flow{FlowInstall, FlowSync, FlowUpgrade},
+		},
+		{
+			ID:                 ModuleBrowsers,
+			Name:               "Browsers",
+			SourcePaths:        []string{"browsers/", "browsers/dependencies.tsv", "browsers/README.md", "setup/validate-browsers.sh", "setup/bootstrap-browsers-deps.sh"},
+			DependencyManifest: "browsers/dependencies.tsv",
+			Validator:          []string{"setup/validate-browsers.sh"},
+			AutomationLevel:    AutomationConfirmationRequired,
+			SupportedFlows:     []Flow{FlowInstall, FlowUpgrade},
 		},
 		{
 			ID:              ModuleTmux,

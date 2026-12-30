@@ -205,8 +205,19 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowSync {
 			return addSyncLinkSteps(builder, module.ID, "zsh", "setup/link-zsh-config.sh", root, options)
 		}
-		if err := builder.AddStep(Action{ID: "zsh-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Validate zsh config and dependency readiness (no p10k, no third-party autocomplete).", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "zsh-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Validate zsh config and dependency readiness (no p10k, no third-party autocomplete).", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
 			return err
+		}
+		if err := builder.AddStep(Action{ID: "zsh-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-zsh-deps.sh", "--dry-run"), Description: "Preview supported zsh dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+			return err
+		}
+		if flow == FlowInstall {
+			if err := builder.AddStep(Action{ID: "zsh-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-zsh-deps.sh", "--install"), Description: "Install missing required zsh dependencies (zsh, fzf) after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+				return err
+			}
+			if err := builder.AddStep(Action{ID: "zsh-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Verify zsh prerequisites and idempotent zshrc sourcing after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
+				return err
+			}
 		}
 		return addLinkSteps(builder, module.ID, "zsh", "setup/link-zsh-config.sh", flow)
 	case ModuleGhostty:
@@ -219,7 +230,37 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if err := builder.AddStep(Action{ID: "ghostty-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Validate Ghostty files and dependency readiness.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
+		if err := builder.AddStep(Action{ID: "ghostty-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-ghostty-deps.sh", "--dry-run"), Description: "Preview Ghostty.app and IosevkaTerm Nerd Font installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+			return err
+		}
+		if flow == FlowInstall {
+			if err := builder.AddStep(Action{ID: "ghostty-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-ghostty-deps.sh", "--install"), Description: "Install Ghostty.app and IosevkaTerm Nerd Font through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+				return err
+			}
+			if err := builder.AddStep(Action{ID: "ghostty-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Verify Ghostty.app and IosevkaTerm Nerd Font after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+				return err
+			}
+		}
 		return addLinkSteps(builder, module.ID, "ghostty", "setup/link-ghostty-config.sh", flow)
+	case ModuleBrowsers:
+		if flow == FlowUpgrade {
+			return addBrowsersUpgradeSteps(builder, module.ID)
+		}
+		if err := builder.AddStep(Action{ID: "browsers-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-browsers.sh"), Description: "Detect required Google Chrome and Brave Browser applications.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+			return err
+		}
+		if err := builder.AddStep(Action{ID: "browsers-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--dry-run"), Description: "Preview Chrome and Brave Homebrew cask installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+			return err
+		}
+		if flow == FlowInstall {
+			if err := builder.AddStep(Action{ID: "browsers-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--install"), Description: "Install missing required browsers through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+				return err
+			}
+			if err := builder.AddStep(Action{ID: "browsers-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-browsers.sh"), Description: "Verify Chrome and Brave Browser after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+				return err
+			}
+		}
+		return nil
 	case ModuleTmux:
 		return addManualStep(builder, module.ID, "tmux-manual-guidance", "Install tmux/TPM manually, link or copy Tmux/tmux.conf only after reviewing any existing ~/.tmux.conf, then press TPM prefix + I inside tmux.")
 	case ModuleKeyboard:
@@ -238,6 +279,13 @@ func addNeovimUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
 
 func addGhosttyUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
 	return builder.AddStep(Action{ID: "ghostty-upgrade-report", ModuleID: moduleID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Report Ghostty readiness; app upgrades remain external to the installer.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusManual, StatusFailed}})
+}
+
+func addBrowsersUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
+	if err := builder.AddStep(Action{ID: "browsers-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--dry-run"), Description: "Preview browser installations and report manual Linux guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}}); err != nil {
+		return err
+	}
+	return builder.AddStep(Action{ID: "browsers-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--install"), Description: "Install or upgrade missing required browsers through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}})
 }
 
 func addSyncLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script, root string, options PlanOptions) error {

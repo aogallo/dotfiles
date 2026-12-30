@@ -1,7 +1,10 @@
 package installer
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -132,7 +135,14 @@ func TestApprovedScriptArgvGeneration(t *testing.T) {
 		{"nvim link apply backup", []string{"setup/link-nvim-config.sh", "--apply", "--backup"}},
 		{"nvim link remove", []string{"setup/link-nvim-config.sh", "--apply", "--remove"}},
 		{"zsh validator", []string{"setup/validate-zsh-config.sh"}},
+		{"zsh bootstrap dry-run", []string{"setup/bootstrap-zsh-deps.sh", "--dry-run"}},
+		{"zsh bootstrap install", []string{"setup/bootstrap-zsh-deps.sh", "--install"}},
 		{"ghostty validator", []string{"setup/validate-ghostty-config.sh"}},
+		{"ghostty bootstrap dry-run", []string{"setup/bootstrap-ghostty-deps.sh", "--dry-run"}},
+		{"ghostty bootstrap install", []string{"setup/bootstrap-ghostty-deps.sh", "--install"}},
+		{"browsers validator", []string{"setup/validate-browsers.sh"}},
+		{"browsers bootstrap dry-run", []string{"setup/bootstrap-browsers-deps.sh", "--dry-run"}},
+		{"browsers bootstrap install", []string{"setup/bootstrap-browsers-deps.sh", "--install"}},
 		{"ghostty link dry-run", []string{"setup/link-ghostty-config.sh", "--dry-run"}},
 		{"ghostty link apply", []string{"setup/link-ghostty-config.sh", "--apply"}},
 		{"ghostty link apply backup", []string{"setup/link-ghostty-config.sh", "--apply", "--backup"}},
@@ -159,5 +169,21 @@ func TestApprovedScriptArgvRejectsMacOSScript(t *testing.T) {
 
 	if _, err := NewApprovedCommand("setup/removed-script.sh"); err == nil {
 		t.Fatal("NewApprovedCommand(setup/removed-script.sh) error = nil, want rejection")
+	}
+}
+
+func TestApprovedScriptsAreExecutable(t *testing.T) {
+	t.Parallel()
+
+	root := filepath.Clean(filepath.Join("..", "..", ".."))
+	for key := range approvedCommands() {
+		script := strings.SplitN(key, "\x00", 2)[0]
+		info, err := os.Stat(filepath.Join(root, script))
+		if err != nil {
+			t.Fatalf("approved script %q: %v", script, err)
+		}
+		if info.Mode()&0o111 == 0 {
+			t.Errorf("approved script %q is not executable (mode %s); installer executes it directly", script, info.Mode())
+		}
 	}
 }

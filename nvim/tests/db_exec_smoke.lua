@@ -6,10 +6,10 @@
 -- buffer mapping the after/ftplugin installs. Exits with code 1 via :cquit on
 -- any assertion failure.
 --
---   nvim --headless -u NORC -c 'lua require("tests.db_exec_smoke")' -c 'qa!'
+--   nvim --headless -u NORC -c 'lua dofile("nvim/tests/db_exec_smoke.lua")' -c 'qa!'
 
 local source = debug.getinfo(1, 'S').source:sub(2)
-local root = vim.fn.fnamemodify(source, ':h:h:h')
+local root = vim.fn.fnamemodify(source, ':h:h')
 package.path = root .. '/lua/?.lua;' .. root .. '/lua/?/init.lua;' .. package.path
 
 local function fail(ok, name, got, want)

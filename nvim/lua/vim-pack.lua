@@ -3,10 +3,9 @@ local M = {}
 ---@class PluginSpec
 ---@field src string The GitHub repository of the plugin
 ---@field module_name? string Optional module name for configuration (defaults to the repo name)
----@field opts? table|fun():table Optional configuration options for the plugin
----@field on_setup? fun():nil Optional function to run after the plugin is loaded and configured
----@field setup? false Set to false to skip require/setup entirely (for vimscript-only or data-only plugins)
----@field run? string:nil Optional function
+---@field opts? table|fun():table Optional configuration options for the plugin, evaluated before mod.setup(opts)
+---@field on_setup? fun():nil Plugin customization hook; runs after auto_setup (when enabled), or instead of it when auto_setup = false
+---@field auto_setup? boolean Set to false to skip require(module_name).setup(opts) entirely (vimscript-only or data-only plugins); defaults to true
 
 ---@param plugins PluginSpec[]
 local function configure(plugins)
@@ -21,7 +20,7 @@ local function configure(plugins)
 
     -- Configure each plugin after loading.
     for _, plugin in ipairs(plugins) do
-        if plugin.setup ~= false then
+        if plugin.auto_setup ~= false then
             local module_name = plugin.module_name or (plugin.src:match('.+/(.+)'):gsub('%.nvim$', ''))
             local mod = require(module_name)
             if type(mod.setup) == 'function' then
@@ -30,6 +29,9 @@ local function configure(plugins)
             end
         end
 
+        -- Runs for every spec. With auto_setup = false this is the plugin's
+        -- configuration hook (keymaps, vim.g, vimscript calls); otherwise it
+        -- runs after mod.setup(opts).
         if plugin.on_setup then
             plugin.on_setup()
         end

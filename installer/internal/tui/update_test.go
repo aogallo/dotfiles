@@ -419,6 +419,101 @@ func TestStartupErrorViewIncludesActionableLaunchGuidance(t *testing.T) {
 	}
 }
 
+func TestProgressResultSummarizesNeovimDependencies(t *testing.T) {
+	plan := installer.Plan{Flow: installer.FlowInstall, Steps: []installer.Action{{
+		ID: "nvim-validate-post-install", ModuleID: installer.ModuleNeovim, Kind: installer.StepValidate,
+		Classification: installer.ActionAutomatic,
+		Command:        []string{"setup/validate-nvim-deps.sh", "--post-install"},
+		Description:    "Verify Neovim dependencies.",
+	}}}
+	stdout := "ok       Neovim application (nvim)\npending  Go language server (gopls) [Mason first interactive Neovim startup]\n"
+	result := progressResultFromStep(plan, "nvim-validate-post-install", installer.StatusUnchanged, stdout)
+	if result.Status != installer.StatusPending {
+		t.Fatalf("progress status = %q, want pending", result.Status)
+	}
+	if strings.Count(result.Details, "\n") != 0 || !strings.Contains(result.Details, "1 detected, 1 not detected") {
+		t.Fatalf("progress details should be one compact summary line, got %q", result.Details)
+	}
+}
+
+func TestReportScrollAndFailuresOnlyFilter(t *testing.T) {
+	model := NewModel()
+	model.screen = ScreenReport
+	model.terminal = TerminalSession{Interactive: true, Width: 100, Height: 14}
+	items := []installer.ReportItem{
+		{Status: installer.StatusFailed, Message: "first failure", Details: "details for first failure"},
+		{Status: installer.StatusOptional, Message: "optional item"},
+		{Status: installer.StatusUnmanaged, Message: "needs review"},
+	}
+	for i := 0; i < 10; i++ {
+		items = append(items, installer.ReportItem{Status: installer.StatusUnchanged, Message: "filler validation line"})
+	}
+	items = append(items, installer.ReportItem{Status: installer.StatusFailed, Message: "last failure", Details: "details for last failure"})
+	model.report = installer.Report{Items: items}
+
+	view := model.View()
+	if !strings.Contains(view, "first failure") || strings.Contains(view, "last failure") {
+		t.Fatalf("initial report should show first lines only:\n%s", view)
+	}
+	if !strings.Contains(view, "↑↓") {
+		t.Fatalf("report should show a scroll indicator:\n%s", view)
+	}
+
+	updated, _ := model.Update(key(tea.KeyEnd))
+	model = updated.(Model)
+	if model.scroll == 0 || !strings.Contains(model.View(), "last failure") || strings.Contains(model.View(), "first failure") {
+		t.Fatalf("end key should reveal the tail of the report (scroll=%d):\n%s", model.scroll, model.View())
+	}
+
+	updated, _ = model.Update(key(tea.KeyHome))
+	model = updated.(Model)
+	if model.scroll != 0 {
+		t.Fatalf("home key should reset scroll, got %d", model.scroll)
+	}
+
+	updated, _ = model.Update(key(tea.KeyPgDown))
+	model = updated.(Model)
+	if model.scroll == 0 {
+		t.Fatal("pgdown should scroll the report")
+	}
+
+	beforeWheel := model.scroll
+	updated, _ = model.Update(tea.MouseMsg{Button: tea.MouseButtonWheelUp})
+	model = updated.(Model)
+	if model.scroll >= beforeWheel {
+		t.Fatalf("mouse wheel up should reduce scroll: before=%d after=%d", beforeWheel, model.scroll)
+	}
+
+	updated, _ = model.Update(runeKey('f'))
+	model = updated.(Model)
+	if !model.failuresOnly || model.scroll != 0 {
+		t.Fatalf("f should enable failures-only filter and reset scroll: filter=%v scroll=%d", model.failuresOnly, model.scroll)
+	}
+	filtered := model.View()
+	for _, want := range []string{"Filter: failures only", "first failure", "last failure"} {
+		if !strings.Contains(filtered, want) {
+			t.Fatalf("filtered report missing %q:\n%s", want, filtered)
+		}
+	}
+	for _, unwanted := range []string{"optional item", "needs review"} {
+		if strings.Contains(filtered, unwanted) {
+			t.Fatalf("filtered report should hide %q:\n%s", unwanted, filtered)
+		}
+	}
+
+	updated, _ = model.Update(runeKey('f'))
+	model = updated.(Model)
+	if model.failuresOnly {
+		t.Fatal("f should toggle failures-only filter off")
+	}
+
+	updated, _ = model.Update(key(tea.KeyEnter))
+	model = updated.(Model)
+	if model.Screen() != ScreenMainMenu || model.scroll != 0 {
+		t.Fatalf("leaving report should return to main menu with scroll reset: screen=%q scroll=%d", model.Screen(), model.scroll)
+	}
+}
+
 func planHasStep(plan installer.Plan, id string) bool {
 	for _, step := range plan.Steps {
 		if step.ID == id {

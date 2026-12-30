@@ -18,7 +18,7 @@ func TestBuildReportNormalizesStatusesBackupsLogsAndExitCode(t *testing.T) {
 	results := map[string]runner.Result{
 		"nvim-validate":             {Stdout: "missing  TypeScript native preview (tsgo) [required]\noptional AWS SAM CLI (sam) [missing, non-blocking]\n", ExitCode: 1},
 		"nvim-bootstrap-dry-run":    {Stdout: "manual   JSON language server: install via Mason\nmanual   AWS CloudFormation language server: Download bundle\n", ExitCode: 0},
-		"ghostty-link-dry-run":      {Stdout: "State: unmanaged\nskip     backup required before apply\n", ExitCode: 0},
+		"ghostty-link-dry-run":      {Stdout: "State: unmanaged\nconflict target exists and is not managed by this repository: /tmp/config.ghostty\nskip     backup required before apply\n", ExitCode: 0},
 		"ghostty-link-backup-apply": {Stdout: "backup   /tmp/config.ghostty-1\nSummary: 1 changed, 0 skipped, 0 failed\n", ExitCode: 0},
 	}
 
@@ -27,10 +27,20 @@ func TestBuildReportNormalizesStatusesBackupsLogsAndExitCode(t *testing.T) {
 	if report.Totals.Failed == 0 || report.ExitCode != ExitFailure {
 		t.Fatalf("failed total=%d exit=%d, want failure exit", report.Totals.Failed, report.ExitCode)
 	}
-	for _, status := range []ActionStatus{StatusMissing, StatusOptional, StatusManual, StatusUnmanaged, StatusBackedUp} {
+	if report.Totals.NeedsReview != 1 {
+		t.Fatalf("needs review total=%d, want 1", report.Totals.NeedsReview)
+	}
+	for _, status := range []ActionStatus{StatusFailed, StatusManual, StatusUnmanaged, StatusBackedUp} {
 		if !reportHasStatus(report, status) {
 			t.Fatalf("report missing status %q in %#v", status, report.Items)
 		}
+	}
+	if got := reportItemsForStep(report, "nvim-validate"); len(got) != 1 {
+		t.Fatalf("nvim-validate emitted %d items, want one summary item: %#v", len(got), got)
+	}
+	notDetected := dependencyNotes(report.NeovimDependencies.NotDetected)
+	if notDetected["tsgo"] != "missing required" || notDetected["sam"] != "optional" {
+		t.Fatalf("Neovim not-detected section = %#v, want tsgo missing required and sam optional", report.NeovimDependencies.NotDetected)
 	}
 	if len(report.Backups) != 1 || report.Backups[0].BackupPath != "/tmp/config.ghostty-1" {
 		t.Fatalf("Backups = %#v, want parsed backup path", report.Backups)
@@ -43,6 +53,32 @@ func TestBuildReportNormalizesStatusesBackupsLogsAndExitCode(t *testing.T) {
 	}
 	if !strings.Contains(report.RawLogs["nvim-validate"].Stdout, "tsgo") {
 		t.Fatalf("raw logs did not preserve command stdout: %#v", report.RawLogs)
+	}
+}
+
+func TestBuildReportDoesNotCountNeedsReviewAsFailed(t *testing.T) {
+	t.Parallel()
+
+	plan := Plan{Flow: FlowSync, Steps: []Action{{
+		ID: "zsh-link-dry-run", ModuleID: ModuleZsh, Kind: StepDryRun,
+		Classification: ActionDryRunReportOnly,
+		Command:        []string{"setup/link-zsh-config.sh", "--dry-run"},
+		Description:    "Preview zsh config linking.",
+	}}}
+	results := map[string]runner.Result{
+		"zsh-link-dry-run": {
+			Stdout:   "State: unmanaged\nconflict target exists and is not managed by this repository: /tmp/.zshrc\nskip     backup required before apply; rerun with --apply --backup\n",
+			ExitCode: 0,
+		},
+	}
+
+	report := BuildReport(plan, results)
+
+	if report.Totals.NeedsReview != 1 || report.Totals.Failed != 0 || report.Totals.Skipped != 1 {
+		t.Fatalf("totals=%#v, want one needs-review, one skipped, zero failed", report.Totals)
+	}
+	if report.ExitCode != ExitSuccess {
+		t.Fatalf("exit code = %d, want success", report.ExitCode)
 	}
 }
 
@@ -169,6 +205,103 @@ func TestBuildReportAccountsFailedAndSkippedCommandOutcomes(t *testing.T) {
 	if report.ExitCode != ExitFailure {
 		t.Fatalf("ExitCode = %d, want failure", report.ExitCode)
 	}
+}
+
+func TestBuildReportSummarizesNeovimDependenciesInTwoSections(t *testing.T) {
+	t.Parallel()
+
+	plan := Plan{Flow: FlowInstall, Steps: []Action{
+		{ID: "nvim-validate-post-install", ModuleID: ModuleNeovim, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--post-install"), Description: "Validate Neovim dependencies."},
+		{ID: "nvim-bootstrap-dry-run", ModuleID: ModuleNeovim, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview Neovim bootstrap."},
+	}}
+	results := map[string]runner.Result{
+		"nvim-validate-post-install": {Stdout: strings.Join([]string{
+			"Neovim dependency validation",
+			"Mode: post-install",
+			"ok       Neovim application (nvim)",
+			"ok       Go test runner (go)",
+			"pending  Go language server (gopls) [Mason first interactive Neovim startup]",
+			"         source: mason",
+			"         install: Mason package: gopls",
+			"pending  SQL language server (sqls) [Mason first interactive Neovim startup]",
+			"optional ShellCheck (shellcheck) [installable, missing, non-blocking]",
+			"manual   Ty (ty) [manual/external, non-blocking] Use the installer at https://astral.sh/ty",
+			"Summary: 6 checked, 0 required missing, 0 pending install, 2 pending Mason, 1 optional missing, 0 required manual",
+			"Categories: mason=2 installable=3 manual=1",
+		}, "\n")},
+		"nvim-bootstrap-dry-run": {Stdout: "ok       Neovim application (nvim)\nok       Go language server (gopls)\nskip     ShellCheck (shellcheck) [optional]\n"},
+	}
+
+	report := BuildReport(plan, results)
+
+	if got := len(report.Items); got != 2 {
+		t.Fatalf("report emitted %d items, want one summary item per step: %#v", got, report.Items)
+	}
+	if report.Totals.Pending != 1 || report.Totals.Failed != 0 || report.ExitCode != ExitSuccess {
+		t.Fatalf("totals=%#v exit=%d, want one pending summary item and success", report.Totals, report.ExitCode)
+	}
+	if !reportHasDetails(report, StatusPending, "first interactive Neovim startup") {
+		t.Fatalf("pending summary missing Mason first startup guidance: %#v", report.Items)
+	}
+
+	detected := make([]string, 0, len(report.NeovimDependencies.Detected))
+	for _, entry := range report.NeovimDependencies.Detected {
+		detected = append(detected, entry.Name)
+	}
+	for _, want := range []string{"nvim", "go", "gopls"} {
+		if !containsString(detected, want) {
+			t.Fatalf("detected section %v missing %q", detected, want)
+		}
+	}
+	notDetected := dependencyNotes(report.NeovimDependencies.NotDetected)
+	if len(notDetected) != 2 || notDetected["sqls"] != "Mason first startup" || notDetected["shellcheck"] != "optional" {
+		t.Fatalf("not-detected section = %#v, want sqls pending Mason and shellcheck optional", report.NeovimDependencies.NotDetected)
+	}
+	for _, entry := range report.NeovimDependencies.NotDetected {
+		if entry.Name == "gopls" || entry.Name == "nvim" {
+			t.Fatalf("detected dependency %q leaked into not-detected section", entry.Name)
+		}
+	}
+	buckets := report.NeovimDependencyBuckets
+	if len(buckets.Mason) != 1 || buckets.Mason[0].Name != "sqls" {
+		t.Fatalf("Mason bucket = %#v, want sqls", buckets.Mason)
+	}
+	if len(buckets.Installable) != 1 || buckets.Installable[0].Name != "shellcheck" {
+		t.Fatalf("installable bucket = %#v, want shellcheck", buckets.Installable)
+	}
+	if len(buckets.Manual) != 1 || buckets.Manual[0].Name != "ty" {
+		t.Fatalf("manual bucket = %#v, want ty", buckets.Manual)
+	}
+	if !reportHasDetails(report, StatusPending, "Mason 2, installable 1, manual 1") {
+		t.Fatalf("summary should include three-bucket counts: %#v", report.Items)
+	}
+}
+
+func dependencyNotes(entries []DependencyEntry) map[string]string {
+	out := make(map[string]string, len(entries))
+	for _, entry := range entries {
+		out[entry.Name] = entry.Note
+	}
+	return out
+}
+
+func reportItemsForStep(report Report, stepID string) []ReportItem {
+	var out []ReportItem
+	for _, item := range report.Items {
+		if item.StepID == stepID {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+func containsString(values []string, want string) bool {
+	for _, value := range values {
+		if value == want {
+			return true
+		}
+	}
+	return false
 }
 
 func reportHasStatus(report Report, status ActionStatus) bool {

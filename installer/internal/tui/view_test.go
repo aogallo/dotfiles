@@ -155,7 +155,7 @@ func TestStatusCueIncludesTextLabelIconAndColor(t *testing.T) {
 		{status: installer.StatusManual, label: "Manual action needed", icon: "!", color: ansiWarning},
 		{status: installer.StatusFailed, label: "Failed", icon: "!", color: ansiFailure},
 		{status: installer.StatusSkipped, label: "Skipped", icon: "•", color: ansiGray},
-		{status: installer.StatusPending, label: "Pending first Neovim startup", icon: "!", color: ansiWarning},
+		{status: installer.StatusPending, label: "Pending first Neovim startup", icon: "…", color: ansiBlue},
 	}
 
 	for _, tt := range tests {
@@ -169,6 +169,103 @@ func TestStatusCueIncludesTextLabelIconAndColor(t *testing.T) {
 				t.Fatalf("status cell should preserve text, icon, and color: %q", cell)
 			}
 		})
+	}
+}
+
+func TestWrapLinesPreserveTextAndRespectWidth(t *testing.T) {
+	line := styled("long detail", ansiFailure) + " " + strings.Repeat("x", 50)
+	wrapped := wrapLines([]string{line, "", "short"}, 20)
+	if len(wrapped) < 4 {
+		t.Fatalf("expected wrapping into multiple lines, got %d: %#v", len(wrapped), wrapped)
+	}
+	var plain strings.Builder
+	for i, part := range wrapped {
+		if visibleLen(part) > 20 {
+			t.Fatalf("wrapped line %d exceeds width: %q", i, part)
+		}
+		plain.WriteString(stripANSI(part))
+	}
+	for _, want := range []string{"long detail", strings.Repeat("x", 50), "short"} {
+		if !strings.Contains(plain.String(), want) {
+			t.Fatalf("wrapped output lost %q: %q", want, plain.String())
+		}
+	}
+}
+
+func TestStatusCueDistinguishesNeedsReviewFromFailure(t *testing.T) {
+	review := statusCueFor(installer.StatusUnmanaged)
+	failed := statusCueFor(installer.StatusFailed)
+	missing := statusCueFor(installer.StatusMissing)
+	if review.Color == failed.Color || review.Color == missing.Color || review.Icon == failed.Icon {
+		t.Fatalf("needs-review cue should be distinct from failure cues: review=%#v failed=%#v missing=%#v", review, failed, missing)
+	}
+	if failed.Color != ansiFailure || missing.Color != ansiFailure {
+		t.Fatalf("real failures should keep failure styling: failed=%#v missing=%#v", failed, missing)
+	}
+}
+
+func TestFailureFilterReportsEmptyResultWhenNothingFailed(t *testing.T) {
+	model := NewModel()
+	model.screen = ScreenReport
+	model.terminal = TerminalSession{Interactive: true, Width: 100, Height: 30}
+	model.failuresOnly = true
+	model.report = installer.Report{
+		Items:  []installer.ReportItem{{Status: installer.StatusUnchanged, Message: "validation passed"}},
+		Totals: installer.ReportTotals{Unchanged: 1},
+	}
+
+	view := model.View()
+	for _, want := range []string{"Filter: failures only", "No failed items in this run"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("empty failures-only view missing %q:\n%s", want, view)
+		}
+	}
+	if strings.Contains(view, "validation passed") {
+		t.Fatalf("empty failures-only view should not list non-failures:\n%s", view)
+	}
+}
+
+func TestReportRendersNeovimDependenciesInTwoCompactSections(t *testing.T) {
+	model := NewModel()
+	model.screen = ScreenReport
+	model.terminal = TerminalSession{Interactive: true, Width: 100, Height: 28}
+	model.report = installer.Report{
+		Items: []installer.ReportItem{{Status: installer.StatusPending, Message: "Validate Neovim dependencies.", Details: "22 detected, 11 not detected · 3 pending Mason first interactive Neovim startup"}},
+		NeovimDependencies: installer.NeovimDependencySummary{
+			Detected: []installer.DependencyEntry{{Name: "nvim"}, {Name: "node"}, {Name: "gopls"}},
+			NotDetected: []installer.DependencyEntry{
+				{Name: "sqls", Note: "Mason first startup"},
+				{Name: "shellcheck", Note: "optional"},
+			},
+		},
+		NeovimDependencyBuckets: installer.NeovimDependencyBuckets{
+			Mason:       []installer.DependencyEntry{{Name: "sqls", Note: "Mason first startup"}},
+			Installable: []installer.DependencyEntry{{Name: "shellcheck", Note: "optional"}},
+			Manual:      []installer.DependencyEntry{{Name: "ty", Note: "manual/external"}},
+		},
+	}
+
+	view := stripANSI(model.View())
+	for _, want := range []string{
+		"Neovim first-startup dependencies:",
+		"Already detected (3): nvim, node, gopls",
+		"Not detected (2): sqls (Mason first startup), shellcheck (optional)",
+		"Mason (1): sqls (Mason first startup)",
+		"Installer-installable (1): shellcheck (optional)",
+		"Manual/external (1): ty (manual/external)",
+	} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("report missing %q:\n%s", want, view)
+		}
+	}
+	if strings.Count(view, " - [") != 1 {
+		t.Fatalf("expected only the summary report item, got:\n%s", view)
+	}
+
+	model.failuresOnly = true
+	filtered := stripANSI(model.View())
+	if strings.Contains(filtered, "Already detected") || strings.Contains(filtered, "Not detected") || strings.Contains(filtered, "Installer-installable") {
+		t.Fatalf("failures-only filter should hide dependency sections:\n%s", filtered)
 	}
 }
 

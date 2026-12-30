@@ -47,15 +47,34 @@ type statusCue struct {
 // View renders the installer TUI.
 func (m Model) View() string {
 	regions := m.regions()
-	return renderLayout(regions, m.terminal)
+	return renderLayout(regions, m.contentLines(), m.terminal, m.scroll)
+}
+
+// contentLines returns wrapped content lines for the active screen.
+func (m Model) contentLines() []string {
+	width, _ := contentViewport(m.terminal)
+	lines := splitLines(m.contentText())
+	if m.screen == ScreenRunning {
+		return lines
+	}
+	return wrapLines(lines, width)
 }
 
 func (m Model) regions() viewRegions {
-	var b strings.Builder
+	headerLine := "Safe mode: dry-run preview only. No setup scripts run until you select and confirm an action."
+	if m.screen == ScreenRunning || m.screen == ScreenReport {
+		headerLine = "Approved actions run sequentially after confirmation."
+	}
+	return viewRegions{
+		header:  styled("dotfiles installer", ansiBold+ansiCyan) + "\n" + styled(headerLine, ansiMuted),
+		content: m.contentText(),
+		status:  statusForModel(m),
+		footer:  footerForScreen(m.screen),
+	}
+}
 
-	header := styled("dotfiles installer", ansiBold+ansiCyan) + "\n" + styled("Safe mode: dry-run preview only. No setup scripts run until you select and confirm an action.", ansiMuted)
-	footer := footerForScreen(m.screen)
-	status := statusForModel(m)
+func (m Model) contentText() string {
+	var b strings.Builder
 
 	switch m.screen {
 	case ScreenStartupError:
@@ -152,22 +171,38 @@ func (m Model) regions() viewRegions {
 		b.WriteString("If a step fails, the final report will show the reason and recovery guidance.\n")
 	case ScreenReport:
 		b.WriteString("final report\n")
-		b.WriteString(fmt.Sprintf("changed=%d unchanged=%d skipped=%d pending=%d failed=%d not_completed=%d backups=%d manual=%d\n", m.report.Totals.Changed, m.report.Totals.Unchanged, m.report.Totals.Skipped, m.report.Totals.Pending, m.report.Totals.Failed, m.report.Totals.Cancelled, m.report.Totals.Backup, m.report.Totals.Manual))
+		b.WriteString(fmt.Sprintf("changed=%d unchanged=%d skipped=%d pending=%d needs_review=%d failed=%d not_completed=%d backups=%d manual=%d\n", m.report.Totals.Changed, m.report.Totals.Unchanged, m.report.Totals.Skipped, m.report.Totals.Pending, m.report.Totals.NeedsReview, m.report.Totals.Failed, m.report.Totals.Cancelled, m.report.Totals.Backup, m.report.Totals.Manual))
+		if m.failuresOnly {
+			b.WriteString(styled("Filter: failures only · press f for all results\n", ansiWarning))
+		} else {
+			b.WriteString("Press f to show only failed items.\n")
+		}
+		shown := 0
 		for _, item := range m.report.Items {
+			if m.failuresOnly && !isFailureStatus(item.Status) {
+				continue
+			}
+			shown++
 			b.WriteString(fmt.Sprintf("- [%s] %s", statusCell(item.Status), item.Message))
 			if item.Details != "" {
 				b.WriteString(fmt.Sprintf(" — %s", item.Details))
 			}
 			b.WriteString("\n")
 		}
-		for _, backup := range m.report.Backups {
-			b.WriteString(fmt.Sprintf("backup: %s\n", backup.BackupPath))
-			if backup.RestoreGuidance != "" {
-				b.WriteString(fmt.Sprintf("restore: %s\n", backup.RestoreGuidance))
-			}
+		if m.failuresOnly && shown == 0 {
+			b.WriteString(styled("- No failed items in this run. Press f to show all results.\n", ansiSuccess))
 		}
-		for _, next := range m.report.ManualNextSteps {
-			b.WriteString(fmt.Sprintf("manual: %s\n", next.Message))
+		if !m.failuresOnly {
+			renderDependencySections(&b, m.report.NeovimDependencies, m.report.NeovimDependencyBuckets)
+			for _, backup := range m.report.Backups {
+				b.WriteString(fmt.Sprintf("backup: %s\n", backup.BackupPath))
+				if backup.RestoreGuidance != "" {
+					b.WriteString(fmt.Sprintf("restore: %s\n", backup.RestoreGuidance))
+				}
+			}
+			for _, next := range m.report.ManualNextSteps {
+				b.WriteString(fmt.Sprintf("manual: %s\n", next.Message))
+			}
 		}
 		b.WriteString("Press enter to return to the main menu, or q to go back.\n")
 	case ScreenHelp:
@@ -186,7 +221,41 @@ func (m Model) regions() viewRegions {
 		}
 	}
 
-	return viewRegions{header: header, content: b.String(), status: status, footer: footer}
+	return b.String()
+}
+
+func renderDependencySections(b *strings.Builder, summary installer.NeovimDependencySummary, buckets installer.NeovimDependencyBuckets) {
+	if len(summary.Detected) == 0 && len(summary.NotDetected) == 0 &&
+		len(buckets.Mason) == 0 && len(buckets.Installable) == 0 && len(buckets.Manual) == 0 {
+		return
+	}
+	b.WriteString(styled("Neovim first-startup dependencies:", ansiBold) + "\n")
+	b.WriteString(fmt.Sprintf("- %s (%d): %s\n", styled("Already detected", ansiSuccess), len(summary.Detected), formatDependencyEntries(summary.Detected)))
+	note := ""
+	if len(summary.NotDetected) == 0 {
+		note = " — none"
+	}
+	b.WriteString(fmt.Sprintf("- %s (%d): %s%s\n", styled("Not detected", ansiWarning), len(summary.NotDetected), formatDependencyEntries(summary.NotDetected), note))
+	if len(buckets.Mason)+len(buckets.Installable)+len(buckets.Manual) > 0 {
+		b.WriteString(fmt.Sprintf("- %s (%d): %s\n", styled("Mason", ansiPurple), len(buckets.Mason), formatDependencyEntries(buckets.Mason)))
+		b.WriteString(fmt.Sprintf("- %s (%d): %s\n", styled("Installer-installable", ansiBlue), len(buckets.Installable), formatDependencyEntries(buckets.Installable)))
+		b.WriteString(fmt.Sprintf("- %s (%d): %s\n", styled("Manual/external", ansiWarning), len(buckets.Manual), formatDependencyEntries(buckets.Manual)))
+	}
+}
+
+func formatDependencyEntries(entries []installer.DependencyEntry) string {
+	if len(entries) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if entry.Note != "" {
+			parts = append(parts, entry.Name+" ("+entry.Note+")")
+		} else {
+			parts = append(parts, entry.Name)
+		}
+	}
+	return strings.Join(parts, ", ")
 }
 
 func statusCell(status installer.ActionStatus) string {
@@ -204,14 +273,27 @@ func statusCueFor(status installer.ActionStatus) statusCue {
 		return statusCue{Label: status.StatusLabel(), Icon: "◆", Color: ansiWarning}
 	case installer.StatusUnchanged, installer.StatusManaged, installer.StatusBackedUp:
 		return statusCue{Label: status.StatusLabel(), Icon: "✓", Color: ansiSuccess}
-	case installer.StatusFailed, installer.StatusMissing, installer.StatusUnmanaged:
+	case installer.StatusFailed, installer.StatusMissing:
 		return statusCue{Label: status.StatusLabel(), Icon: "!", Color: ansiFailure}
-	case installer.StatusPending, installer.StatusCancelled, installer.StatusManual:
+	case installer.StatusUnmanaged:
+		return statusCue{Label: status.StatusLabel(), Icon: "•", Color: ansiWarning}
+	case installer.StatusPending:
+		return statusCue{Label: status.StatusLabel(), Icon: "…", Color: ansiBlue}
+	case installer.StatusCancelled, installer.StatusManual:
 		return statusCue{Label: status.StatusLabel(), Icon: "!", Color: ansiWarning}
 	case installer.StatusSkipped, installer.StatusOptional:
 		return statusCue{Label: status.StatusLabel(), Icon: "•", Color: ansiGray}
 	default:
 		return statusCue{Label: status.StatusLabel(), Icon: "?", Color: ansiBlue}
+	}
+}
+
+func isFailureStatus(status installer.ActionStatus) bool {
+	switch status {
+	case installer.StatusFailed, installer.StatusMissing, installer.StatusCancelled:
+		return true
+	default:
+		return false
 	}
 }
 
@@ -235,7 +317,8 @@ func renderHelp(b *strings.Builder) {
 	for _, item := range legend {
 		b.WriteString(fmt.Sprintf("- %s: %s\n", styled(item.name, ansiBold+item.style), item.description))
 	}
-	b.WriteString("\nPress q or esc to return.\n")
+	b.WriteString("\nNavigation: j/k or ↑/↓ move or scroll · PgUp/PgDn scroll a page · Home/End jump · mouse wheel scroll · f in the final report shows only failed items.\n")
+	b.WriteString("Press q or esc to return.\n")
 }
 
 func renderConfirmationSummary(b *strings.Builder, plan installer.Plan) {
@@ -273,7 +356,19 @@ func writeStepSection(b *strings.Builder, title string, steps []installer.Action
 	b.WriteString("\n")
 }
 
-func renderLayout(regions viewRegions, terminal TerminalSession) string {
+func contentViewport(terminal TerminalSession) (int, int) {
+	width := terminal.Width
+	if width < minWidth {
+		width = minWidth
+	}
+	height := terminal.Height
+	if height < 8 {
+		height = 8
+	}
+	return max(1, width-4), max(1, height-8)
+}
+
+func renderLayout(regions viewRegions, contentLines []string, terminal TerminalSession, scroll int) string {
 	if terminal.Width <= 0 || terminal.Height <= 0 {
 		return renderPlainLayout(regions)
 	}
@@ -287,21 +382,118 @@ func renderLayout(regions viewRegions, terminal TerminalSession) string {
 		height = 8
 	}
 
-	innerWidth := width - 4
-	contentHeight := height - 8
-	if contentHeight < 1 {
-		contentHeight = 1
-	}
+	innerWidth, contentHeight := contentViewport(terminal)
+	start := clampScroll(scroll, len(contentLines), contentHeight)
 
 	var b strings.Builder
 	b.WriteString(styled("┌"+strings.Repeat("─", width-2)+"┐", ansiBorder) + "\n")
 	writeBoxLines(&b, splitAndFit(regions.header, innerWidth, 2), innerWidth)
 	b.WriteString(styled("├"+strings.Repeat("─", width-2)+"┤", ansiBorder) + "\n")
-	writeBoxLines(&b, fitLines(splitLines(regions.content), innerWidth, contentHeight), innerWidth)
+	writeBoxLines(&b, fitLines(contentLines[start:], innerWidth, contentHeight), innerWidth)
 	b.WriteString(styled("├"+strings.Repeat("─", width-2)+"┤", ansiBorder) + "\n")
 	writeBoxLines(&b, splitAndFit(regions.status, innerWidth, 1), innerWidth)
 	writeBoxLines(&b, splitAndFit(regions.footer, innerWidth, 1), innerWidth)
 	b.WriteString(styled("└"+strings.Repeat("─", width-2)+"┘", ansiBorder) + "\n")
+	return b.String()
+}
+
+func clampScroll(scroll, totalLines, viewportHeight int) int {
+	if totalLines <= viewportHeight {
+		return 0
+	}
+	return min(max(0, scroll), totalLines-viewportHeight)
+}
+
+// wrapLines breaks ANSI-styled lines at the visible column width so long report
+// details remain readable instead of being clipped horizontally.
+func wrapLines(lines []string, width int) []string {
+	if width < 1 {
+		width = 1
+	}
+	var wrapped []string
+	for _, line := range lines {
+		wrapped = append(wrapped, wrapLine(line, width)...)
+	}
+	return wrapped
+}
+
+type styledRune struct {
+	r     rune
+	style string
+}
+
+func wrapLine(line string, width int) []string {
+	var cells []styledRune
+	activeStyle := ""
+	for len(line) > 0 {
+		if strings.HasPrefix(line, "\x1b[") {
+			if end := strings.IndexByte(line, 'm'); end >= 0 {
+				seq := line[:end+1]
+				line = line[end+1:]
+				if seq == ansiReset || seq == "\x1b[m" {
+					activeStyle = ""
+				} else {
+					activeStyle += seq
+				}
+				continue
+			}
+		}
+		r, size := utf8.DecodeRuneInString(line)
+		if r == utf8.RuneError && size == 0 {
+			break
+		}
+		cells = append(cells, styledRune{r: r, style: activeStyle})
+		line = line[size:]
+	}
+	if len(cells) == 0 {
+		return []string{""}
+	}
+
+	var out []string
+	for len(cells) > 0 {
+		end := min(width, len(cells))
+		if end < len(cells) {
+			if space := lastSpaceIndex(cells[:end]); space > 0 {
+				end = space
+			}
+		}
+		out = append(out, renderStyledRunes(cells[:end]))
+		cells = cells[end:]
+		for len(cells) > 0 && cells[0].r == ' ' {
+			cells = cells[1:]
+		}
+	}
+	if len(out) == 0 {
+		return []string{""}
+	}
+	return out
+}
+
+func lastSpaceIndex(cells []styledRune) int {
+	for i := len(cells) - 1; i >= 0; i-- {
+		if cells[i].r == ' ' {
+			return i
+		}
+	}
+	return -1
+}
+
+func renderStyledRunes(cells []styledRune) string {
+	var b strings.Builder
+	active := ""
+	for _, cell := range cells {
+		if cell.style != active {
+			if active != "" {
+				b.WriteString(ansiReset)
+			}
+			b.WriteString(cell.style)
+			active = cell.style
+		}
+		b.WriteRune(cell.r)
+	}
+	if active != "" {
+		b.WriteString(ansiReset)
+	}
 	return b.String()
 }
 
@@ -427,7 +619,7 @@ func footerForScreen(screen Screen) string {
 	case ScreenRunning:
 		return "working sequentially • ctrl+c quit • final report shows recovery guidance"
 	case ScreenReport:
-		return "enter main menu • q back/quit • ctrl+c quit"
+		return "enter main menu • f failures only • ↑↓/PgUp/PgDn scroll • q back/quit • ctrl+c quit"
 	case ScreenHelp:
 		return "q return • esc return • ctrl+c quit"
 	case ScreenModuleList:
@@ -442,27 +634,50 @@ func footerForScreen(screen Screen) string {
 }
 
 func statusForModel(m Model) string {
+	status := ""
 	if m.terminal.Compact {
-		return styled("Compact layout", ansiWarning) + " · critical actions and labels remain visible"
-	}
-	switch m.screen {
-	case ScreenRunning:
-		completed := m.progress.CompletedSteps
-		total := m.progress.TotalSteps
-		if total == 0 {
-			total = len(m.plan.Steps)
+		status = styled("Compact layout", ansiWarning) + " · critical actions and labels remain visible"
+	} else {
+		switch m.screen {
+		case ScreenRunning:
+			completed := m.progress.CompletedSteps
+			total := m.progress.TotalSteps
+			if total == 0 {
+				total = len(m.plan.Steps)
+			}
+			status = fmt.Sprintf("%s · Overall progress: %d/%d", styled("Working", ansiBlue), completed, total)
+		case ScreenReport:
+			switch {
+			case m.report.Totals.Failed > 0 || m.report.Totals.Cancelled > 0:
+				status = statusCell(installer.StatusFailed) + " · Review recovery guidance"
+			case m.report.Totals.NeedsReview > 0:
+				status = statusCell(installer.StatusUnmanaged) + " · Backup confirmation needed"
+			default:
+				status = statusCell(installer.StatusUnchanged) + " · Final report ready"
+			}
+		case ScreenStartupError:
+			status = statusCell(installer.StatusFailed) + " · Interactive startup blocked"
+		default:
+			status = styled("Preview only", ansiBlue) + " · No files change before confirmation"
 		}
-		return fmt.Sprintf("%s · Overall progress: %d/%d", styled("Working", ansiBlue), completed, total)
-	case ScreenReport:
-		if m.report.Totals.Failed > 0 || m.report.Totals.Cancelled > 0 {
-			return statusCell(installer.StatusFailed) + " · Review recovery guidance"
-		}
-		return statusCell(installer.StatusUnchanged) + " · Final report ready"
-	case ScreenStartupError:
-		return statusCell(installer.StatusFailed) + " · Interactive startup blocked"
-	default:
-		return styled("Preview only", ansiBlue) + " · No files change before confirmation"
 	}
+	if badge := scrollBadge(m); badge != "" {
+		return badge + " · " + status
+	}
+	return status
+}
+
+func scrollBadge(m Model) string {
+	if m.terminal.Width <= 0 || m.terminal.Height <= 0 {
+		return ""
+	}
+	_, height := contentViewport(m.terminal)
+	lines := m.contentLines()
+	if len(lines) <= height {
+		return ""
+	}
+	start := clampScroll(m.scroll, len(lines), height) + 1
+	return styled(fmt.Sprintf("↑↓ %d-%d/%d", start, min(start+height-1, len(lines)), len(lines)), ansiBlue)
 }
 
 func configTargetStateLabel(state installer.ConfigTargetState) string {

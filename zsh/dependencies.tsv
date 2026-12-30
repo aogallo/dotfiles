@@ -1,6 +1,6 @@
 # name|executable|required|source|install_hint|used_by
 zsh|zsh|yes|macos|Provided by macOS or install with Homebrew (brew install zsh)|Shell runtime and syntax validation
-fzf|fzf|no|homebrew|brew install fzf|Optional fuzzy finder shell integration
+fzf|fzf|yes|homebrew|brew install fzf|Fuzzy finder shell integration (zsh/.zshrc, nvim/plugin/fzf-lua.lua)
 zoxide|zoxide|no|homebrew|brew install zoxide|Optional directory jumping integration
 atuin|atuin|no|homebrew|brew install atuin|Optional shell history integration
 carapace|carapace|no|homebrew|brew install carapace|Optional cross-shell completions

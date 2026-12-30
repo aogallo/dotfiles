@@ -1,6 +1,7 @@
 vim.opt_local.wrap = false
 
-local format_group = vim.api.nvim_create_augroup('MarkdownTableFormat_' .. vim.api.nvim_get_current_buf(), { clear = true })
+local format_group =
+    vim.api.nvim_create_augroup('MarkdownTableFormat_' .. vim.api.nvim_get_current_buf(), { clear = true })
 
 local function update_markdown_formatoptions()
     local line = vim.api.nvim_get_current_line()

@@ -7,7 +7,8 @@ Minimal, repository-managed zsh configuration for a clean restore.
 - `zsh/.zshrc` - portable interactive shell config (no oh-my-zsh, no p10k, no third-party autocomplete plugins).
 - `zsh/.zshenv.example` - template for machine-specific environment values.
 - `zsh/local.example.zsh` - template for personal aliases/toggles.
-- `zsh/dependencies.tsv` - dependency manifest used by `setup/validate-zsh-config.sh` and the installer.
+- `zsh/dependencies.tsv` - dependency manifest used by `setup/validate-zsh-config.sh`,
+  `setup/bootstrap-zsh-deps.sh`, and the installer (`fzf` is required; the rest are optional).
 
 ## Design
 
@@ -25,6 +26,8 @@ Minimal, repository-managed zsh configuration for a clean restore.
 
 ```sh
 ./setup/validate-zsh-config.sh
+bash setup/bootstrap-zsh-deps.sh --dry-run
+bash setup/bootstrap-zsh-deps.sh --install   # explicit confirmation
 ```
 
 ## Apply Manually

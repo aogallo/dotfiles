@@ -1,5 +1,5 @@
 -- Run from the repository root with:
--- nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/ui2_snacks_smoke.lua
+-- nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/tests/ui2_snacks_smoke.lua
 -- Uses the installed Snacks and noice packages; no plugin updates.
 local failures = 0
 local function check(ok, name)
@@ -14,7 +14,9 @@ vim.cmd.packadd 'nui.nvim'
 vim.cmd.packadd 'nvim-notify'
 vim.cmd.packadd 'plenary.nvim'
 -- which-key is optional for this smoke; stub it so editor.lua can be sourced.
-package.preload['which-key'] = function() return { add = function() end } end
+package.preload['which-key'] = function()
+    return { add = function() end }
+end
 
 local snacks = require 'snacks'
 local spec
@@ -58,8 +60,8 @@ vim.wait(300, function()
     return false
 end)
 
-local notifications = require 'notifications'
 local noice_notify = require 'noice.source.notify'
+local notifications = require 'notifications'
 
 check(vim.notify == noice_notify.notify, 'noice owns vim.notify (LazyVim-like)')
 check(spec and spec.opts.notifier.enabled == true, 'Snacks notifier stays enabled as render/history backend')
@@ -84,14 +86,20 @@ check(entry and entry.msg == full, 'Snacks notifier stores full multiline notifi
 check(entry and entry.level == 'warn' and entry.title == 'Test', 'severity and source survive the adapter')
 
 notifications.notify('working', 'progress', { id = 'progress-test', icon = 'P' })
-vim.wait(200, function() return false end)
+vim.wait(200, function()
+    return false
+end)
 notifications.notify('finished', 'progress', { id = 'progress-test', icon = 'P' })
-vim.wait(200, function() return false end)
+vim.wait(200, function()
+    return false
+end)
 entry = find 'progress-test'
 check(entry and entry.msg == 'finished' and entry.icon == 'P', 'progress updates keep their id and icon')
 
 notifications.notify('Quiet debug details', 'debug', { id = 'debug-test' })
-vim.wait(200, function() return false end)
+vim.wait(200, function()
+    return false
+end)
 check(find 'debug-test' ~= nil, 'filtered debug notifications remain in Snacks history')
 
 local action = notifications.wrap_action('Test action', function(value)

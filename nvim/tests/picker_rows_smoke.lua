@@ -1,7 +1,7 @@
 -- Regression test for the static-row pickers (issue #125).
 --
 -- Run from the repository root with:
--- nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/lua/tests/picker_rows_smoke.lua
+-- nvim --headless -u NONE -i NONE --cmd 'set rtp^=./nvim' -l nvim/tests/picker_rows_smoke.lua
 --
 -- What it pins: `config.db_exec` and `pack-clean` both show a fixed list of
 -- rows. Those rows must travel in `items`. Snacks reads a table handed to

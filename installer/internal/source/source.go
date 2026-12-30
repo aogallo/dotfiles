@@ -98,7 +98,7 @@ func Resolve(version, expectedSHA256 string) (string, error) {
 		return "", err
 	}
 	if !validRuntime(extractRoot) {
-		return "", errors.New("runtime bundle is incomplete: expected nvim, zsh, ghostty, Tmux, keyboard, and setup")
+		return "", errors.New("runtime bundle is incomplete: expected nvim, zsh, ghostty, browsers, Tmux, keyboard, and setup")
 	}
 
 	if err := os.RemoveAll(cacheDir); err != nil {
@@ -134,6 +134,7 @@ func validRuntime(root string) bool {
 		"nvim/dependencies.tsv",
 		"zsh/dependencies.tsv",
 		"ghostty/dependencies.tsv",
+		"browsers/dependencies.tsv",
 		"Tmux",
 		"keyboard/iris_rev__5.json",
 		"setup",

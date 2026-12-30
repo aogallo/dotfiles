@@ -124,22 +124,33 @@ The installer does not replace every setup script. Existing scripts remain the s
 Automated execution is limited to approved commands such as:
 
 ```sh
+# nvim
 setup/validate-nvim-deps.sh
 setup/bootstrap-nvim-deps.sh --dry-run
 setup/bootstrap-nvim-deps.sh --install
 setup/link-nvim-config.sh --dry-run
 setup/link-nvim-config.sh --apply
 setup/link-nvim-config.sh --apply --backup
+# zsh
 setup/validate-zsh-config.sh
+setup/bootstrap-zsh-deps.sh --dry-run
+setup/bootstrap-zsh-deps.sh --install
 setup/link-zsh-config.sh --dry-run
 setup/link-zsh-config.sh --apply
 setup/link-zsh-config.sh --apply --backup
 setup/link-zsh-config.sh --remove
+# ghostty
 setup/validate-ghostty-config.sh
+setup/bootstrap-ghostty-deps.sh --dry-run
+setup/bootstrap-ghostty-deps.sh --install
 setup/link-ghostty-config.sh --dry-run
 setup/link-ghostty-config.sh --apply
 setup/link-ghostty-config.sh --apply --backup
 setup/link-ghostty-config.sh --remove
+# browsers
+setup/validate-browsers.sh
+setup/bootstrap-browsers-deps.sh --dry-run
+setup/bootstrap-browsers-deps.sh --install
 ```
 
 Manual-only items stay manual until a later spec designs safe automation:

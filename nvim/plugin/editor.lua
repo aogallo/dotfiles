@@ -59,11 +59,11 @@ add {
     },
     { src = 'nvim-lua/plenary.nvim' },
     -- if you lazy-load any plugin below, make sure to add proper `module="..."` entries
-    { src = 'MunifTanjim/nui.nvim', setup = false },
+    { src = 'MunifTanjim/nui.nvim', auto_setup = false },
     -- OPTIONAL:
     --   `nvim-notify` is only needed, if you want to use the notification view.
     --   If not available, we use `mini` as the fallback
-    { src = 'rcarriga/nvim-notify', setup = false },
+    { src = 'rcarriga/nvim-notify', auto_setup = false },
     -- LazyVim-like notifications: Snacks renders/keeps toast history, noice owns
     -- vim.notify and routes msg_show. Snacks is configured before noice so noice
     -- is the final vim.notify owner (no order-dependent accidental override).
@@ -279,7 +279,7 @@ add {
     },
     {
         src = 'christoomey/vim-tmux-navigator',
-        setup = false,
+        auto_setup = false,
     },
     {
         -- Highlights TODO/FIXME/HACK in code and markdown. The empty opts are

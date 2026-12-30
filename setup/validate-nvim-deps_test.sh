@@ -29,8 +29,14 @@ cat >"$MANIFEST" <<'EOF'
 # name|executable|required|source|install_hint|used_by
 Neovim|nvim|yes|homebrew|brew install neovim|init.lua
 Node.js|node|yes|homebrew|brew install node|LSP
+Rust toolchain|cargo|yes|homebrew|brew install rust|blink.lua
+GitHub CLI|gh|yes|homebrew|brew install gh|github.lua
+Fuzzy finder|fzf|yes|homebrew|brew install fzf|fzf-lua.lua
+Lazygit|lazygit|yes|homebrew|brew install lazygit|editor.lua
+OpenCode|opencode|yes|homebrew|brew install opencode|opencode.json
 VTSLS|vtsls|yes|mason|Mason package vtsls|vtsls.lua
 Optional|optional-tool|no|homebrew|brew install optional-tool|optional
+Ty|ty|no|curl|Use the installer at https://astral.sh/ty|nvim/lsp/ty.lua
 EOF
 
 mkdir -p "$TEST_ROOT/home" "$TEST_ROOT/bin"
@@ -50,6 +56,14 @@ post_output="$(HOME="$TEST_ROOT/home" MASON="$TEST_ROOT/mason" PATH="$TEST_ROOT/
 [[ "$post_status" -eq 1 ]] || fail "post-install should fail for missing required system tools"
 assert_contains "$post_output" 'missing  Neovim' 'post-install required dependency'
 assert_contains "$post_output" 'missing  Node.js' 'post-install Node dependency'
+assert_contains "$post_output" 'missing  Rust toolchain' 'post-install cargo dependency'
+assert_contains "$post_output" 'missing  GitHub CLI' 'post-install gh dependency'
+assert_contains "$post_output" 'missing  Fuzzy finder' 'post-install fzf dependency'
+assert_contains "$post_output" 'missing  Lazygit' 'post-install lazygit dependency'
+assert_contains "$post_output" 'missing  OpenCode' 'post-install opencode dependency'
 assert_contains "$post_output" 'pending  VTSLS' 'post-install Mason remains pending'
+assert_contains "$preflight" 'manual   Ty (ty) [manual/external, non-blocking]' 'manual/external bucket is reported separately'
+assert_contains "$preflight" 'Categories: mason=1 installable=8 manual=1' 'three-bucket classification summary'
+assert_contains "$preflight" 'Use the installer at https://astral.sh/ty' 'manual install hint is preserved'
 
 printf 'ok - validate-nvim-deps tests passed\n'

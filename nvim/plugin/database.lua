@@ -8,10 +8,10 @@ local sql_ft = { 'sql', 'mysql', 'plsql' }
 -- This file only installs that plugin next to the dadbod stack; the first
 -- version of the client no longer lives in this repository.
 add {
-    { src = 'tpope/vim-dadbod', setup = false },
+    { src = 'tpope/vim-dadbod', auto_setup = false },
     {
         src = 'kristijanhusak/vim-dadbod-ui',
-        setup = false,
+        auto_setup = false,
         on_setup = function()
             vim.g.db_ui_use_nerd_fonts = 1
             vim.g.db_ui_save_location = vim.fn.stdpath 'data' .. '/db_ui'
@@ -26,7 +26,7 @@ add {
             vim.g.db_ui_table_helpers = helpers
         end,
     },
-    { src = 'kristijanhusak/vim-dadbod-completion', setup = false },
+    { src = 'kristijanhusak/vim-dadbod-completion', auto_setup = false },
     {
         src = 'aogallo/nvim-sybase',
         -- The plugin's module name is not the repository name, so it must be

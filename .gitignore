@@ -33,11 +33,15 @@ nvim/db-connections.lua
 .specify
 
 # BEGIN AI-DLC:gitignore
+# AI-DLC engine and workspace trees are machine-local for this repo, not version-controlled.
+.aidlc/
+aidlc/
 # AI-DLC: local working files
 aidlc/active-space
 aidlc/spaces/*/intents/active-intent
 aidlc/.aidlc-clone-id
 aidlc.settings.local.json
+repos.local.json
 aidlc/.aidlc-unit-scope.json
 aidlc/.aidlc-unit-parked
 aidlc/.aidlc-claim-generations.json

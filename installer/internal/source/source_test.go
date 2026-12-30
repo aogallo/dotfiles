@@ -12,7 +12,7 @@ import (
 
 func TestFindRepositoryRoot(t *testing.T) {
 	root := t.TempDir()
-	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "Tmux", "keyboard/iris_rev__5.json", "setup"} {
+	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "browsers/dependencies.tsv", "Tmux", "keyboard/iris_rev__5.json", "setup"} {
 		fullPath := filepath.Join(root, path)
 		if path == "setup" || path == "Tmux" {
 			if err := os.MkdirAll(fullPath, 0o755); err != nil {
@@ -35,8 +35,12 @@ func TestFindRepositoryRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chdir(old) })
-	if got := findRepositoryRoot(); got != root {
-		t.Fatalf("root = %q, want %q", got, root)
+	want, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := findRepositoryRoot(); got != want {
+		t.Fatalf("root = %q, want %q", got, want)
 	}
 }
 
