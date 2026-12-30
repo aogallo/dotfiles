@@ -44,6 +44,14 @@ jobs:
           go-version-file: installer/go.mod
           cache-dependency-path: installer/go.sum
 
+      - name: Install zsh for zsh validator tests
+        run: |
+          if ! command -v zsh >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y zsh
+          fi
+          command -v zsh
+
       - name: Check Go formatting
         working-directory: installer
         run: |
@@ -74,10 +82,6 @@ jobs:
 
       - name: Test zsh dependency validation and bootstrap
         run: |
-          if ! command -v zsh >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y zsh
-          fi
           bash setup/validate-zsh-config_test.sh
           bash setup/bootstrap-zsh-deps_test.sh
 
