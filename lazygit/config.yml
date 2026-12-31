@@ -1,0 +1,7 @@
+# managed by dotfiles-installer
+notARepository: 'quit'
+gui:
+  showBottomLine: false
+  screenMode: full
+os:
+  editPreset: nvim

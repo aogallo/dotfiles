@@ -16,6 +16,8 @@ window-padding-balance = true
 window-height = 100
 window-width = 100
 
+quit-after-last-window-closed = true
+
 gtk-tabs-location = hidden
 
 # Optional local override. Missing file is allowed because of the '?' prefix.

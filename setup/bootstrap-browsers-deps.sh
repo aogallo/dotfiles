@@ -3,6 +3,9 @@
 set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/detect.sh
+source "${DOTFILES_DETECT_LIB:-$SCRIPT_DIR/lib/detect.sh}"
 MANIFEST="$ROOT_DIR/browsers/dependencies.tsv"
 DRY_RUN=1
 
@@ -51,9 +54,12 @@ if [[ ! -f "$MANIFEST" ]]; then
 fi
 
 has_dependency() {
-  local executable="$1"
-
-  [[ -d "$executable" ]] || [[ -d "$HOME/Applications/${executable##*/}" ]]
+  local name="$1"
+  local executable="$2"
+  local kind cask
+  kind="$(detect_kind_for "$name" "$executable")"
+  cask="$(detect_cask_for "$name" || true)"
+  detect_dependency "$name" "$executable" "$kind" "$cask"
 }
 
 cask_for() {
@@ -94,15 +100,15 @@ while IFS='|' read -r name executable required source install_hint used_by; do
   [[ -z "${name:-}" || "${name:0:1}" == '#' ]] && continue
   checked=$((checked + 1))
 
-  if has_dependency "$executable"; then
+  if has_dependency "$name" "$executable"; then
     already_present=$((already_present + 1))
-    printf 'ok       %s (%s)\n' "$name" "$executable"
+    detect_status_line ok "$name" "$executable"
     continue
   fi
 
   if [[ "$required" != 'yes' ]]; then
     skipped_optional=$((skipped_optional + 1))
-    printf 'skip     %s (%s) [optional]\n' "$name" "$executable"
+    detect_status_line skip "$name" "$executable" ' [optional]'
     continue
   fi
 
@@ -124,7 +130,7 @@ while IFS='|' read -r name executable required source install_hint used_by; do
   fi
 
   if run_or_print brew install --cask "$cask"; then
-    if [[ "$DRY_RUN" -eq 0 ]] && ! has_dependency "$executable"; then
+    if [[ "$DRY_RUN" -eq 0 ]] && ! has_dependency "$name" "$executable"; then
       manual=$((manual + 1))
       printf 'manual   %s: installed but still not detected; check %s\n' "$name" "$executable"
     fi

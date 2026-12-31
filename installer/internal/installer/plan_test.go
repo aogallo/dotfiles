@@ -3,6 +3,7 @@ package installer
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -25,7 +26,9 @@ func TestInventoryModulesReadsManifestsAndDocs(t *testing.T) {
 		{ModuleZsh, "setup/bootstrap-zsh-deps.sh", "zsh/README.md", 5},
 		{ModuleGhostty, "setup/bootstrap-ghostty-deps.sh", "ghostty/README.md", 3},
 		{ModuleBrowsers, "setup/bootstrap-browsers-deps.sh", "browsers/README.md", 2},
-		{ModuleTmux, "Tmux/README.md", "Tmux/README.md", 0},
+		{ModuleTmux, "setup/bootstrap-tmux-deps.sh", "Tmux/README.md", 1},
+		{ModuleGit, "setup/link-git-config.sh", "git/README.md", 0},
+		{ModuleLazygit, "setup/link-lazygit-config.sh", "lazygit/README.md", 0},
 		{ModuleKeyboard, "keyboard/iris_rev__5.json", "keyboard/README.md", 0},
 	}
 
@@ -51,7 +54,7 @@ func TestInventoryModulesReadsManifestsAndDocs(t *testing.T) {
 func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T) {
 	t.Parallel()
 
-	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleBrowsers, ModuleTmux, ModuleKeyboard}, "../../..")
+	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleNeovim, ModuleZsh, ModuleGhostty, ModuleBrowsers, ModuleTmux, ModuleGit, ModuleLazygit, ModuleKeyboard}, "../../..")
 	if err != nil {
 		t.Fatalf("BuildPlan() error = %v", err)
 	}
@@ -89,7 +92,23 @@ func TestBuildInstallPlanSeparatesAutomaticConfirmedReportAndManual(t *testing.T
 	assertStep(t, plan, "browsers-validate-post-install", ActionAutomatic, StepValidate)
 	assertStepOrder(t, plan, "browsers-validate", "browsers-bootstrap-dry-run")
 	assertStepOrder(t, plan, "browsers-bootstrap-install", "browsers-validate-post-install")
-	assertStep(t, plan, "tmux-manual-guidance", ActionManualOnly, StepManualGuidance)
+	assertStep(t, plan, "tmux-validate", ActionAutomatic, StepValidate)
+	assertStep(t, plan, "tmux-bootstrap-dry-run", ActionDryRunReportOnly, StepDryRun)
+	assertStep(t, plan, "tmux-bootstrap-install", ActionConfirmationRequired, StepInstall)
+	assertStep(t, plan, "tmux-validate-post-install", ActionAutomatic, StepValidate)
+	assertStepOrder(t, plan, "tmux-bootstrap-dry-run", "tmux-bootstrap-install")
+	assertStepOrder(t, plan, "tmux-bootstrap-install", "tmux-validate-post-install")
+	assertStepOrder(t, plan, "tmux-validate-post-install", "tmux-link-dry-run")
+	assertStep(t, plan, "tmux-tpm-manual-guidance", ActionManualOnly, StepManualGuidance)
+	for _, prefix := range []string{"git", "lazygit"} {
+		assertStep(t, plan, prefix+"-validate", ActionAutomatic, StepValidate)
+		assertStep(t, plan, prefix+"-editor-preview", ActionDryRunReportOnly, StepDryRun)
+		assertStep(t, plan, prefix+"-link-dry-run", ActionDryRunReportOnly, StepDryRun)
+		assertStep(t, plan, prefix+"-link-backup-apply", ActionConfirmationRequired, StepBackup)
+		assertStepOrder(t, plan, prefix+"-validate", prefix+"-editor-preview")
+		assertStepOrder(t, plan, prefix+"-editor-preview", prefix+"-link-dry-run")
+		assertStepOrder(t, plan, prefix+"-link-dry-run", prefix+"-link-backup-apply")
+	}
 	assertStep(t, plan, "keyboard-manual-guidance", ActionManualOnly, StepManualGuidance)
 }
 
@@ -309,6 +328,93 @@ func TestBuildSyncPlanRepeatedRunsConvergeWithoutBackupLoops(t *testing.T) {
 	assertPlanLacksStep(t, second, "nvim-link-backup-apply")
 }
 
+func TestBuildSyncPlanRecognizesGeneratedConfigTargets(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name          string
+		moduleID      ModuleID
+		prefix        string
+		target        string
+		arrange       func(t *testing.T, target string)
+		want          ConfigTargetState
+		confirmBackup bool
+		wantStep      string
+	}{
+		{
+			name:     "missing generated git target",
+			moduleID: ModuleGit,
+			prefix:   "git",
+			target:   ".gitconfig",
+			want:     ConfigTargetMissing,
+			wantStep: "git-link-apply",
+		},
+		{
+			name:     "managed generated git target",
+			moduleID: ModuleGit,
+			prefix:   "git",
+			target:   ".gitconfig",
+			arrange: func(t *testing.T, target string) {
+				t.Helper()
+				mustWriteFile(t, target, "# managed by dotfiles-installer\n[core]\n\teditor = nvim\n")
+			},
+			want: ConfigTargetManaged,
+		},
+		{
+			name:     "unmanaged generated lazygit target",
+			moduleID: ModuleLazygit,
+			prefix:   "lazygit",
+			target:   filepath.Join("Library", "Application Support", "lazygit", "config.yml"),
+			arrange: func(t *testing.T, target string) {
+				t.Helper()
+				mustWriteFile(t, target, "gui:\n  screenMode: half\n")
+			},
+			want:     ConfigTargetUnmanaged,
+			wantStep: "lazygit-backup-required",
+		},
+		{
+			name:     "unmanaged generated lazygit target with confirmed backup",
+			moduleID: ModuleLazygit,
+			prefix:   "lazygit",
+			target:   filepath.Join("Library", "Application Support", "lazygit", "config.yml"),
+			arrange: func(t *testing.T, target string) {
+				t.Helper()
+				mustWriteFile(t, target, "gui:\n  screenMode: half\n")
+			},
+			want:          ConfigTargetUnmanaged,
+			confirmBackup: true,
+			wantStep:      "lazygit-link-backup-apply",
+		},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			root, home := syncSandbox(t)
+			target := filepath.Join(home, tt.target)
+			if tt.arrange != nil {
+				tt.arrange(t, target)
+			}
+			plan, err := BuildPlanWithOptions(FlowSync, []ModuleID{tt.moduleID}, PlanOptions{Root: root, Home: home, ConfirmBackup: tt.confirmBackup})
+			if err != nil {
+				t.Fatalf("BuildPlanWithOptions() error = %v", err)
+			}
+			if len(plan.ConfigTargets) != 1 || plan.ConfigTargets[0].State != tt.want {
+				t.Fatalf("ConfigTargets = %#v, want state %q", plan.ConfigTargets, tt.want)
+			}
+			assertPlanHasStep(t, plan, tt.prefix+"-link-dry-run")
+			if tt.wantStep != "" {
+				assertPlanHasStep(t, plan, tt.wantStep)
+			}
+			if tt.want == ConfigTargetManaged {
+				assertPlanLacksStep(t, plan, tt.prefix+"-link-backup-apply")
+			}
+		})
+	}
+}
+
 func assertStep(t *testing.T, plan Plan, id string, classification ActionClassification, kind StepKind) {
 	t.Helper()
 	for _, step := range plan.Steps {
@@ -352,6 +458,40 @@ func assertPlanLacksStep(t *testing.T, plan Plan, id string) {
 	}
 }
 
+func TestPlanActionsHaveExplicitPhases(t *testing.T) {
+	t.Parallel()
+
+	for _, flow := range []Flow{FlowInstall, FlowSync, FlowUpgrade} {
+		flow := flow
+		t.Run(string(flow), func(t *testing.T) {
+			t.Parallel()
+			plan, err := BuildPlan(flow, nil, "../../..")
+			if err != nil {
+				t.Fatalf("BuildPlan(%q) error = %v", flow, err)
+			}
+			if len(plan.Steps) == 0 {
+				t.Fatal("expected planned steps")
+			}
+			for _, step := range plan.Steps {
+				want := PhaseManual
+				switch {
+				case strings.HasSuffix(step.ID, "-validate-post-install"):
+					want = PhasePostInstall
+				case strings.HasSuffix(step.ID, "-bootstrap-install") || strings.HasSuffix(step.ID, "-upgrade-supported"):
+					want = PhaseInstall
+				case strings.Contains(step.ID, "-link-"):
+					want = PhaseLink
+				case strings.HasSuffix(step.ID, "-validate") || strings.HasSuffix(step.ID, "-dry-run") || strings.HasSuffix(step.ID, "-editor-preview") || strings.HasSuffix(step.ID, "-upgrade-preview") || strings.HasSuffix(step.ID, "-upgrade-report"):
+					want = PhasePreInstall
+				}
+				if step.Phase != want {
+					t.Fatalf("step %q phase = %q, want %q", step.ID, step.Phase, want)
+				}
+			}
+		})
+	}
+}
+
 func assertStepStatuses(t *testing.T, plan Plan, id string, statuses ...ActionStatus) {
 	t.Helper()
 	for _, step := range plan.Steps {
@@ -390,7 +530,10 @@ func syncSandbox(t *testing.T) (string, string) {
 	mustMkdir(t, filepath.Join(root, "nvim"))
 	mustMkdir(t, filepath.Join(root, "ghostty"))
 	mustWriteFile(t, filepath.Join(root, "ghostty", "config.ghostty"), "font-size = 14")
-	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "browsers/dependencies.tsv"} {
+	mustWriteFile(t, filepath.Join(root, "Tmux", "tmux.conf"), "# tmux\n")
+	mustWriteFile(t, filepath.Join(root, "git", "gitconfig"), "# managed by dotfiles-installer\n")
+	mustWriteFile(t, filepath.Join(root, "lazygit", "config.yml"), "# managed by dotfiles-installer\n")
+	for _, path := range []string{"nvim/dependencies.tsv", "zsh/dependencies.tsv", "ghostty/dependencies.tsv", "browsers/dependencies.tsv", "Tmux/dependencies.tsv"} {
 		mustWriteFile(t, filepath.Join(root, path), "tool\texe\tyes\thomebrew\tbrew install tool\ttest\n")
 	}
 	return root, home

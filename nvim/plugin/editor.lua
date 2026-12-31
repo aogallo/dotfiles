@@ -1,7 +1,7 @@
 local add_on_event = require('vim-pack').add_on_event
 local add = require('vim-pack').add
 
-local notification_icons = require('config.icons').notifications
+local notification_icons = require('util.icons').notifications
 
 -- LazyVim-style mock: plugins that still require nvim-web-devicons get
 -- mini.icons instead. Deferred so the module is only loaded when asked for.
@@ -17,7 +17,7 @@ end
 -- is editor-level — it knows nothing about databases and must be live with no
 -- database loaded. The database query draft registry registers itself with it
 -- from nvim/plugin/database.lua; nothing below changes bufferline's options.
-require('config.buffers').setup()
+require('util.buffers').setup()
 
 -- Database context in the status line, from nvim-sybase: the database the SQL
 -- buffer's connection declares, and a warning beside it when the text would
@@ -82,7 +82,12 @@ add {
             },
             -- noice renders vim.ui.input(); a second floating input would stack.
             input = { enabled = false },
-            explorer = { enabled = true, include = { '.env', '.env.*' } },
+            explorer = {
+                enabled = true,
+                include = { '.env', '.env.*' },
+                replace_netrw = true,
+                trash = true,
+            },
             lazygit = { enabled = true },
             picker = { enabled = true },
             notifier = {

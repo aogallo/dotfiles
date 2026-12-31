@@ -69,3 +69,9 @@ end, { desc = 'Escape, clear hlsearch, and stop snippet session', expr = true })
 -- Switch between windows.
 vim.keymap.set('n', '<leader>pu', '<cmd>packupdate<cr>', { desc = 'Update packages' })
 vim.keymap.set('n', '<leader>pl', '<cmd>packupdate ++lockfile<cr>', { desc = 'Sync packages to lockfile' })
+
+-- Quickly go to end of the line while insert mode
+vim.keymap.set({ 'i', 'c' }, '<C-l>', '<C-o>A', { desc = 'Go to end of the line' })
+
+-- Quickly go to end of the line while insert mode
+vim.keymap.set({ 'i', 'c' }, '<C-e>', '<C-o>e<C-o>A', { desc = 'Go to end of the word' })

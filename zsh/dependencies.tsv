@@ -1,7 +1,9 @@
 # name|executable|required|source|install_hint|used_by
 zsh|zsh|yes|macos|Provided by macOS or install with Homebrew (brew install zsh)|Shell runtime and syntax validation
+oh-my-zsh|oh-my-zsh.sh|yes|oh-my-zsh|Official installer with RUNZSH=no CHSH=no KEEP_ZSHRC=yes (curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)|Zsh framework and theme/plugin loader (zsh/.zshrc)
+powerlevel10k|powerlevel10k.zsh-theme|yes|powerlevel10k|git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"|Lean prompt theme using config/p10k-lean.zsh (zsh/.zshrc)
 fzf|fzf|yes|homebrew|brew install fzf|Fuzzy finder shell integration (zsh/.zshrc, nvim/plugin/fzf-lua.lua)
-zoxide|zoxide|no|homebrew|brew install zoxide|Optional directory jumping integration
-atuin|atuin|no|homebrew|brew install atuin|Optional shell history integration
+zoxide|zoxide|yes|homebrew|brew install zoxide|Directory jumping integration (z, zi; no pj)
+atuin|atuin|yes|homebrew|brew install atuin|Shell history integration (up arrow opens atuin; Ctrl+R unassigned)
 carapace|carapace|no|homebrew|brew install carapace|Optional cross-shell completions
 nvm|nvm.sh|no|manual|Install nvm into ~/.nvm|Optional Node version management

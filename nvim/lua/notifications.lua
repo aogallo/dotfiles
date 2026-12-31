@@ -1,4 +1,4 @@
-local notification_icons = require('config.icons').notifications
+local notification_icons = require('util.icons').notifications
 
 local M = {}
 

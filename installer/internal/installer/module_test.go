@@ -16,7 +16,9 @@ func TestModuleMetadata(t *testing.T) {
 		{ModuleZsh, "zsh", AutomationConfirmationRequired, "zsh/dependencies.tsv", "setup/link-zsh-config.sh"},
 		{ModuleGhostty, "Ghostty", AutomationConfirmationRequired, "ghostty/dependencies.tsv", "setup/link-ghostty-config.sh"},
 		{ModuleBrowsers, "Browsers", AutomationConfirmationRequired, "browsers/dependencies.tsv", "setup/validate-browsers.sh"},
-		{ModuleTmux, "tmux", AutomationManualOnly, "", "Tmux/README.md"},
+		{ModuleTmux, "tmux", AutomationConfirmationRequired, "Tmux/dependencies.tsv", "setup/link-tmux-config.sh"},
+		{ModuleGit, "git", AutomationConfirmationRequired, "", "setup/link-git-config.sh"},
+		{ModuleLazygit, "lazygit", AutomationConfirmationRequired, "", "setup/link-lazygit-config.sh"},
 		{ModuleKeyboard, "keyboard", AutomationManualOnly, "", "keyboard/iris_rev__5.json"},
 	}
 

@@ -135,7 +135,9 @@ func validRuntime(root string) bool {
 		"zsh/dependencies.tsv",
 		"ghostty/dependencies.tsv",
 		"browsers/dependencies.tsv",
-		"Tmux",
+		"Tmux/dependencies.tsv",
+		"git/gitconfig",
+		"lazygit/config.yml",
 		"keyboard/iris_rev__5.json",
 		"setup",
 	} {
@@ -143,7 +145,7 @@ func validRuntime(root string) bool {
 		if err != nil {
 			return false
 		}
-		if (path == "setup" || path == "Tmux") && !info.IsDir() {
+		if path == "setup" && !info.IsDir() {
 			return false
 		}
 	}

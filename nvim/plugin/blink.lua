@@ -201,7 +201,7 @@ add {
                     },
                 },
                 appearance = {
-                    kind_icons = require('config.icons').kinds,
+                    kind_icons = require('util.icons').kinds,
                 },
             }
         end,

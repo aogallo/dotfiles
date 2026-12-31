@@ -1,4 +1,4 @@
-local diagnostic_icons = require('config.icons').diagnostics
+local diagnostic_icons = require('util.icons').diagnostics
 local notifications = require 'notifications'
 
 -- LazyVim keys diagnostics in sentence case; vim.diagnostic uses uppercase.

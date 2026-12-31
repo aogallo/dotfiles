@@ -22,7 +22,7 @@
 -- module would silently satisfy the "0 failures" gate (SC-012). Quitting here
 -- turns that into a real failure.
 local ok_module, buffers = pcall(function()
-    local guard = require 'config.buffers'
+    local guard = require 'util.buffers'
     guard.setup()
     return guard
 end)

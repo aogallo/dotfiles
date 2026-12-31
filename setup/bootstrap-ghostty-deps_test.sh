@@ -46,7 +46,9 @@ printf 'IosevkaTerm NF\tIosevkaTerm NF\tyes\tNerd Fonts\tbrew install --cask fon
 
 cat >"$TEST_ROOT/bin/brew" <<'BREWEOF'
 #!/bin/sh
-printf '%s\n' "$*" >>"$TEST_ROOT/brew.log"
+if [ "$1" = "install" ]; then
+  printf '%s\n' "$*" >>"$TEST_ROOT/brew.log"
+fi
 if [ "$1" = "install" ] && [ "$2" = "--cask" ]; then
   case "$3" in
     ghostty)
@@ -58,22 +60,39 @@ if [ "$1" = "install" ] && [ "$2" = "--cask" ]; then
       ;;
   esac
 fi
+if [ "$1" = "list" ] && [ "$2" = "--cask" ]; then
+  exit 1
+fi
+if [ "$1" = "--caskroom" ]; then
+  printf '%s\n' "$TEST_ROOT/caskroom"
+  exit 0
+fi
+exit 0
 BREWEOF
 chmod +x "$TEST_ROOT/bin/brew"
 
-macos_dry_run="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+detect_env=(
+  "HOME=$TEST_ROOT/home"
+  "PATH=$TEST_ROOT/bin"
+  "DOTFILES_DETECT_APPLICATIONS_DIR=$TEST_ROOT/Apps"
+  "DOTFILES_DETECT_FONT_DIRS=$TEST_ROOT/fonts"
+  "DOTFILES_DETECT_MDFIND="
+  "DOTFILES_DETECT_OSASCRIPT="
+)
+
+macos_dry_run="$(env "${detect_env[@]}" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
 assert_contains "$macos_dry_run" 'dry-run  brew install --cask ghostty' 'macOS dry-run plans Ghostty cask'
 assert_contains "$macos_dry_run" 'dry-run  brew install --cask font-iosevka-term-nerd-font' 'macOS dry-run plans IosevkaTerm NF cask'
 assert_contains "$macos_dry_run" 'skip     ghostty CLI' 'optional ghostty CLI remains skipped'
 assert_contains "$macos_dry_run" '2 planned' 'dry-run plans both required casks'
 [[ ! -e "$TEST_ROOT/brew.log" ]] || fail 'dry-run must not invoke brew'
 
-linux_dry_run="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Linux "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+linux_dry_run="$(env "${detect_env[@]}" BOOTSTRAP_UNAME_S=Linux "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
 assert_contains "$linux_dry_run" 'manual   Ghostty.app' 'Linux reports Ghostty.app as manual'
 assert_contains "$linux_dry_run" 'manual   IosevkaTerm NF' 'Linux reports IosevkaTerm NF as manual'
 assert_not_contains "$linux_dry_run" 'apt-get' 'Linux does not claim unsupported APT cask installs'
 
-macos_install="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --install --manifest "$MANIFEST")"
+macos_install="$(env "${detect_env[@]}" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --install --manifest "$MANIFEST")"
 assert_contains "$macos_install" 'run      brew install --cask ghostty' 'install runs Ghostty cask'
 assert_contains "$macos_install" 'run      brew install --cask font-iosevka-term-nerd-font' 'install runs IosevkaTerm NF cask'
 assert_contains "$macos_install" '0 manual/unresolved, 0 failed' 'installed required casks are detected'
@@ -85,8 +104,15 @@ rm -rf "$TEST_ROOT/home/Applications/Ghostty.app" "$TEST_ROOT/home/Library/Fonts
 mkdir -p "$TEST_ROOT/empty-bin"
 ln -s "$(command -v dirname)" "$TEST_ROOT/empty-bin/dirname"
 missing_brew_status=0
-missing_brew="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/empty-bin" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --install --manifest "$MANIFEST" 2>&1)" || missing_brew_status=$?
+missing_brew="$(env "HOME=$TEST_ROOT/home" "PATH=$TEST_ROOT/empty-bin" "DOTFILES_DETECT_APPLICATIONS_DIR=$TEST_ROOT/Apps" "DOTFILES_DETECT_FONT_DIRS=$TEST_ROOT/fonts" "DOTFILES_DETECT_MDFIND=" "DOTFILES_DETECT_OSASCRIPT=" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --install --manifest "$MANIFEST" 2>&1)" || missing_brew_status=$?
 [[ "$missing_brew_status" -eq 1 ]] || fail 'install without Homebrew should fail'
 assert_contains "$missing_brew" 'failed   Homebrew is required' 'missing Homebrew is reported as a failure'
+
+# Non-standard caskroom font detection (outside ~/Library/Fonts).
+rm -rf "$TEST_ROOT/home/Library/Fonts"
+mkdir -p "$TEST_ROOT/caskroom/font-iosevka-term-nerd-font"
+: >"$TEST_ROOT/caskroom/font-iosevka-term-nerd-font/IosevkaTermNF-Regular.ttf"
+alternate_font="$(env "HOME=$TEST_ROOT/home" "PATH=$TEST_ROOT/bin" "DOTFILES_DETECT_APPLICATIONS_DIR=$TEST_ROOT/Apps" "DOTFILES_DETECT_FONT_DIRS=$TEST_ROOT/fonts" "DOTFILES_DETECT_MDFIND=" "DOTFILES_DETECT_OSASCRIPT=" BOOTSTRAP_UNAME_S=Darwin "$BASH_BIN" "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+assert_contains "$alternate_font" 'ok       IosevkaTerm NF (IosevkaTerm NF)' 'font in Homebrew caskroom is detected'
 
 printf 'ok - bootstrap-ghostty-deps tests passed\n'

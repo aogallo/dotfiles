@@ -147,6 +147,21 @@ func TestApprovedScriptArgvGeneration(t *testing.T) {
 		{"ghostty link apply", []string{"setup/link-ghostty-config.sh", "--apply"}},
 		{"ghostty link apply backup", []string{"setup/link-ghostty-config.sh", "--apply", "--backup"}},
 		{"ghostty link remove", []string{"setup/link-ghostty-config.sh", "--remove"}},
+		{"tmux validator", []string{"setup/validate-tmux-config.sh"}},
+		{"tmux bootstrap dry-run", []string{"setup/bootstrap-tmux-deps.sh", "--dry-run"}},
+		{"tmux bootstrap install", []string{"setup/bootstrap-tmux-deps.sh", "--install"}},
+		{"tmux link dry-run", []string{"setup/link-tmux-config.sh", "--dry-run"}},
+		{"tmux link apply backup", []string{"setup/link-tmux-config.sh", "--apply", "--backup"}},
+		{"tmux link remove", []string{"setup/link-tmux-config.sh", "--remove"}},
+		{"editor resolver", []string{"setup/resolve-editor.sh"}},
+		{"git validator", []string{"setup/validate-git-config.sh"}},
+		{"git link dry-run", []string{"setup/link-git-config.sh", "--dry-run"}},
+		{"git link apply backup", []string{"setup/link-git-config.sh", "--apply", "--backup"}},
+		{"git link remove", []string{"setup/link-git-config.sh", "--remove"}},
+		{"lazygit validator", []string{"setup/validate-lazygit-config.sh"}},
+		{"lazygit link dry-run", []string{"setup/link-lazygit-config.sh", "--dry-run"}},
+		{"lazygit link apply backup", []string{"setup/link-lazygit-config.sh", "--apply", "--backup"}},
+		{"lazygit link remove", []string{"setup/link-lazygit-config.sh", "--remove"}},
 	}
 
 	for _, tt := range tests {

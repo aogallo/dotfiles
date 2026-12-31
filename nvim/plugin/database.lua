@@ -44,7 +44,7 @@ add {
             -- can restore its own state.
             integrations = {
                 register_reopen_handler = function(fn)
-                    require('config.buffers').register_reopen_handler(fn)
+                    require('util.buffers').register_reopen_handler(fn)
                 end,
             },
         },
@@ -54,4 +54,4 @@ add {
 -- SQL files opened from a file explorer never pass through vim-dadbod-ui, so
 -- their <leader>S is bound in nvim/after/ftplugin/sql.lua. This installs the
 -- explicit counterpart, :DBExec [name] / :DBExec! (ask again, then execute).
-require('config.db_exec').setup()
+require('util.db_exec').setup()

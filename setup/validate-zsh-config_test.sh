@@ -43,18 +43,44 @@ ln -s "$(command -v uname)" "$TEST_ROOT/bin/uname"
 
 missing_status=0
 missing_output="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" "$BASH_BIN" "$SCRIPT" 2>&1)" || missing_status=$?
-[[ "$missing_status" -eq 1 ]] || fail 'validation should fail when required fzf is missing'
+[[ "$missing_status" -eq 1 ]] || fail 'validation should fail when required dependencies are missing'
+assert_contains "$missing_output" 'missing  oh-my-zsh (oh-my-zsh.sh) [required]' 'required Oh My Zsh is reported'
+assert_contains "$missing_output" 'missing  powerlevel10k (powerlevel10k.zsh-theme) [required]' 'required Powerlevel10k is reported'
 assert_contains "$missing_output" 'missing  fzf (fzf) [required]' 'required fzf is reported'
+assert_contains "$missing_output" 'missing  zoxide (zoxide) [required]' 'required zoxide is reported'
+assert_contains "$missing_output" 'missing  atuin (atuin) [required]' 'required atuin is reported'
 
-cat >"$TEST_ROOT/bin/fzf" <<'FZFEOF'
+for tool in fzf zoxide atuin; do
+  cat >"$TEST_ROOT/bin/$tool" <<'STUBEOF'
 #!/bin/sh
 exit 0
-FZFEOF
-chmod +x "$TEST_ROOT/bin/fzf"
+STUBEOF
+  chmod +x "$TEST_ROOT/bin/$tool"
+done
+
+mkdir -p "$TEST_ROOT/home/.oh-my-zsh/custom/themes/powerlevel10k/config"
+export DOTFILES_TEST_OMZ_SOURCED="$TEST_ROOT/omz-sourced"
+printf 'printf "sourced\\n" >"$DOTFILES_TEST_OMZ_SOURCED"\n' >"$TEST_ROOT/home/.oh-my-zsh/oh-my-zsh.sh"
+printf '# stub\n' >"$TEST_ROOT/home/.oh-my-zsh/custom/themes/powerlevel10k/powerlevel10k.zsh-theme"
+printf '# lean preset stub\n' >"$TEST_ROOT/home/.oh-my-zsh/custom/themes/powerlevel10k/config/p10k-lean.zsh"
 
 present_output="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" "$BASH_BIN" "$SCRIPT")"
+assert_contains "$present_output" 'ok       oh-my-zsh (oh-my-zsh.sh)' 'installed Oh My Zsh is detected'
+assert_contains "$present_output" 'ok       powerlevel10k (powerlevel10k.zsh-theme)' 'installed Powerlevel10k is detected'
 assert_contains "$present_output" 'ok       fzf (fzf)' 'installed fzf is detected'
+assert_contains "$present_output" 'ok       zoxide (zoxide)' 'installed zoxide is detected'
+assert_contains "$present_output" 'ok       atuin (atuin)' 'installed atuin is detected'
+assert_contains "$present_output" 'ok       alias lla is defined' 'lla alias is verified'
+assert_contains "$present_output" 'ok       no pj alias or dependency in zsh/' 'pj absence is verified'
+assert_contains "$present_output" 'ok       atuin up-arrow binding and unassigned Ctrl+R are configured' 'atuin bindings are verified'
+assert_contains "$present_output" 'ok       Oh My Zsh with Powerlevel10k lean preset is configured' 'Oh My Zsh + p10k lean config is verified'
 assert_contains "$present_output" '0 required missing' 'required zsh dependencies are satisfied'
 assert_contains "$present_output" 'ok       repeated source keeps PATH stable' 'zshrc remains idempotent'
+
+if HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" zsh -fc 'source "$1"; [[ "$ZSH_THEME" == "powerlevel10k/powerlevel10k" && "$POWERLEVEL9K_CONFIG_FILE" == */config/p10k-lean.zsh ]]' _ "$ROOT_DIR/zsh/.zshrc" && [[ -f "$DOTFILES_TEST_OMZ_SOURCED" ]]; then
+  printf 'ok       zshrc sources Oh My Zsh with the p10k lean preset\n'
+else
+  fail 'zshrc did not source Oh My Zsh with the p10k lean preset'
+fi
 
 printf 'ok - validate-zsh-config tests passed\n'

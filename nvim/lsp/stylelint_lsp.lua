@@ -3,7 +3,7 @@
 ---@type vim.lsp.Config
 return {
     cmd = { 'stylelint-lsp', '--stdio' },
-    filetypes = { 'css', 'less', 'scss' },
+    filetypes = { 'css', 'less', 'scss', 'astro', 'html', 'scss' },
     root_markers = { '.stylelintrc', '.stylelintrc.js', '.stylelintrc.json', 'stylelint.config.js' },
     settings = {
         stylelintplus = {

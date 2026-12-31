@@ -277,6 +277,214 @@ func TestBuildReportSummarizesNeovimDependenciesInTwoSections(t *testing.T) {
 	}
 }
 
+func TestParseDependencyKey(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		line string
+		want string
+	}{
+		{"parenthesized executable", "missing  Ghostty.app (/Applications/Ghostty.app) [required]", "/applications/ghostty.app"},
+		{"parenthesized font", "ok       IosevkaTerm NF (IosevkaTerm NF)", "iosevkaterm nf"},
+		{"no parentheses", "missing  zoxide [required]", "zoxide"},
+		{"uppercase name without parentheses", "ok       Ghostty.app", "ghostty.app"},
+		{"empty", "Summary: 2 checked", ""},
+	}
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := parseDependencyKey(tt.line); got != tt.want {
+				t.Fatalf("parseDependencyKey(%q) = %q, want %q", tt.line, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestBuildReportReconcilesPreInstallMissingWithPostInstallConfirmation(t *testing.T) {
+	t.Parallel()
+
+	plan, err := BuildPlan(FlowInstall, []ModuleID{ModuleGhostty, ModuleBrowsers}, "../../..")
+	if err != nil {
+		t.Fatalf("BuildPlan() error = %v", err)
+	}
+	results := map[string]runner.Result{
+		"ghostty-validate": {
+			Stdout: "missing  Ghostty.app (/Applications/Ghostty.app) [required]\n" +
+				"missing  IosevkaTerm NF (IosevkaTerm NF) [required]\n",
+			ExitCode: 1,
+		},
+		"ghostty-bootstrap-install": {
+			Stdout:   "run      brew install --cask ghostty\nrun      brew install --cask font-iosevka-term-nerd-font\n",
+			ExitCode: 0,
+		},
+		"ghostty-validate-post-install": {
+			Stdout: "ok       Ghostty.app (/Applications/Ghostty.app)\n" +
+				"ok       IosevkaTerm NF (IosevkaTerm NF)\n",
+			ExitCode: 0,
+		},
+		"browsers-validate": {
+			Stdout:   "missing  Google Chrome (/Applications/Google Chrome.app) [required]\n",
+			ExitCode: 1,
+		},
+		"browsers-bootstrap-install": {
+			Stdout:   "run      brew install --cask google-chrome\n",
+			ExitCode: 0,
+		},
+		"browsers-validate-post-install": {
+			Stdout:   "ok       Google Chrome (/Applications/Google Chrome.app)\n",
+			ExitCode: 0,
+		},
+		"ghostty-link-dry-run":      {Stdout: "State: missing\n", ExitCode: 0},
+		"ghostty-link-backup-apply": {Stdout: "skip     no conflicting config\n", ExitCode: 0},
+	}
+
+	report := BuildReport(plan, results)
+
+	if report.Totals.Failed != 0 || report.ExitCode != ExitSuccess {
+		t.Fatalf("totals=%#v exit=%d, want zero failures and success", report.Totals, report.ExitCode)
+	}
+	if reportHasStatus(report, StatusMissing) {
+		t.Fatalf("resolved pre-install missing items must not appear as StatusMissing: %#v", report.Items)
+	}
+	resolved := 0
+	for _, item := range report.Items {
+		if item.Status == StatusUnchanged && item.Message == "Resolved after installation" {
+			if !item.ConfirmedByLaterValidation {
+				t.Fatalf("resolved item should set ConfirmedByLaterValidation: %#v", item)
+			}
+			resolved++
+		}
+	}
+	if resolved != 3 {
+		t.Fatalf("resolved items = %d, want 3: %#v", resolved, report.Items)
+	}
+	if !strings.Contains(report.RawLogs["ghostty-validate"].Stdout, "IosevkaTerm NF") ||
+		!strings.Contains(report.RawLogs["ghostty-validate-post-install"].Stdout, "Ghostty.app") {
+		t.Fatalf("raw logs must remain intact after reconciliation: %#v", report.RawLogs)
+	}
+}
+
+func TestBuildReportKeepsMissingWithoutPostInstallConfirmation(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		flow        Flow
+		steps       []Action
+		results     map[string]runner.Result
+		wantFailed  int
+		wantMessage string
+	}{
+		{
+			name: "install run without post-install ok",
+			flow: FlowInstall,
+			steps: []Action{
+				{ID: "pre", ModuleID: ModuleGhostty, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic},
+				{ID: "install", ModuleID: ModuleGhostty, Kind: StepInstall, Phase: PhaseInstall, Classification: ActionConfirmationRequired},
+			},
+			results: map[string]runner.Result{
+				"pre":     {Stdout: "missing  Ghostty.app (/Applications/Ghostty.app) [required]\n", ExitCode: 1},
+				"install": {Stdout: "run      brew install --cask ghostty\n", ExitCode: 0},
+			},
+			wantFailed:  1,
+			wantMessage: "Required item missing",
+		},
+		{
+			name: "dry-run skip is not confirmation",
+			flow: FlowInstall,
+			steps: []Action{
+				{ID: "pre", ModuleID: ModuleGhostty, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic},
+				{ID: "preview", ModuleID: ModuleGhostty, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly},
+				{ID: "post", ModuleID: ModuleGhostty, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic},
+			},
+			results: map[string]runner.Result{
+				"pre":     {Stdout: "missing  Ghostty.app (/Applications/Ghostty.app) [required]\n", ExitCode: 1},
+				"preview": {Stdout: "skip     Ghostty.app (/Applications/Ghostty.app)\n", ExitCode: 0},
+				"post":    {Stdout: "ok       IosevkaTerm NF (IosevkaTerm NF)\n", ExitCode: 0},
+			},
+			wantFailed:  1,
+			wantMessage: "Required item missing",
+		},
+		{
+			name: "post-install ok from another module does not confirm",
+			flow: FlowSync,
+			steps: []Action{
+				{ID: "pre", ModuleID: ModuleGhostty, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic},
+				{ID: "post", ModuleID: ModuleBrowsers, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic},
+			},
+			results: map[string]runner.Result{
+				"pre":  {Stdout: "missing  Ghostty.app (/Applications/Ghostty.app) [required]\n", ExitCode: 1},
+				"post": {Stdout: "ok       Ghostty.app (/Applications/Ghostty.app)\n", ExitCode: 0},
+			},
+			wantFailed:  1,
+			wantMessage: "Required item missing",
+		},
+		{
+			name: "upgrade flow without post-install validation keeps warning",
+			flow: FlowUpgrade,
+			steps: []Action{
+				{ID: "pre", ModuleID: ModuleGhostty, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic},
+			},
+			results: map[string]runner.Result{
+				"pre": {Stdout: "missing  Ghostty.app (/Applications/Ghostty.app) [required]\n", ExitCode: 1},
+			},
+			wantFailed:  1,
+			wantMessage: "Required item missing",
+		},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			report := BuildReport(Plan{Flow: tt.flow, Steps: tt.steps}, tt.results)
+			if report.Totals.Failed != tt.wantFailed || report.ExitCode != ExitFailure {
+				t.Fatalf("totals=%#v exit=%d, want %d failures and failure exit", report.Totals, report.ExitCode, tt.wantFailed)
+			}
+			if !reportHasStatusWithMessage(report, StatusMissing, tt.wantMessage) {
+				t.Fatalf("expected unresolved missing item with message %q: %#v", tt.wantMessage, report.Items)
+			}
+		})
+	}
+}
+
+func TestBuildReportReconcilesSyncAndUpgradeFlowsWithPostInstallValidation(t *testing.T) {
+	t.Parallel()
+
+	for _, flow := range []Flow{FlowSync, FlowUpgrade} {
+		flow := flow
+		t.Run(string(flow), func(t *testing.T) {
+			t.Parallel()
+			plan := Plan{Flow: flow, Steps: []Action{
+				{ID: "pre", ModuleID: ModuleZsh, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic},
+				{ID: "post", ModuleID: ModuleZsh, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic},
+			}}
+			results := map[string]runner.Result{
+				"pre":  {Stdout: "missing  atuin (atuin) [required]\n", ExitCode: 1},
+				"post": {Stdout: "ok       atuin (atuin)\n", ExitCode: 0},
+			}
+			report := BuildReport(plan, results)
+			if report.Totals.Failed != 0 || report.ExitCode != ExitSuccess {
+				t.Fatalf("totals=%#v exit=%d, want reconciliation for flow %q", report.Totals, report.ExitCode, flow)
+			}
+			if !reportHasStatusWithMessage(report, StatusUnchanged, "Resolved after installation") {
+				t.Fatalf("missing resolved item in %#v", report.Items)
+			}
+		})
+	}
+}
+
+func reportHasStatusWithMessage(report Report, status ActionStatus, message string) bool {
+	for _, item := range report.Items {
+		if item.Status == status && item.Message == message {
+			return true
+		}
+	}
+	return false
+}
+
 func dependencyNotes(entries []DependencyEntry) map[string]string {
 	out := make(map[string]string, len(entries))
 	for _, entry := range entries {

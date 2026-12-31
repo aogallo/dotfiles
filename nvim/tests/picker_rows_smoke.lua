@@ -45,7 +45,7 @@ end
 
 --- the connection picker (config.db_exec) ------------------------------------
 
-local db_exec = require 'config.db_exec'
+local db_exec = require 'util.db_exec'
 
 -- Hermetic registry: the real connections.json must not decide the row count.
 vim.g.db_ui_save_location = vim.fn.tempname() .. '/db_ui'
