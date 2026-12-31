@@ -1,7 +1,7 @@
 local add_on_event = require('vim-pack').add_on_event
 local add = require('vim-pack').add
 
-local notification_icons = require('config.icons').notifications
+local notification_icons = require('util.icons').notifications
 
 -- LazyVim-style mock: plugins that still require nvim-web-devicons get
 -- mini.icons instead. Deferred so the module is only loaded when asked for.

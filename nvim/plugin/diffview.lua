@@ -1,6 +1,6 @@
 local add = require('vim-pack').add
 
-local icons = require 'config.icons'
+local icons = require 'util.icons'
 local notifications = require 'notifications'
 
 -- Diffs for git revisions.

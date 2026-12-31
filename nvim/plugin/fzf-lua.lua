@@ -1,5 +1,5 @@
 local add = require('vim-pack').add
-local icons = require 'config.icons'
+local icons = require 'util.icons'
 
 -- Register the fzf-lua picker as the vim.ui.select handler. The override
 -- defers requiring fzf-lua until the first call, by which point the plugin
