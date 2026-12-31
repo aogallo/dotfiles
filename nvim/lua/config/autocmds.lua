@@ -67,3 +67,15 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 vim.api.nvim_create_user_command('PackClean', function()
     require('pack-clean').open()
 end, { desc = 'Remove plugins not in vim.pack.add() specs' })
+
+vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'sql',
+    callback = function()
+        vim.cmd [[
+      syntax match SybaseVariable /@[A-Za-z_][A-Za-z0-9_]*/
+      syntax match SybaseGlobalVariable /@@[A-Za-z_][A-Za-z0-9_]*/
+      highlight default link SybaseVariable Identifier
+      highlight default link SybaseGlobalVariable Special
+    ]]
+    end,
+})
