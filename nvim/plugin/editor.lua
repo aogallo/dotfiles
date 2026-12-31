@@ -82,7 +82,12 @@ add {
             },
             -- noice renders vim.ui.input(); a second floating input would stack.
             input = { enabled = false },
-            explorer = { enabled = true, include = { '.env', '.env.*' } },
+            explorer = {
+                enabled = true,
+                include = { '.env', '.env.*' },
+                replace_netrw = true,
+                trash = true,
+            },
             lazygit = { enabled = true },
             picker = { enabled = true },
             notifier = {

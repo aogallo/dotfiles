@@ -23,6 +23,7 @@ local ensure_installed = {
     'terraform-ls',
     'vtsls',
     'yaml-language-server',
+    'stylua',
 }
 
 add {
