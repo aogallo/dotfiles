@@ -48,7 +48,7 @@ jobs:
 
           mkdir -p dist
           RUNTIME_ASSET="dist/dotfiles-runtime-${RELEASE_TAG}.tar.gz"
-          tar -czf "$RUNTIME_ASSET" nvim zsh ghostty browsers Tmux keyboard setup
+          tar -czf "$RUNTIME_ASSET" nvim zsh ghostty browsers Tmux git lazygit keyboard setup
 
           RUNTIME_SHA256="$(shasum -a 256 "$RUNTIME_ASSET" | awk '{print $1}')"
           echo "RUNTIME_SHA256=$RUNTIME_SHA256" >> "$GITHUB_ENV"

@@ -11,8 +11,12 @@ usage() {
 Usage: setup/bootstrap-zsh-deps.sh [--dry-run] [--install] [--manifest path]
 
 Reads zsh/dependencies.tsv and installs supported missing required dependencies only when
---install is set. On macOS, zsh and fzf are provisioned with Homebrew; optional shell
-integrations (zoxide, atuin, carapace, nvm) remain opt-in manual additions.
+--install is set. On macOS, zsh, fzf, zoxide and atuin are provisioned with Homebrew;
+Oh My Zsh uses its official installer with KEEP_ZSHRC=yes, and Powerlevel10k is cloned into
+$ZSH_CUSTOM/themes/powerlevel10k (the lean preset is selected in zsh/.zshrc). carapace and
+nvm remain opt-in manual additions. In applied mode (--install), also ensures ~/dev/projects
+exists and registers it with zoxide when zoxide is installed; --dry-run only reports the
+planned actions without changing the machine.
 EOF
 }
 
@@ -54,13 +58,20 @@ has_dependency() {
   local executable="$1"
 
   case "$executable" in
+    nvm.sh)
+      [[ -r "$HOME/.nvm/nvm.sh" ]]
+      ;;
+    oh-my-zsh.sh)
+      [[ -r "${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh" ]] || \
+        [[ -r "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]
+      ;;
+    powerlevel10k.zsh-theme|p10k.zsh-theme)
+      [[ -r "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k/powerlevel10k.zsh-theme" ]]
+      ;;
     *.sh|*.zsh)
       [[ -r "$HOME/.oh-my-zsh/$executable" ]] || \
         [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/$executable" ]] || \
         [[ -r "/usr/local/share/$executable" ]]
-      ;;
-    nvm.sh)
-      [[ -r "$HOME/.nvm/nvm.sh" ]]
       ;;
     *)
       command -v "$executable" >/dev/null 2>&1
@@ -103,6 +114,57 @@ install_linux_dependency() {
   fi
 }
 
+install_oh_my_zsh() {
+  local url='https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh'
+  local guard='RUNZSH=no CHSH=no KEEP_ZSHRC=yes'
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    printf 'dry-run  %s sh -c "$(curl -fsSL %s)"\n' "$guard" "$url"
+    return 0
+  fi
+
+  if command -v curl >/dev/null 2>&1; then
+    printf 'run      %s sh -c "$(curl -fsSL %s)"\n' "$guard" "$url"
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL "$url")"
+  elif command -v wget >/dev/null 2>&1; then
+    printf 'run      %s sh -c "$(wget -qO- %s)"\n' "$guard" "$url"
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(wget -qO- "$url")"
+  else
+    printf 'failed   oh-my-zsh: curl or wget is required to run the official installer\n' >&2
+    return 1
+  fi
+}
+
+install_powerlevel10k() {
+  local custom_dir="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+  local theme_dir="$custom_dir/themes/powerlevel10k"
+  local url='https://github.com/romkatv/powerlevel10k.git'
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    printf 'dry-run  mkdir -p %s\n' "$custom_dir/themes"
+    printf 'dry-run  git clone --depth=1 %s %s\n' "$url" "$theme_dir"
+    return 0
+  fi
+
+  if ! command -v git >/dev/null 2>&1; then
+    printf 'failed   powerlevel10k: git is required to clone the theme\n' >&2
+    return 1
+  fi
+
+  if [[ -d "$theme_dir/.git" ]]; then
+    run_or_print git -C "$theme_dir" pull --ff-only
+    return $?
+  fi
+
+  if [[ -e "$theme_dir" ]]; then
+    printf 'manual   powerlevel10k: %s exists and is not a git checkout\n' "$theme_dir" >&2
+    return 1
+  fi
+
+  run_or_print mkdir -p "$custom_dir/themes" || return 1
+  run_or_print git clone --depth=1 "$url" "$theme_dir"
+}
+
 install_dependency() {
   local name="$1"
   local executable="$2"
@@ -125,10 +187,49 @@ install_dependency() {
         printf 'manual   %s: unsupported operating system %s\n' "$name" "$os"
       fi
       ;;
+    oh-my-zsh)
+      install_oh_my_zsh
+      ;;
+    powerlevel10k)
+      install_powerlevel10k
+      ;;
     *)
       printf 'manual   %s: %s\n' "$name" "$install_hint"
       ;;
   esac
+}
+
+ensure_dev_projects() {
+  local projects="$HOME/dev/projects"
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    printf 'dry-run  mkdir -p %s\n' "$projects"
+    if command -v zoxide >/dev/null 2>&1; then
+      printf 'dry-run  zoxide add %s\n' "$projects"
+    else
+      printf 'dry-run  zoxide add %s (skipped: zoxide not installed)\n' "$projects"
+    fi
+    return 0
+  fi
+
+  if mkdir -p "$projects"; then
+    printf 'run      mkdir -p %s\n' "$projects"
+  else
+    printf 'failed   could not create %s\n' "$projects" >&2
+    failed=$((failed + 1))
+    return 1
+  fi
+
+  if command -v zoxide >/dev/null 2>&1; then
+    if zoxide add "$projects"; then
+      printf 'run      zoxide add %s\n' "$projects"
+    else
+      printf 'manual   zoxide add %s failed\n' "$projects"
+      manual=$((manual + 1))
+    fi
+  else
+    printf 'skip     zoxide add %s (zoxide not installed)\n' "$projects"
+  fi
 }
 
 printf 'Zsh dependency bootstrap\n'
@@ -162,12 +263,14 @@ while IFS='|' read -r name executable required source install_hint used_by; do
   if install_dependency "$name" "$executable" "$source" "$install_hint"; then
     if [[ "$DRY_RUN" -eq 0 ]] && ! has_dependency "$executable"; then
       manual=$((manual + 1))
-      printf 'manual   %s: installed but still not detected; check PATH\n' "$name"
+      printf 'manual   %s: installed but still not detected; check installation or PATH\n' "$name"
     fi
   else
     failed=$((failed + 1))
   fi
 done <"$MANIFEST"
+
+ensure_dev_projects
 
 printf '\nSummary: %d checked, %d present, %d planned, %d optional skipped, %d manual/unresolved, %d failed\n' \
   "$checked" "$already_present" "$planned" "$skipped_optional" "$manual" "$failed"

@@ -9,21 +9,26 @@ MANIFEST="$ROOT_DIR/zsh/dependencies.tsv"
 missing_required=0
 missing_optional=0
 checked=0
+failed=0
 
 has_dependency() {
   local executable="$1"
 
   case "$executable" in
+    nvm.sh)
+      [[ -r "$HOME/.nvm/nvm.sh" ]]
+      ;;
+    oh-my-zsh.sh)
+      [[ -r "${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh" ]] || \
+        [[ -r "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]
+      ;;
+    powerlevel10k.zsh-theme|p10k.zsh-theme)
+      [[ -r "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k/powerlevel10k.zsh-theme" ]]
+      ;;
     *.sh|*.zsh)
       [[ -r "$HOME/.oh-my-zsh/$executable" ]] || \
         [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/$executable" ]] || \
         [[ -r "/usr/local/share/$executable" ]]
-      ;;
-    oh-my-zsh.sh)
-      [[ -r "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]
-      ;;
-    nvm.sh)
-      [[ -r "$HOME/.nvm/nvm.sh" ]]
       ;;
     *)
       command -v "$executable" >/dev/null 2>&1
@@ -50,6 +55,36 @@ if zsh -n "$ZSHRC"; then
 else
   printf 'failed   zsh syntax\n' >&2
   exit 1
+fi
+
+if grep -Fq "alias lla='ls -al'" "$ZSHRC"; then
+  printf 'ok       alias lla is defined\n'
+else
+  printf 'failed   alias lla is missing from zsh config\n' >&2
+  failed=$((failed + 1))
+fi
+
+if grep -R -n -E "(alias[[:space:]]+pj=|pj\|pj\||brew install pj|command -v pj)" "$ROOT_DIR/zsh" >/dev/null 2>&1; then
+  printf 'failed   pj must not be installed or aliased (use zoxide)\n' >&2
+  failed=$((failed + 1))
+else
+  printf 'ok       no pj alias or dependency in zsh/\n'
+fi
+
+if grep -Fq 'atuin-up-search' "$ZSHRC" && grep -Fq "bindkey -r '^R'" "$ZSHRC"; then
+  printf 'ok       atuin up-arrow binding and unassigned Ctrl+R are configured\n'
+else
+  printf 'failed   atuin up-arrow binding or unassigned Ctrl+R is missing\n' >&2
+  failed=$((failed + 1))
+fi
+
+if grep -Fq 'powerlevel10k/powerlevel10k' "$ZSHRC" && \
+   grep -Fq 'p10k-lean.zsh' "$ZSHRC" && \
+   grep -Fq 'POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true' "$ZSHRC"; then
+  printf 'ok       Oh My Zsh with Powerlevel10k lean preset is configured\n'
+else
+  printf 'failed   Oh My Zsh with Powerlevel10k lean preset is missing from zsh config\n' >&2
+  failed=$((failed + 1))
 fi
 
 while IFS='|' read -r name executable required source install_hint used_by; do
@@ -89,7 +124,7 @@ fi
 printf '\nSummary: %d dependencies checked, %d required missing, %d optional missing\n' \
   "$checked" "$missing_required" "$missing_optional"
 
-if [[ "$missing_required" -gt 0 ]]; then
+if [[ "$missing_required" -gt 0 || "$failed" -gt 0 ]]; then
   exit 1
 fi
 

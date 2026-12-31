@@ -3,6 +3,9 @@
 set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/detect.sh
+source "${DOTFILES_DETECT_LIB:-$SCRIPT_DIR/lib/detect.sh}"
 MANIFEST="$ROOT_DIR/ghostty/dependencies.tsv"
 DRY_RUN=1
 
@@ -53,22 +56,10 @@ fi
 has_dependency() {
   local name="$1"
   local executable="$2"
-
-  case "$name" in
-    Ghostty.app)
-      [[ -d "$executable" ]] || [[ -d "$HOME/Applications/Ghostty.app" ]]
-      ;;
-    "IosevkaTerm NF")
-      [[ -f "$HOME/Library/Fonts/IosevkaTermNerdFont-Regular.ttf" ]] || \
-        [[ -f "$HOME/Library/Fonts/IosevkaTermNerdFont-Bold.ttf" ]] || \
-        [[ -f "$HOME/Library/Fonts/IosevkaTermNF-Regular.ttf" ]] || \
-        [[ -f "$HOME/Library/Fonts/Iosevka.ttc" ]] || \
-        /usr/bin/osascript -e 'tell application "Font Book" to get name of every font family' 2>/dev/null | grep -F "Iosevka" >/dev/null 2>&1
-      ;;
-    *)
-      command -v "$executable" >/dev/null 2>&1
-      ;;
-  esac
+  local kind cask
+  kind="$(detect_kind_for "$name" "$executable")"
+  cask="$(detect_cask_for "$name" || true)"
+  detect_dependency "$name" "$executable" "$kind" "$cask"
 }
 
 run_or_print() {
@@ -137,13 +128,13 @@ while IFS=$'\t' read -r name executable required source install_hint used_by; do
 
   if has_dependency "$name" "$executable"; then
     already_present=$((already_present + 1))
-    printf 'ok       %s (%s)\n' "$name" "$executable"
+    detect_status_line ok "$name" "$executable"
     continue
   fi
 
   if [[ "$required" != 'yes' ]]; then
     skipped_optional=$((skipped_optional + 1))
-    printf 'skip     %s (%s) [optional]\n' "$name" "$executable"
+    detect_status_line skip "$name" "$executable" ' [optional]'
     continue
   fi
 

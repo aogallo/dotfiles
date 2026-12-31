@@ -60,11 +60,24 @@ const (
 	StatusRemoved   ActionStatus = "removed"
 )
 
+// ActionPhase places a planned action in the install lifecycle. Reconciliation
+// uses it to distinguish pre-install warnings from post-install confirmations.
+type ActionPhase string
+
+const (
+	PhasePreInstall  ActionPhase = "pre_install"
+	PhaseInstall     ActionPhase = "install"
+	PhasePostInstall ActionPhase = "post_install"
+	PhaseLink        ActionPhase = "link"
+	PhaseManual      ActionPhase = "manual"
+)
+
 // Action describes a unit of installer work.
 type Action struct {
 	ID               string
 	ModuleID         ModuleID
 	Kind             StepKind
+	Phase            ActionPhase
 	Classification   ActionClassification
 	Command          []string
 	Description      string
@@ -210,6 +223,24 @@ func approvedCommands() map[string]struct{} {
 		{"setup/validate-browsers.sh"},
 		{"setup/bootstrap-browsers-deps.sh", "--dry-run"},
 		{"setup/bootstrap-browsers-deps.sh", "--install"},
+		{"setup/validate-tmux-config.sh"},
+		{"setup/bootstrap-tmux-deps.sh", "--dry-run"},
+		{"setup/bootstrap-tmux-deps.sh", "--install"},
+		{"setup/link-tmux-config.sh", "--dry-run"},
+		{"setup/link-tmux-config.sh", "--apply"},
+		{"setup/link-tmux-config.sh", "--apply", "--backup"},
+		{"setup/link-tmux-config.sh", "--remove"},
+		{"setup/resolve-editor.sh"},
+		{"setup/validate-git-config.sh"},
+		{"setup/link-git-config.sh", "--dry-run"},
+		{"setup/link-git-config.sh", "--apply"},
+		{"setup/link-git-config.sh", "--apply", "--backup"},
+		{"setup/link-git-config.sh", "--remove"},
+		{"setup/validate-lazygit-config.sh"},
+		{"setup/link-lazygit-config.sh", "--dry-run"},
+		{"setup/link-lazygit-config.sh", "--apply"},
+		{"setup/link-lazygit-config.sh", "--apply", "--backup"},
+		{"setup/link-lazygit-config.sh", "--remove"},
 	}
 
 	approved := make(map[string]struct{}, len(commands))

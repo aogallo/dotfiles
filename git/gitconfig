@@ -1,0 +1,10 @@
+# managed by dotfiles-installer
+[core]
+	editor = nvim
+[init]
+	defaultBranch = main
+[merge]
+	conflictstyle = zdiff3
+[user]
+	email = allan.gallo.guerra@gmail.com
+	name = Allan Gallo

@@ -1,0 +1,2 @@
+# name|executable|required|source|install_hint|used_by
+tmux|tmux|yes|homebrew|brew install tmux|Terminal multiplexer (TPM plugins remain manual)

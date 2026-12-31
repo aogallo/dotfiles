@@ -17,6 +17,8 @@ const (
 	ModuleGhostty  ModuleID = "ghostty"
 	ModuleBrowsers ModuleID = "browsers"
 	ModuleTmux     ModuleID = "tmux"
+	ModuleGit      ModuleID = "git"
+	ModuleLazygit  ModuleID = "lazygit"
 	ModuleKeyboard ModuleID = "keyboard"
 )
 
@@ -214,10 +216,31 @@ func Modules() []Module {
 			SupportedFlows:     []Flow{FlowInstall, FlowUpgrade},
 		},
 		{
-			ID:              ModuleTmux,
-			Name:            "tmux",
-			SourcePaths:     []string{"Tmux/", "Tmux/README.md"},
-			AutomationLevel: AutomationManualOnly,
+			ID:                 ModuleTmux,
+			Name:               "tmux",
+			SourcePaths:        []string{"Tmux/", "Tmux/dependencies.tsv", "Tmux/tmux.conf", "Tmux/README.md", "setup/validate-tmux-config.sh", "setup/bootstrap-tmux-deps.sh", "setup/link-tmux-config.sh"},
+			DependencyManifest: "Tmux/dependencies.tsv",
+			Validator:          []string{"setup/validate-tmux-config.sh"},
+			Linker:             []string{"setup/link-tmux-config.sh"},
+			AutomationLevel:    AutomationConfirmationRequired,
+			SupportedFlows:     []Flow{FlowInstall, FlowSync, FlowUpgrade},
+		},
+		{
+			ID:              ModuleGit,
+			Name:            "git",
+			SourcePaths:     []string{"git/", "git/gitconfig", "git/README.md", "setup/validate-git-config.sh", "setup/link-git-config.sh", "setup/resolve-editor.sh"},
+			Validator:       []string{"setup/validate-git-config.sh"},
+			Linker:          []string{"setup/link-git-config.sh"},
+			AutomationLevel: AutomationConfirmationRequired,
+			SupportedFlows:  []Flow{FlowInstall, FlowSync, FlowUpgrade},
+		},
+		{
+			ID:              ModuleLazygit,
+			Name:            "lazygit",
+			SourcePaths:     []string{"lazygit/", "lazygit/config.yml", "lazygit/README.md", "setup/validate-lazygit-config.sh", "setup/link-lazygit-config.sh", "setup/resolve-editor.sh"},
+			Validator:       []string{"setup/validate-lazygit-config.sh"},
+			Linker:          []string{"setup/link-lazygit-config.sh"},
+			AutomationLevel: AutomationConfirmationRequired,
 			SupportedFlows:  []Flow{FlowInstall, FlowSync, FlowUpgrade},
 		},
 		{

@@ -25,8 +25,8 @@ The shared config captures these current portable settings: `font-family = Iosev
 `font-size = 19`, `theme = Catppuccin Frappe`, `background = 0E1419`,
 `background-opacity = 0.95`, `background-blur-radius = 20`, `window-decoration = true`,
 `window-padding-color = extend`, `window-step-resize = false`,
-`window-padding-balance = true`, `window-height = 100`, `window-width = 100`, and
-`gtk-tabs-location = hidden`.
+`window-padding-balance = true`, `window-height = 100`, `window-width = 100`,
+`quit-after-last-window-closed = true`, and `gtk-tabs-location = hidden`.
 
 ## Local-Only Configuration
 

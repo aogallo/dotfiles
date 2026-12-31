@@ -37,7 +37,9 @@ printf 'Brave Browser|%s/Apps/Brave Browser.app|yes|homebrew|brew install --cask
 
 cat >"$TEST_ROOT/bin/brew" <<'BREWEOF'
 #!/bin/sh
-printf '%s\n' "$*" >>"$TEST_ROOT/brew.log"
+if [ "$1" = "install" ]; then
+  printf '%s\n' "$*" >>"$TEST_ROOT/brew.log"
+fi
 if [ "$1" = "install" ] && [ "$2" = "--cask" ]; then
   case "$3" in
     google-chrome)
@@ -48,20 +50,31 @@ if [ "$1" = "install" ] && [ "$2" = "--cask" ]; then
       ;;
   esac
 fi
+if [ "$1" = "list" ] && [ "$2" = "--cask" ]; then
+  exit 1
+fi
+exit 0
 BREWEOF
 chmod +x "$TEST_ROOT/bin/brew"
 
-macos_dry_run="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Darwin bash "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+detect_env=(
+  "HOME=$TEST_ROOT/home"
+  "PATH=$TEST_ROOT/bin"
+  "DOTFILES_DETECT_APPLICATIONS_DIR=$TEST_ROOT/Apps"
+  "DOTFILES_DETECT_MDFIND="
+)
+
+macos_dry_run="$(env "${detect_env[@]}" BOOTSTRAP_UNAME_S=Darwin bash "$SCRIPT" --dry-run --manifest "$MANIFEST")"
 assert_contains "$macos_dry_run" 'dry-run  brew install --cask google-chrome' 'macOS dry-run plans Chrome cask'
 assert_contains "$macos_dry_run" 'dry-run  brew install --cask brave-browser' 'macOS dry-run plans Brave cask'
 assert_contains "$macos_dry_run" '2 planned' 'dry-run plans both browsers'
 [[ ! -e "$TEST_ROOT/brew.log" ]] || fail 'dry-run must not invoke brew'
 
-linux_dry_run="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Linux bash "$SCRIPT" --dry-run --manifest "$MANIFEST")"
+linux_dry_run="$(env "${detect_env[@]}" BOOTSTRAP_UNAME_S=Linux bash "$SCRIPT" --dry-run --manifest "$MANIFEST")"
 assert_contains "$linux_dry_run" 'manual   Google Chrome: brew install --cask google-chrome' 'Linux reports Chrome as manual'
 assert_contains "$linux_dry_run" 'manual   Brave Browser: brew install --cask brave-browser' 'Linux reports Brave as manual'
 
-macos_install="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/bin" BOOTSTRAP_UNAME_S=Darwin bash "$SCRIPT" --install --manifest "$MANIFEST")"
+macos_install="$(env "${detect_env[@]}" BOOTSTRAP_UNAME_S=Darwin bash "$SCRIPT" --install --manifest "$MANIFEST")"
 assert_contains "$macos_install" 'run      brew install --cask google-chrome' 'install runs Chrome cask'
 assert_contains "$macos_install" 'run      brew install --cask brave-browser' 'install runs Brave cask'
 assert_contains "$macos_install" '0 manual/unresolved, 0 failed' 'installed browsers are detected'
@@ -73,7 +86,7 @@ mkdir -p "$TEST_ROOT/empty-bin"
 ln -s "$(command -v bash)" "$TEST_ROOT/empty-bin/bash"
 ln -s "$(command -v dirname)" "$TEST_ROOT/empty-bin/dirname"
 missing_brew_status=0
-missing_brew="$(HOME="$TEST_ROOT/home" PATH="$TEST_ROOT/empty-bin" BOOTSTRAP_UNAME_S=Darwin bash "$SCRIPT" --install --manifest "$MANIFEST" 2>&1)" || missing_brew_status=$?
+missing_brew="$(env "HOME=$TEST_ROOT/home" "PATH=$TEST_ROOT/empty-bin" "DOTFILES_DETECT_APPLICATIONS_DIR=$TEST_ROOT/Apps" "DOTFILES_DETECT_MDFIND=" BOOTSTRAP_UNAME_S=Darwin bash "$SCRIPT" --install --manifest "$MANIFEST" 2>&1)" || missing_brew_status=$?
 [[ "$missing_brew_status" -eq 1 ]] || fail 'install without Homebrew should fail'
 assert_contains "$missing_brew" 'failed   Homebrew is required' 'missing Homebrew is reported as a failure'
 

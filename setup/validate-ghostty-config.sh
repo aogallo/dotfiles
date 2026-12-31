@@ -3,6 +3,9 @@
 set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/detect.sh
+source "${DOTFILES_DETECT_LIB:-$SCRIPT_DIR/lib/detect.sh}"
 MODULE_DIR="$ROOT_DIR/ghostty"
 CONFIG="$MODULE_DIR/config.ghostty"
 LOCAL_EXAMPLE="$MODULE_DIR/local.example.ghostty"
@@ -26,22 +29,10 @@ required_files=(
 has_dependency() {
   local name="$1"
   local executable="$2"
-
-  case "$name" in
-    Ghostty.app)
-      [[ -d "$executable" ]] || [[ -d "$HOME/Applications/Ghostty.app" ]]
-      ;;
-    "IosevkaTerm NF")
-      [[ -f "$HOME/Library/Fonts/IosevkaTermNerdFont-Regular.ttf" ]] || \
-        [[ -f "$HOME/Library/Fonts/IosevkaTermNerdFont-Bold.ttf" ]] || \
-        [[ -f "$HOME/Library/Fonts/IosevkaTermNF-Regular.ttf" ]] || \
-        [[ -f "$HOME/Library/Fonts/Iosevka.ttc" ]] || \
-        /usr/bin/osascript -e 'tell application "Font Book" to get name of every font family' 2>/dev/null | grep -F "Iosevka" >/dev/null 2>&1
-      ;;
-    *)
-      command -v "$executable" >/dev/null 2>&1
-      ;;
-  esac
+  local kind cask
+  kind="$(detect_kind_for "$name" "$executable")"
+  cask="$(detect_cask_for "$name" || true)"
+  detect_dependency "$name" "$executable" "$kind" "$cask"
 }
 
 check_required_files() {
@@ -69,16 +60,16 @@ check_manifest() {
     checked=$((checked + 1))
 
     if has_dependency "$name" "$executable"; then
-      printf 'ok       %s (%s)\n' "$name" "$executable"
+      detect_status_line ok "$name" "$executable"
       continue
     fi
 
     if [[ "$required" == 'yes' ]]; then
       missing_required=$((missing_required + 1))
-      printf 'missing  %s (%s) [required]\n' "$name" "$executable"
+      detect_status_line missing "$name" "$executable" ' [required]'
     else
       missing_optional=$((missing_optional + 1))
-      printf 'optional %s (%s) [missing]\n' "$name" "$executable"
+      detect_status_line optional "$name" "$executable" ' [missing]'
     fi
 
     printf '         source: %s\n' "$source"
@@ -113,6 +104,13 @@ check_config_syntax() {
     failed=$((failed + 1))
   else
     printf 'ok       managed config uses key = value syntax\n'
+  fi
+
+  if grep -E -q '^quit-after-last-window-closed[[:space:]]*=[[:space:]]*true[[:space:]]*$' "$CONFIG"; then
+    printf 'ok       managed config quits after last window closes\n'
+  else
+    printf 'failed   managed config must set quit-after-last-window-closed = true\n' >&2
+    failed=$((failed + 1))
   fi
 }
 

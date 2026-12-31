@@ -82,13 +82,44 @@ type NeovimDependencySummary struct {
 	NotDetected []DependencyEntry
 }
 
+// ActionResult is one normalized result line extracted from a planned action.
+type ActionResult struct {
+	StepID                     string
+	ModuleID                   ModuleID
+	Status                     ActionStatus
+	Message                    string
+	Details                    string
+	DependencyName             string
+	DependencyKey              string
+	Phase                      ActionPhase
+	ConfirmedByLaterValidation bool
+}
+
+func (r ActionResult) reportItem() ReportItem {
+	return ReportItem{
+		ModuleID:                   r.ModuleID,
+		StepID:                     r.StepID,
+		Status:                     r.Status,
+		Message:                    r.Message,
+		Details:                    r.Details,
+		DependencyName:             r.DependencyName,
+		DependencyKey:              r.DependencyKey,
+		Phase:                      r.Phase,
+		ConfirmedByLaterValidation: r.ConfirmedByLaterValidation,
+	}
+}
+
 // ReportItem is one normalized result line in the final report.
 type ReportItem struct {
-	ModuleID ModuleID
-	StepID   string
-	Status   ActionStatus
-	Message  string
-	Details  string
+	ModuleID                   ModuleID
+	StepID                     string
+	Status                     ActionStatus
+	Message                    string
+	Details                    string
+	DependencyName             string
+	DependencyKey              string
+	Phase                      ActionPhase
+	ConfirmedByLaterValidation bool
 }
 
 // ReportTotals groups status counts for quick rendering.
@@ -136,6 +167,11 @@ func NewReport(flow Flow) Report {
 // BuildReport normalizes planned steps and command output into a final report.
 func BuildReport(plan Plan, results map[string]runner.Result) Report {
 	report := NewReport(plan.Flow)
+	var collected []ReportItem
+	add := func(item ReportItem) {
+		collected = append(collected, item)
+	}
+
 	for _, step := range plan.Steps {
 		result, hasResult := results[step.ID]
 		if hasResult {
@@ -143,7 +179,7 @@ func BuildReport(plan Plan, results map[string]runner.Result) Report {
 		}
 
 		if step.Classification == ActionManualOnly {
-			report.addItem(ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusManual, Message: step.Description, Details: "Manual-only; no command was executed."})
+			add(ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusManual, Message: step.Description, Details: "Manual-only; no command was executed.", Phase: step.Phase})
 			report.ManualNextSteps = append(report.ManualNextSteps, ManualNextStep{ModuleID: step.ModuleID, StepID: step.ID, Message: step.Description})
 			continue
 		}
@@ -152,7 +188,9 @@ func BuildReport(plan Plan, results map[string]runner.Result) Report {
 			summary := parseNeovimDependencies(result)
 			report.NeovimDependencies.merge(summary)
 			report.NeovimDependencyBuckets.merge(summary)
-			report.addItem(summary.neovimReportItem(step))
+			// Neovim steps emit one summary item; their output is not decomposed
+			// for dependency-key reconciliation.
+			add(summary.neovimReportItem(step))
 			if len(summary.ManualLines) > 0 {
 				report.ManualNextSteps = append(report.ManualNextSteps, ManualNextStep{
 					ModuleID: step.ModuleID,
@@ -165,17 +203,18 @@ func BuildReport(plan Plan, results map[string]runner.Result) Report {
 
 		if !hasResult {
 			if step.Classification == ActionDryRunReportOnly {
-				report.addItem(ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusSkipped, Message: step.Description, Details: "Preview/report step was not executed in this report."})
+				add(ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusSkipped, Message: step.Description, Details: "Preview/report step was not executed in this report.", Phase: step.Phase})
 				continue
 			}
 			if step.HasCommand() || step.RequiresConfirmation() {
-				report.addItem(ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusCancelled, Message: step.Description, Details: "Planned step did not complete. Rerun the installer from a terminal to continue."})
+				add(ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusCancelled, Message: step.Description, Details: "Planned step did not complete. Rerun the installer from a terminal to continue.", Phase: step.Phase})
 			}
 			continue
 		}
 
-		for _, item := range normalizeResult(step, result) {
-			report.addItem(item)
+		for _, resultItem := range normalizeResult(step, result) {
+			item := resultItem.reportItem()
+			add(item)
 			if item.Status == StatusBackedUp {
 				sourceTarget := backupSourceTarget(step.ModuleID)
 				report.Backups = append(report.Backups, BackupRecord{ModuleID: step.ModuleID, SourceTarget: sourceTarget, BackupPath: item.Details, CreatedByStepID: step.ID, RestoreGuidance: restoreGuidance(item.Details, sourceTarget)})
@@ -185,10 +224,94 @@ func BuildReport(plan Plan, results map[string]runner.Result) Report {
 			}
 		}
 	}
+
+	reconcileReportItems(collected)
+	for _, item := range collected {
+		report.addItem(item)
+	}
 	if report.Totals.Failed > 0 || report.Totals.Cancelled > 0 {
 		report.ExitCode = ExitFailure
 	}
 	return report
+}
+
+type dependencyIdentity struct {
+	moduleID ModuleID
+	key      string
+}
+
+// parseDependencyKey derives the normalized dependency key from a validation or
+// dry-run output line: the lowercased executable inside parentheses, or else the
+// lowercased first token of the visible name after the status word.
+func parseDependencyKey(line string) string {
+	line = strings.TrimSpace(line)
+	for _, prefix := range []string{"Summary:", "Categories:", "Mode:", "Manifest:", "Mason bin:", "Include optional:", "Config:", "Active config:", "Source:", "Target:", "State:"} {
+		if strings.HasPrefix(line, prefix) {
+			return ""
+		}
+	}
+	fields := strings.Fields(line)
+	if len(fields) < 2 {
+		return ""
+	}
+	rest := strings.TrimSpace(strings.TrimPrefix(line, fields[0]))
+	if start := strings.Index(rest, " ("); start >= 0 {
+		tail := rest[start+2:]
+		if end := strings.IndexByte(tail, ')'); end > 0 {
+			return strings.ToLower(strings.TrimSpace(tail[:end]))
+		}
+	}
+	tokens := strings.Fields(rest)
+	if len(tokens) == 0 {
+		return ""
+	}
+	return strings.ToLower(tokens[0])
+}
+
+func dependencyDisplayName(line string) string {
+	line = strings.TrimSpace(line)
+	fields := strings.Fields(line)
+	if len(fields) < 2 {
+		return ""
+	}
+	rest := strings.TrimSpace(strings.TrimPrefix(line, fields[0]))
+	if idx := strings.Index(rest, " ("); idx >= 0 {
+		return strings.TrimSpace(rest[:idx])
+	}
+	if idx := strings.IndexByte(rest, '['); idx >= 0 {
+		return strings.TrimSpace(rest[:idx])
+	}
+	tokens := strings.Fields(rest)
+	if len(tokens) == 0 {
+		return ""
+	}
+	return tokens[0]
+}
+
+// reconcileReportItems resolves pre-install missing warnings when a post-install
+// validation confirms the same dependency for the same module. Installation
+// "run" lines, dry-run skips, and summarized Neovim steps never count as proof.
+func reconcileReportItems(items []ReportItem) {
+	confirmed := map[dependencyIdentity]bool{}
+	for _, item := range items {
+		if item.Status == StatusUnchanged && item.Phase == PhasePostInstall && item.DependencyKey != "" {
+			confirmed[dependencyIdentity{moduleID: item.ModuleID, key: item.DependencyKey}] = true
+		}
+	}
+	if len(confirmed) == 0 {
+		return
+	}
+	for i := range items {
+		item := &items[i]
+		if item.Status != StatusMissing || item.Phase != PhasePreInstall || item.DependencyKey == "" {
+			continue
+		}
+		if confirmed[dependencyIdentity{moduleID: item.ModuleID, key: item.DependencyKey}] {
+			item.Status = StatusUnchanged
+			item.Message = "Resolved after installation"
+			item.ConfirmedByLaterValidation = true
+		}
+	}
 }
 
 func backupSourceTarget(moduleID ModuleID) string {
@@ -502,8 +625,20 @@ func compactDependencyName(value string) string {
 	return value
 }
 
-func normalizeResult(step Action, result runner.Result) []ReportItem {
-	var items []ReportItem
+func normalizeResult(step Action, result runner.Result) []ActionResult {
+	var items []ActionResult
+	newItem := func(status ActionStatus, message, line string) ActionResult {
+		return ActionResult{
+			ModuleID:       step.ModuleID,
+			StepID:         step.ID,
+			Status:         status,
+			Message:        message,
+			Details:        line,
+			DependencyName: dependencyDisplayName(line),
+			DependencyKey:  parseDependencyKey(line),
+			Phase:          step.Phase,
+		}
+	}
 	output := strings.TrimSpace(result.Stdout + "\n" + result.Stderr)
 	for _, line := range strings.Split(output, "\n") {
 		line = strings.TrimSpace(line)
@@ -511,29 +646,29 @@ func normalizeResult(step Action, result runner.Result) []ReportItem {
 		case line == "" || strings.HasPrefix(line, "Summary:") || strings.HasPrefix(line, "Mode:") || strings.HasPrefix(line, "Manifest:") || strings.HasPrefix(line, "Mason bin:") || strings.HasPrefix(line, "Config:") || strings.HasPrefix(line, "Active config:") || strings.HasPrefix(line, "Source:") || strings.HasPrefix(line, "Target:") || strings.HasPrefix(line, "State:"):
 			continue
 		case strings.HasPrefix(line, "backup"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusBackedUp, Message: "Backup created", Details: strings.TrimSpace(strings.TrimPrefix(line, "backup"))})
+			items = append(items, newItem(StatusBackedUp, "Backup created", strings.TrimSpace(strings.TrimPrefix(line, "backup"))))
 		case strings.HasPrefix(line, "pending"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusPending, Message: "Pending Neovim first startup", Details: line})
+			items = append(items, newItem(StatusPending, "Pending Neovim first startup", line))
 		case strings.HasPrefix(line, "failed"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: "Failed", Details: line})
+			items = append(items, newItem(StatusFailed, "Failed", line))
 		case strings.Contains(line, "[required]") || strings.Contains(line, "required missing"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusMissing, Message: "Required item missing", Details: line})
+			items = append(items, newItem(StatusMissing, "Required item missing", line))
 		case strings.Contains(line, "optional") || strings.Contains(line, "AWS") || strings.Contains(line, "external"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusOptional, Message: "Optional item", Details: line})
+			items = append(items, newItem(StatusOptional, "Optional item", line))
 		case strings.HasPrefix(line, "manual"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusManual, Message: "Manual next step", Details: line})
+			items = append(items, newItem(StatusManual, "Manual next step", line))
 		case strings.Contains(line, "unmanaged") || strings.Contains(line, "conflict"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnmanaged, Message: "Unmanaged target detected", Details: line})
+			items = append(items, newItem(StatusUnmanaged, "Unmanaged target detected", line))
 		case strings.Contains(line, "repo-managed") || strings.Contains(line, "already links"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusManaged, Message: "Managed target", Details: line})
+			items = append(items, newItem(StatusManaged, "Managed target", line))
 		case strings.HasPrefix(line, "ok"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnchanged, Message: "Validation passed", Details: line})
+			items = append(items, newItem(StatusUnchanged, "Validation passed", line))
 		case strings.HasPrefix(line, "skip"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusSkipped, Message: "Skipped", Details: line})
+			items = append(items, newItem(StatusSkipped, "Skipped", line))
 		case strings.Contains(line, "removed"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusRemoved, Message: "Removed", Details: line})
+			items = append(items, newItem(StatusRemoved, "Removed", line))
 		case strings.HasPrefix(line, "run") || strings.Contains(line, "created"):
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusChanged, Message: "Changed", Details: line})
+			items = append(items, newItem(StatusChanged, "Changed", line))
 		}
 	}
 
@@ -550,12 +685,12 @@ func normalizeResult(step Action, result runner.Result) []ReportItem {
 			if details == "" {
 				details = "Command failed without output. Review the failed step and rerun the installer from a terminal after resolving the issue."
 			}
-			items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: step.Description, Details: details})
+			items = append(items, ActionResult{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusFailed, Message: step.Description, Details: details, Phase: step.Phase})
 		}
 	}
 
 	if len(items) == 0 {
-		items = append(items, ReportItem{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnchanged, Message: step.Description, Details: output})
+		items = append(items, ActionResult{ModuleID: step.ModuleID, StepID: step.ID, Status: StatusUnchanged, Message: step.Description, Details: output, Phase: step.Phase})
 	}
 	return items
 }

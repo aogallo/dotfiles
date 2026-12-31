@@ -537,7 +537,7 @@ func keyString(value string) tea.KeyMsg {
 
 func drainCommands(t *testing.T, model Model, cmd tea.Cmd) Model {
 	t.Helper()
-	for i := 0; cmd != nil && i < 50; i++ {
+	for i := 0; cmd != nil && i < 200; i++ {
 		msg := cmd()
 		updatedModel, next := model.Update(msg)
 		var ok bool

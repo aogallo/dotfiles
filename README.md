@@ -241,7 +241,7 @@ refuses to overwrite unmanaged local configuration by default.
 
 ## Zsh
 
-The repository-managed zsh configuration lives in `zsh/`. See `zsh/README.md` for the current-machine inventory, local-only override boundaries, dependency validation, and future safe-linking expectations.
+The repository-managed zsh configuration lives in `zsh/`. It includes Oh My Zsh and Powerlevel10k's lean preset (`config/p10k-lean.zsh`), installed together with the zsh dependencies by `setup/bootstrap-zsh-deps.sh --install` (and by the guided installer after confirmation). See `zsh/README.md` for dependency validation, local-only override boundaries, and safe-linking/recovery guidance.
 
 ## Install Stylua formatter
 

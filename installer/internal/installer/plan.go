@@ -186,17 +186,17 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowUpgrade {
 			return addNeovimUpgradeSteps(builder, module.ID)
 		}
-		if err := builder.AddStep(Action{ID: "nvim-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--preflight"), Description: "Preflight Neovim dependencies without treating installable Homebrew or Mason packages as failures.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "nvim-validate", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--preflight"), Description: "Preflight Neovim dependencies without treating installable Homebrew or Mason packages as failures.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
-		if err := builder.AddStep(Action{ID: "nvim-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusPending}}); err != nil {
+		if err := builder.AddStep(Action{ID: "nvim-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusPending}}); err != nil {
 			return err
 		}
 		if flow == FlowInstall {
-			if err := builder.AddStep(Action{ID: "nvim-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Install supported missing required Neovim dependencies after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusPending, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "nvim-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Install supported missing required Neovim dependencies after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusPending, StatusFailed}}); err != nil {
 				return err
 			}
-			if err := builder.AddStep(Action{ID: "nvim-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--post-install"), Description: "Verify Homebrew prerequisites and report Mason packages pending the first interactive Neovim startup.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "nvim-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-nvim-deps.sh", "--post-install"), Description: "Verify Homebrew prerequisites and report Mason packages pending the first interactive Neovim startup.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusPending, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
 				return err
 			}
 		}
@@ -205,17 +205,17 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowSync {
 			return addSyncLinkSteps(builder, module.ID, "zsh", "setup/link-zsh-config.sh", root, options)
 		}
-		if err := builder.AddStep(Action{ID: "zsh-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Validate zsh config and dependency readiness (no p10k, no third-party autocomplete).", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "zsh-validate", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Validate zsh config and dependency readiness (Oh My Zsh + Powerlevel10k lean, no third-party autocomplete).", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
 			return err
 		}
-		if err := builder.AddStep(Action{ID: "zsh-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-zsh-deps.sh", "--dry-run"), Description: "Preview supported zsh dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "zsh-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-zsh-deps.sh", "--dry-run"), Description: "Preview supported zsh dependency installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
 		if flow == FlowInstall {
-			if err := builder.AddStep(Action{ID: "zsh-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-zsh-deps.sh", "--install"), Description: "Install missing required zsh dependencies (zsh, fzf) after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "zsh-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-zsh-deps.sh", "--install"), Description: "Install missing required zsh dependencies (zsh, Oh My Zsh, Powerlevel10k lean, fzf, zoxide, atuin) after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
 				return err
 			}
-			if err := builder.AddStep(Action{ID: "zsh-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Verify zsh prerequisites and idempotent zshrc sourcing after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "zsh-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-zsh-config.sh"), Description: "Verify zsh prerequisites and idempotent zshrc sourcing after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusMissing, StatusFailed}}); err != nil {
 				return err
 			}
 		}
@@ -227,17 +227,17 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowUpgrade {
 			return addGhosttyUpgradeSteps(builder, module.ID)
 		}
-		if err := builder.AddStep(Action{ID: "ghostty-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Validate Ghostty files and dependency readiness.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "ghostty-validate", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Validate Ghostty files and dependency readiness.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
-		if err := builder.AddStep(Action{ID: "ghostty-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-ghostty-deps.sh", "--dry-run"), Description: "Preview Ghostty.app and IosevkaTerm Nerd Font installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "ghostty-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-ghostty-deps.sh", "--dry-run"), Description: "Preview Ghostty.app and IosevkaTerm Nerd Font installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
 		if flow == FlowInstall {
-			if err := builder.AddStep(Action{ID: "ghostty-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-ghostty-deps.sh", "--install"), Description: "Install Ghostty.app and IosevkaTerm Nerd Font through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "ghostty-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-ghostty-deps.sh", "--install"), Description: "Install Ghostty.app and IosevkaTerm Nerd Font through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
 				return err
 			}
-			if err := builder.AddStep(Action{ID: "ghostty-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Verify Ghostty.app and IosevkaTerm Nerd Font after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "ghostty-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Verify Ghostty.app and IosevkaTerm Nerd Font after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
 				return err
 			}
 		}
@@ -246,23 +246,30 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 		if flow == FlowUpgrade {
 			return addBrowsersUpgradeSteps(builder, module.ID)
 		}
-		if err := builder.AddStep(Action{ID: "browsers-validate", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-browsers.sh"), Description: "Detect required Google Chrome and Brave Browser applications.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "browsers-validate", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-browsers.sh"), Description: "Detect required Google Chrome and Brave Browser applications.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
-		if err := builder.AddStep(Action{ID: "browsers-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--dry-run"), Description: "Preview Chrome and Brave Homebrew cask installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+		if err := builder.AddStep(Action{ID: "browsers-bootstrap-dry-run", ModuleID: module.ID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--dry-run"), Description: "Preview Chrome and Brave Homebrew cask installation without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
 			return err
 		}
 		if flow == FlowInstall {
-			if err := builder.AddStep(Action{ID: "browsers-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--install"), Description: "Install missing required browsers through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "browsers-bootstrap-install", ModuleID: module.ID, Kind: StepInstall, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--install"), Description: "Install missing required browsers through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
 				return err
 			}
-			if err := builder.AddStep(Action{ID: "browsers-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-browsers.sh"), Description: "Verify Chrome and Brave Browser after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
+			if err := builder.AddStep(Action{ID: "browsers-validate-post-install", ModuleID: module.ID, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-browsers.sh"), Description: "Verify Chrome and Brave Browser after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusOptional, StatusFailed}}); err != nil {
 				return err
 			}
 		}
 		return nil
 	case ModuleTmux:
-		return addManualStep(builder, module.ID, "tmux-manual-guidance", "Install tmux/TPM manually, link or copy Tmux/tmux.conf only after reviewing any existing ~/.tmux.conf, then press TPM prefix + I inside tmux.")
+		if err := addTmuxSteps(builder, flow, root, options); err != nil {
+			return err
+		}
+		return addManualStep(builder, module.ID, "tmux-tpm-manual-guidance", "Install TPM plugins and press prefix + I manually inside tmux; keyboard/VIA steps remain manual.")
+	case ModuleGit:
+		return addGeneratedConfigSteps(builder, module.ID, "git", "setup/validate-git-config.sh", "setup/link-git-config.sh", flow, root, options)
+	case ModuleLazygit:
+		return addGeneratedConfigSteps(builder, module.ID, "lazygit", "setup/validate-lazygit-config.sh", "setup/link-lazygit-config.sh", flow, root, options)
 	case ModuleKeyboard:
 		return addManualStep(builder, module.ID, "keyboard-manual-guidance", "Import keyboard/iris_rev__5.json manually through VIA; the installer must not automate hardware layout changes.")
 	default:
@@ -270,22 +277,57 @@ func addModuleSteps(builder *PlanBuilder, item ModuleInventory, flow Flow, root 
 	}
 }
 
-func addNeovimUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
-	if err := builder.AddStep(Action{ID: "nvim-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim tool upgrades and report optional, Mason-backed, AWS/external, and manual items.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusPending, StatusFailed}}); err != nil {
+func addTmuxSteps(builder *PlanBuilder, flow Flow, root string, options PlanOptions) error {
+	moduleID := ModuleTmux
+	if flow == FlowSync {
+		return addSyncLinkSteps(builder, moduleID, "tmux", "setup/link-tmux-config.sh", root, options)
+	}
+	if err := builder.AddStep(Action{ID: "tmux-validate", ModuleID: moduleID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-tmux-config.sh"), Description: "Validate tmux config and dependency readiness.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusFailed}}); err != nil {
 		return err
 	}
-	return builder.AddStep(Action{ID: "nvim-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Upgrade/install supported Neovim tools after confirmation; manual-only tooling remains guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusPending, StatusFailed}})
+	if err := builder.AddStep(Action{ID: "tmux-bootstrap-dry-run", ModuleID: moduleID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-tmux-deps.sh", "--dry-run"), Description: "Preview tmux installation through Homebrew or APT without changing the machine.", ExpectedStatuses: []ActionStatus{StatusSkipped, StatusManual, StatusOptional, StatusFailed}}); err != nil {
+		return err
+	}
+	if flow == FlowInstall {
+		if err := builder.AddStep(Action{ID: "tmux-bootstrap-install", ModuleID: moduleID, Kind: StepInstall, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-tmux-deps.sh", "--install"), Description: "Install missing required tmux through Homebrew or APT after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManual, StatusFailed}}); err != nil {
+			return err
+		}
+		if err := builder.AddStep(Action{ID: "tmux-validate-post-install", ModuleID: moduleID, Kind: StepValidate, Phase: PhasePostInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-tmux-config.sh"), Description: "Verify tmux and Tmux/tmux.conf after installation.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusMissing, StatusFailed}}); err != nil {
+			return err
+		}
+	}
+	return addLinkSteps(builder, moduleID, "tmux", "setup/link-tmux-config.sh", flow)
+}
+
+func addGeneratedConfigSteps(builder *PlanBuilder, moduleID ModuleID, prefix, validator, linker string, flow Flow, root string, options PlanOptions) error {
+	if flow == FlowSync {
+		return addSyncLinkSteps(builder, moduleID, prefix, linker, root, options)
+	}
+	if err := builder.AddStep(Action{ID: prefix + "-validate", ModuleID: moduleID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand(validator), Description: "Validate canonical " + string(moduleID) + " config and resolved editor coherence.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusSkipped, StatusFailed}}); err != nil {
+		return err
+	}
+	if err := builder.AddStep(Action{ID: prefix + "-editor-preview", ModuleID: moduleID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/resolve-editor.sh"), Description: "Preview resolved editor (nvim with vim fallback) without changing the machine.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusFailed}}); err != nil {
+		return err
+	}
+	return addLinkSteps(builder, moduleID, prefix, linker, flow)
+}
+
+func addNeovimUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
+	if err := builder.AddStep(Action{ID: "nvim-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--dry-run"), Description: "Preview supported Neovim tool upgrades and report optional, Mason-backed, AWS/external, and manual items.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusPending, StatusFailed}}); err != nil {
+		return err
+	}
+	return builder.AddStep(Action{ID: "nvim-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-nvim-deps.sh", "--install"), Description: "Upgrade/install supported Neovim tools after confirmation; manual-only tooling remains guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusPending, StatusFailed}})
 }
 
 func addGhosttyUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
-	return builder.AddStep(Action{ID: "ghostty-upgrade-report", ModuleID: moduleID, Kind: StepValidate, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Report Ghostty readiness; app upgrades remain external to the installer.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusManual, StatusFailed}})
+	return builder.AddStep(Action{ID: "ghostty-upgrade-report", ModuleID: moduleID, Kind: StepValidate, Phase: PhasePreInstall, Classification: ActionAutomatic, Command: mustApprovedCommand("setup/validate-ghostty-config.sh"), Description: "Report Ghostty readiness; app upgrades remain external to the installer.", ExpectedStatuses: []ActionStatus{StatusUnchanged, StatusOptional, StatusManual, StatusFailed}})
 }
 
 func addBrowsersUpgradeSteps(builder *PlanBuilder, moduleID ModuleID) error {
-	if err := builder.AddStep(Action{ID: "browsers-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--dry-run"), Description: "Preview browser installations and report manual Linux guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}}); err != nil {
+	if err := builder.AddStep(Action{ID: "browsers-upgrade-preview", ModuleID: moduleID, Kind: StepDryRun, Phase: PhasePreInstall, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--dry-run"), Description: "Preview browser installations and report manual Linux guidance.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}}); err != nil {
 		return err
 	}
-	return builder.AddStep(Action{ID: "browsers-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--install"), Description: "Install or upgrade missing required browsers through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}})
+	return builder.AddStep(Action{ID: "browsers-upgrade-supported", ModuleID: moduleID, Kind: StepUpgrade, Phase: PhaseInstall, Classification: ActionConfirmationRequired, Command: mustApprovedCommand("setup/bootstrap-browsers-deps.sh", "--install"), Description: "Install or upgrade missing required browsers through Homebrew casks after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusOptional, StatusManual, StatusFailed}})
 }
 
 func addSyncLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script, root string, options PlanOptions) error {
@@ -295,13 +337,13 @@ func addSyncLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script, r
 	}
 	builder.AddConfigTarget(target)
 
-	if err := builder.AddStep(Action{ID: prefix + "-link-dry-run", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand(script, "--dry-run"), Description: "Inspect repository-managed config target and report managed, unmanaged, missing, broken, skipped, or failed state.", ExpectedStatuses: []ActionStatus{StatusManaged, StatusUnmanaged, StatusMissing, StatusSkipped, StatusFailed}}); err != nil {
+	if err := builder.AddStep(Action{ID: prefix + "-link-dry-run", ModuleID: moduleID, Kind: StepDryRun, Phase: PhaseLink, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand(script, "--dry-run"), Description: "Inspect repository-managed config target and report managed, unmanaged, missing, broken, skipped, or failed state.", ExpectedStatuses: []ActionStatus{StatusManaged, StatusUnmanaged, StatusMissing, StatusSkipped, StatusFailed}}); err != nil {
 		return err
 	}
 
 	switch target.State {
 	case ConfigTargetMissing:
-		return builder.AddStep(Action{ID: prefix + "-link-apply", ModuleID: moduleID, Kind: StepSync, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply"), Description: "Create repository-managed config link after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusManaged, StatusSkipped, StatusFailed}})
+		return builder.AddStep(Action{ID: prefix + "-link-apply", ModuleID: moduleID, Kind: StepSync, Phase: PhaseLink, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply"), Description: "Create repository-managed config link after confirmation.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusManaged, StatusSkipped, StatusFailed}})
 	case ConfigTargetManaged:
 		if options.ConfirmRemove {
 			return addRemoveStep(builder, moduleID, prefix, script)
@@ -309,7 +351,7 @@ func addSyncLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script, r
 		return nil
 	case ConfigTargetUnmanaged, ConfigTargetBrokenSymlink:
 		if options.ConfirmBackup {
-			return builder.AddStep(Action{ID: prefix + "-link-backup-apply", ModuleID: moduleID, Kind: StepBackup, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--backup"), Description: "Back up unmanaged or broken config target before linking; this requires explicit backup confirmation.", ExpectedStatuses: []ActionStatus{StatusBackedUp, StatusChanged, StatusFailed}})
+			return builder.AddStep(Action{ID: prefix + "-link-backup-apply", ModuleID: moduleID, Kind: StepBackup, Phase: PhaseLink, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--backup"), Description: "Back up unmanaged or broken config target before linking; this requires explicit backup confirmation.", ExpectedStatuses: []ActionStatus{StatusBackedUp, StatusChanged, StatusFailed}})
 		}
 		return addManualStep(builder, moduleID, prefix+"-backup-required", "Unmanaged or broken config target detected; sync refuses overwrite until backup is explicitly confirmed.")
 	default:
@@ -317,34 +359,35 @@ func addSyncLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script, r
 	}
 }
 
-func addRemoveStep(builder *PlanBuilder, moduleID ModuleID, prefix, script string) error {
-	if script == "setup/link-ghostty-config.sh" || script == "setup/link-zsh-config.sh" {
-		label := "Ghostty"
-		if script == "setup/link-zsh-config.sh" {
-			label = "zsh"
-		}
-		return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--remove"), Description: fmt.Sprintf("Remove only repository-managed %s config link after confirmation.", label), ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
+func removeLinkCommand(script string) []string {
+	if script == "setup/link-nvim-config.sh" {
+		return mustApprovedCommand(script, "--apply", "--remove")
 	}
-	return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--remove"), Description: "Remove only repository-managed Neovim config link after confirmation.", ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
+	return mustApprovedCommand(script, "--remove")
+}
+
+func addRemoveStep(builder *PlanBuilder, moduleID ModuleID, prefix, script string) error {
+	label := string(moduleID)
+	if moduleID == ModuleGhostty {
+		label = "Ghostty"
+	}
+	return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Phase: PhaseLink, Classification: ActionConfirmationRequired, Command: removeLinkCommand(script), Description: fmt.Sprintf("Remove only repository-managed %s config after confirmation.", label), ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
 }
 
 func addLinkSteps(builder *PlanBuilder, moduleID ModuleID, prefix, script string, flow Flow) error {
-	if err := builder.AddStep(Action{ID: prefix + "-link-dry-run", ModuleID: moduleID, Kind: StepDryRun, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand(script, "--dry-run"), Description: "Preview repository-managed config linking and unmanaged target conflicts.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManaged, StatusUnmanaged, StatusFailed}}); err != nil {
+	if err := builder.AddStep(Action{ID: prefix + "-link-dry-run", ModuleID: moduleID, Kind: StepDryRun, Phase: PhaseLink, Classification: ActionDryRunReportOnly, Command: mustApprovedCommand(script, "--dry-run"), Description: "Preview repository-managed config linking and unmanaged target conflicts.", ExpectedStatuses: []ActionStatus{StatusChanged, StatusSkipped, StatusManaged, StatusUnmanaged, StatusFailed}}); err != nil {
 		return err
 	}
 	if flow != FlowInstall && flow != FlowSync {
 		return nil
 	}
-	if err := builder.AddStep(Action{ID: prefix + "-link-backup-apply", ModuleID: moduleID, Kind: StepBackup, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--backup"), Description: "Back up any existing local config automatically before linking after you confirm installation.", ExpectedStatuses: []ActionStatus{StatusBackedUp, StatusChanged, StatusSkipped, StatusManaged, StatusFailed}}); err != nil {
+	if err := builder.AddStep(Action{ID: prefix + "-link-backup-apply", ModuleID: moduleID, Kind: StepBackup, Phase: PhaseLink, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--backup"), Description: "Back up any existing local config automatically before linking after you confirm installation.", ExpectedStatuses: []ActionStatus{StatusBackedUp, StatusChanged, StatusSkipped, StatusManaged, StatusFailed}}); err != nil {
 		return err
 	}
 	if flow == FlowInstall {
 		return nil
 	}
-	if script == "setup/link-ghostty-config.sh" {
-		return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--remove"), Description: "Remove only repository-managed Ghostty config link.", ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
-	}
-	return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Classification: ActionConfirmationRequired, Command: mustApprovedCommand(script, "--apply", "--remove"), Description: "Remove only repository-managed Neovim config link.", ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
+	return builder.AddStep(Action{ID: prefix + "-link-remove", ModuleID: moduleID, Kind: StepRemove, Phase: PhaseLink, Classification: ActionConfirmationRequired, Command: removeLinkCommand(script), Description: "Remove only repository-managed config after confirmation.", ExpectedStatuses: []ActionStatus{StatusRemoved, StatusSkipped, StatusFailed}})
 }
 
 func inspectManagedConfigTarget(moduleID ModuleID, root, home string) (ManagedConfigTarget, error) {
@@ -371,6 +414,15 @@ func inspectManagedConfigTarget(moduleID ModuleID, root, home string) (ManagedCo
 	case ModuleGhostty:
 		target.SourcePath = filepath.Join(root, "ghostty", "config.ghostty")
 		target.TargetPath = filepath.Join(home, "Library", "Application Support", "com.mitchellh.ghostty", "config.ghostty")
+	case ModuleTmux:
+		target.SourcePath = filepath.Join(root, "Tmux", "tmux.conf")
+		target.TargetPath = filepath.Join(home, ".tmux.conf")
+	case ModuleGit:
+		target.SourcePath = filepath.Join(root, "git", "gitconfig")
+		target.TargetPath = filepath.Join(home, ".gitconfig")
+	case ModuleLazygit:
+		target.SourcePath = filepath.Join(root, "lazygit", "config.yml")
+		target.TargetPath = filepath.Join(home, "Library", "Application Support", "lazygit", "config.yml")
 	default:
 		return ManagedConfigTarget{}, fmt.Errorf("module %q has no managed sync target", moduleID)
 	}
@@ -404,6 +456,15 @@ func inspectManagedConfigTarget(moduleID ModuleID, root, home string) (ManagedCo
 		}
 	}
 
+	if (moduleID == ModuleGit || moduleID == ModuleLazygit) && info.Mode()&os.ModeSymlink == 0 {
+		content, err := os.ReadFile(target.TargetPath)
+		if err == nil && strings.Contains(string(content), "# managed by dotfiles-installer") {
+			target.State = ConfigTargetManaged
+			target.SafeActions = []StepKind{StepRemove}
+			return target, nil
+		}
+	}
+
 	target.State = ConfigTargetUnmanaged
 	target.SafeActions = []StepKind{StepBackup}
 	target.BackupPath = plannedBackupPath(moduleID, home, time.Now(), pathExists)
@@ -418,6 +479,12 @@ func plannedBackupPath(moduleID ModuleID, home string, at time.Time, exists func
 		candidate = filepath.Join(home, ".dotfiles_backup", "zsh", ".zshrc-"+timestamp)
 	case ModuleGhostty:
 		candidate = filepath.Join(home, ".dotfiles_backup", "ghostty", "config.ghostty-"+timestamp)
+	case ModuleTmux:
+		candidate = filepath.Join(home, ".dotfiles_backup", "tmux", ".tmux.conf-"+timestamp)
+	case ModuleGit:
+		candidate = filepath.Join(home, ".dotfiles_backup", "git", ".gitconfig-"+timestamp)
+	case ModuleLazygit:
+		candidate = filepath.Join(home, ".dotfiles_backup", "lazygit", "config.yml-"+timestamp)
 	default:
 		candidate = filepath.Join(home, ".dotfiles_backup", string(moduleID)+"-"+timestamp)
 	}
@@ -443,7 +510,7 @@ func pathExists(path string) bool {
 
 func addManualStep(builder *PlanBuilder, moduleID ModuleID, id, message string) error {
 	message = strings.TrimSpace(message)
-	return builder.AddStep(Action{ID: id, ModuleID: moduleID, Kind: StepManualGuidance, Classification: ActionManualOnly, Description: message, ExpectedStatuses: []ActionStatus{StatusManual}})
+	return builder.AddStep(Action{ID: id, ModuleID: moduleID, Kind: StepManualGuidance, Phase: PhaseManual, Classification: ActionManualOnly, Description: message, ExpectedStatuses: []ActionStatus{StatusManual}})
 }
 
 func supportsFlow(module Module, flow Flow) bool {
