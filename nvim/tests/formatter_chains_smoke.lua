@@ -24,7 +24,7 @@ end
 
 --- chain shape -------------------------------------------------------------
 
-local chains = require 'config.formatter_chains'
+local chains = require 'util.formatter_chains'
 
 -- Real directories: the marker list holds file names, so a directory merely
 -- NAMED .prettierrc would not match and the check would silently exercise the

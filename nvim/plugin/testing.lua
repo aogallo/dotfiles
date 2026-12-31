@@ -9,7 +9,7 @@ require('vim-pack').add {
 vim.api.nvim_create_autocmd('VimEnter', {
     once = true,
     callback = function()
-        require('config.testing').setup()
+        require('util.testing').setup()
     end,
 })
 
@@ -36,7 +36,7 @@ local mappings = {
     },
     ts = {
         function()
-            require('config.testing').run_module()
+            require('nvim.lua.util.testing').run_module()
         end,
         'Run Go module tests',
     },

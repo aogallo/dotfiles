@@ -41,7 +41,7 @@ for _, ft in ipairs { 'c', 'rust' } do
         ft .. ' formatting must remain unchanged'
     )
 end
-assert(opts.formatters_by_ft.markdown == require('config.formatter_chains').markdown)
+assert(opts.formatters_by_ft.markdown == require('util.formatter_chains').markdown)
 assert(vim.deep_equal(opts.formatters_by_ft['_'], { 'trim_whitespace', 'trim_newlines' }))
 assert(opts.notify_no_formatters == false)
 

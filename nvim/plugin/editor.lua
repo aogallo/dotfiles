@@ -17,7 +17,7 @@ end
 -- is editor-level — it knows nothing about databases and must be live with no
 -- database loaded. The database query draft registry registers itself with it
 -- from nvim/plugin/database.lua; nothing below changes bufferline's options.
-require('config.buffers').setup()
+require('util.buffers').setup()
 
 -- Database context in the status line, from nvim-sybase: the database the SQL
 -- buffer's connection declares, and a warning beside it when the text would

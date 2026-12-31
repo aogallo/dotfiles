@@ -1,6 +1,6 @@
 local add = require('vim-pack').add
 
-local chains = require 'config.formatter_chains'
+local chains = require 'util.formatter_chains'
 
 local conform_loaded = false
 

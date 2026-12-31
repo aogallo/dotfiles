@@ -41,7 +41,7 @@ for ft, chain in pairs(non_tsjs) do
     assert(vim.deep_equal(opts.formatters_by_ft[ft], chain), ft .. ' chain must stay unchanged')
 end
 assert(
-    opts.formatters_by_ft.markdown == require('config.formatter_chains').markdown,
+    opts.formatters_by_ft.markdown == require('util.formatter_chains').markdown,
     'Markdown must keep its project-aware chain'
 )
 

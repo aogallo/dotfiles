@@ -23,7 +23,7 @@ local function fail(ok, name, got, want)
     vim.cmd 'cquit'
 end
 
-local db_exec = require 'config.db_exec'
+local db_exec = require 'util.db_exec'
 
 --- connection precedence (w: → t: → b: → g: → $DATABASE_URL) ----------------
 
